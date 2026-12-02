@@ -21,3 +21,6 @@ Tests : `python tests/run_all.py`. Voir `docs/contribuer/` (architecture, règle
 
 ## Licence et mentions
 Code sous licence **MIT** (`LICENSE`). Le contenu du pack d'exemple `PACKS/warhammer_quest/` (images, polices, textes) n'est pas sous licence MIT. YACM est un projet de fans, sans lien avec Games Workshop : voir `MENTIONS.md` (mentions légales, procédure de retrait).
+
+## Transparence sur l'IA
+YACM est développé avec l'aide d'une IA (Claude, d'Anthropic) : le code, les tests et la documentation sont écrits par l'IA, sous la direction du mainteneur, qui décide des fonctions, relit les résultats et les valide. Le code est couvert par plus de 120 scripts de tests automatiques (`python tests/run_all.py`) et par des tests manuels du mainteneur ; une IA peut se tromper et des erreurs peuvent subsister. Les images du pack d'exemple sont en grande partie améliorées ou remixées par IA. Détails dans `MENTIONS.md`.

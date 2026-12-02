@@ -12,6 +12,8 @@
 
 **Polices.** Le pack contient des polices tierces (Garamond, Caslon Antique, Casablanca Antique) qui restent soumises à la licence de leurs auteurs. Si vous êtes titulaire des droits sur une police, une image ou un texte et souhaitez son retrait, ouvrez une *issue* sur le dépôt : il sera retiré rapidement.
 
+**Transparence sur l'IA.** YACM est développé avec l'aide d'une IA générative (Claude, d'Anthropic). Concrètement : le code, les tests automatiques et la documentation sont écrits par l'IA ; le mainteneur définit les fonctions attendues, relit les résultats, effectue des tests manuels et valide chaque lot de modifications. Une suite de tests automatiques (`python tests/run_all.py`, plus de 120 scripts) vérifie le comportement du moteur et de l'interface, mais elle ne remplace pas un contrôle humain complet : le logiciel est fourni sans garantie (licence MIT), et des erreurs peuvent subsister. Si vous en trouvez une, ouvrez une *issue*.
+
 **Dépendances.** YACM utilise PySide6 (Qt for Python, licence LGPL v3), installé séparément par `pip install -r requirements.txt`.
 
 ## English
@@ -25,5 +27,7 @@
 **Images.** Most pack images are AI-enhanced, or inspired by Games Workshop's setting and remixed with AI. They do not claim to be official reproductions.
 
 **Fonts.** The pack includes third-party fonts (Garamond, Caslon Antique, Casablanca Antique), which remain under their authors' licenses. If you hold rights to a font, image or text and want it removed, open an *issue* on the repository: it will be removed promptly.
+
+**AI transparency.** YACM is developed with the help of a generative AI (Claude, by Anthropic). In practice: the code, the automated tests and the documentation are written by the AI; the maintainer defines the expected features, reviews the results, performs manual testing and signs off on each batch of changes. An automated test suite (`python tests/run_all.py`, over 120 scripts) checks the behavior of the engine and the interface, but it does not replace a full human review: the software is provided without warranty (MIT license), and errors may remain. If you find one, please open an *issue*.
 
 **Dependencies.** YACM uses PySide6 (Qt for Python, LGPL v3), installed separately via `pip install -r requirements.txt`.

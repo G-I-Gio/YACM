@@ -997,3 +997,5 @@ Premier lot du chantier « le logiciel et le pack en plusieurs langues » (angla
 - Ajout d'un `.gitignore` ; étapes de publication GitHub dans `docs/contribuer/publier-une-version.md` (tag `v0.0.1+<horodatage>`).
 
 - Documentation d'installation corrigée (Python à installer soi-même ; le dossier `PYTHON` n'est plus supposé fourni) dans le `README` et `docs/demarrer/installer-et-lancer.md`.
+
+- Transparence sur l'usage de l'IA dans le développement : section dans le `README` et dans `MENTIONS.md`.
