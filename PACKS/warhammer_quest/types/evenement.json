@@ -1,0 +1,59 @@
+{
+  "id": "evenement",
+  "nom": "Événement",
+  "description": "",
+  "ordre": 3,
+  "herite": "standard",
+  "graphe": {
+    "bordures": {
+      "etat": "oui"
+    },
+    "pastille": {
+      "etat": "non"
+    },
+    "restriction": {
+      "etat": "non"
+    },
+    "haut": {
+      "valeurs_style": [
+        "texte",
+        "gras",
+        "taille_max"
+      ],
+      "etat": "non"
+    },
+    "titre": {
+      "valeurs_style": [
+        "taille_max"
+      ],
+      "entrees": {
+        "pad": [
+          4,
+          4
+        ],
+        "taille_max": 84
+      }
+    },
+    "bas": {
+      "valeurs_style": [
+        "texte",
+        "taille_max",
+        "interligne"
+      ]
+    },
+    "flux": {
+      "valeurs_style": [
+        "taille_max",
+        "interligne",
+        "extension_h",
+        "etend_si_absents"
+      ],
+      "entrees": {
+        "lore_italique": true,
+        "taille_min": 22,
+        "extension_h": 0
+      },
+      "etats": null
+    }
+  }
+}

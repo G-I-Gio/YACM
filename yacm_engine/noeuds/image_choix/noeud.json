@@ -1,0 +1,49 @@
+{
+  "noeud": "image_choix",
+  "api": 1,
+  "nom": "Image au choix",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "choix": {
+      "type": "ANY",
+      "defaut": null,
+      "widget": "choix",
+      "expose": "contenu",
+      "libelle": "{nom}"
+    },
+    "perso": {
+      "type": "TEXTE",
+      "defaut": "",
+      "widget": "image_perso",
+      "expose": "contenu",
+      "visible_si_libre": "choix",
+      "libelle": "{nom} : image « Autre »"
+    },
+    "options": {
+      "type": "LISTE",
+      "defaut": []
+    },
+    "defaut": {
+      "type": "ANY",
+      "defaut": null
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": null,
+      "calque": {
+        "rotation": "rotation"
+      }
+    },
+    "rotation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "categorie": "placement"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE",
+    "valeur": "ANY"
+  }
+}

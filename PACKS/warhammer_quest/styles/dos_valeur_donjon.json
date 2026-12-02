@@ -1,0 +1,50 @@
+{
+  "id": "dos_valeur_donjon",
+  "nom": "Donjon (jaune)",
+  "groupe": "Dos de carte",
+  "ordre": 71,
+  "type": "dos_valeur",
+  "etend": "dos_valeur_commun",
+  "variante": true,
+  "valeurs": {
+    "image_fond.image": "FONDS/porte_donjon.png",
+    "titre.zone": [
+      20,
+      14,
+      728,
+      160
+    ],
+    "titre.taille_max": 150,
+    "titre.texte": "EVENEMENT",
+    "sous_titre.zone": [
+      0,
+      150,
+      768,
+      150
+    ],
+    "sous_titre.taille_max": 150,
+    "sous_titre.texte": "DONJON",
+    "valeur.zone": [
+      250,
+      262,
+      268,
+      125
+    ],
+    "valeur.taille_max": 130,
+    "partie.zone": [
+      0,
+      400,
+      768,
+      120
+    ],
+    "partie.taille_max": 110,
+    "niveau.zone": [
+      0,
+      1031,
+      768,
+      128
+    ],
+    "niveau.taille_max": 110
+  },
+  "etats": {}
+}

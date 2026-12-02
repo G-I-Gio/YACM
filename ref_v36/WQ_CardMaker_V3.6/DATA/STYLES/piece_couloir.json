@@ -1,0 +1,16 @@
+{
+  "id": "piece_couloir",
+  "nom": "Couloir",
+  "groupe": "Pièces de donjon",
+  "ordre": 82,
+  "type": "carte_piece",
+  "apparence": {
+    "bandeau": "FONDS/pieces_bandeau_couloir.png",
+    "couleurs": {
+      "titre": {
+        "type": "couleur",
+        "couleur": "#008000"
+      }
+    }
+  }
+}

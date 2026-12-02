@@ -1,0 +1,74 @@
+{
+  "id": "piece",
+  "nom": "Pièce de donjon",
+  "description": "Salle, couloir ou pièce d'objectif du donjon.",
+  "ordre": 6,
+  "herite": "standard",
+  "pile": [
+    "fond",
+    "objets_dessous",
+    "bandeau_haut",
+    "bandeau",
+    "titre",
+    "flux",
+    "objets_dessus",
+    "contour"
+  ],
+  "graphe": {
+    "bandeau_haut": {
+      "noeud": "image_fixe",
+      "nom": "Bandeau du haut",
+      "entrees": {
+        "image": "FONDS/pieces_bandeau_haut.png"
+      }
+    },
+    "bandeau": {
+      "noeud": "image_fixe",
+      "nom": "Bandeau",
+      "entrees": {
+        "image": "FONDS/pieces_bandeau_objectif.png"
+      }
+    },
+    "titre": {
+      "entrees": {
+        "pad": [
+          4,
+          2
+        ],
+        "gras": true,
+        "taille_max": 90,
+        "texte": "NOM DE LA PIÈCE",
+        "interligne": 0.8,
+        "taille_min": 20
+      },
+      "expose": {
+        "interligne_auto": null
+      },
+      "ui": {
+        "ordre": 10
+      }
+    },
+    "flux": {
+      "entrees": {
+        "lore_italique": true,
+        "largeur_min_ligne": 300,
+        "etend_si_absents": [],
+        "taille_min": 20,
+        "extension_h": 0
+      },
+      "etats": null
+    },
+    "contour": {
+      "noeud": "image_fixe",
+      "nom": "Contour",
+      "entrees": {
+        "image": "FONDS/pieces_contour.png"
+      }
+    },
+    "bordures": null,
+    "pastille": null,
+    "restriction": null,
+    "haut": null,
+    "bas": null
+  }
+}

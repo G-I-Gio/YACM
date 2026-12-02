@@ -1,0 +1,18 @@
+{
+  "nom": "Deck exemple — Monstres",
+  "noms": {
+    "en": "Example deck — Monsters"
+  },
+  "ordre": [
+    "snotling_mono_degrade.wqcard",
+    "snotling_multi_degrade.wqcard",
+    "snotling_mono_parchemin.wqcard",
+    "snotling_multi_parchemin.wqcard"
+  ],
+  "grille": {
+    "lignes": 7,
+    "colonnes": 10,
+    "fond": "#000000",
+    "limite_tts": true
+  }
+}

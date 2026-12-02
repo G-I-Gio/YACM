@@ -1,0 +1,12 @@
+{
+  "id": "bestiaire_degrade",
+  "nom": "Bestiaire — dégradé inférieur",
+  "groupe": "Monstres",
+  "ordre": 41,
+  "type": "fiche_bestiaire",
+  "apparence": {
+    "degrade_bas": {
+      "actif": true
+    }
+  }
+}

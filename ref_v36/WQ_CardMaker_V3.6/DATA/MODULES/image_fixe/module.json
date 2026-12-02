@@ -1,0 +1,5 @@
+{
+  "id": "image_fixe", "api": 1, "nom": "Image fixe",
+  "parametres": {"image": null, "pos": [0, 0]},
+  "elements": {"{id}": {"defaut": "oui"}}
+}

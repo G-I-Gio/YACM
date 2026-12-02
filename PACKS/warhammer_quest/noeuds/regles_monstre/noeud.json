@@ -1,0 +1,86 @@
+{
+  "noeud": "regles_monstre",
+  "api": 1,
+  "nom": "Règles",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "texte": {
+      "type": "TEXTE",
+      "defaut": "",
+      "widget": "riche",
+      "expose": "contenu",
+      "libelle": "Règles",
+      "indice": "règles de la carte",
+      "hauteur": 150,
+      "base_gras": "regles_gras",
+      "base_italique": false
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": [
+        12,
+        514,
+        744,
+        624
+      ],
+      "calque": {
+        "nom": "Règles"
+      },
+      "expose": "calque"
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "Règles"
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "$defauts.police",
+      "expose": "style",
+      "widget": "police",
+      "libelle": "Règles"
+    },
+    "taille": {
+      "type": "NOMBRE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "taille_auto",
+      "libelle": "Règles"
+    },
+    "bas_pieces": {
+      "type": "NOMBRE",
+      "defaut": 984
+    },
+    "pieces": {
+      "type": "BOOL",
+      "defaut": false
+    },
+    "taille_max": {
+      "type": "NOMBRE",
+      "defaut": 50
+    },
+    "taille_min": {
+      "type": "NOMBRE",
+      "defaut": 24
+    },
+    "interligne": {
+      "type": "NOMBRE",
+      "defaut": 0.96
+    },
+    "regles_gras": {
+      "type": "BOOL",
+      "defaut": true
+    },
+    "largeur_min_ligne": {
+      "type": "NOMBRE",
+      "defaut": 300.0
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  }
+}

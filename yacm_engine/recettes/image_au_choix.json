@@ -1,0 +1,52 @@
+{
+  "id": "image_au_choix",
+  "famille": "Image",
+  "nom": "Liste d'images",
+  "description": "Une image choisie dans une liste (une image par choix). Vous pouvez aussi proposer un choix « Autre… » où l'on choisit sa propre image.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Image au choix"
+    },
+    {
+      "cle": "options",
+      "type": "images",
+      "sortie": "options_image",
+      "libelle": "Images proposées"
+    },
+    {
+      "cle": "autre",
+      "type": "autre",
+      "genre": "image",
+      "ajoute_a": "options",
+      "valeur": "perso",
+      "libelle": "Choix « Autre » (image à choisir)",
+      "defaut": "Autre…"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "image_choix",
+      "nom": "{nom}",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "entrees": {
+        "options": "{options}",
+        "zone": [
+          0,
+          0,
+          "{options_l}",
+          "{options_h}"
+        ]
+      },
+      "expose": {
+        "zone": "calque"
+      }
+    }
+  }
+}

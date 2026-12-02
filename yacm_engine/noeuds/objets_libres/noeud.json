@@ -1,0 +1,7 @@
+{
+  "noeud": "objets_libres", "api": 1, "nom": "Objets libres",
+  "entrees": {
+    "dessus": { "type": "BOOL", "defaut": false }
+  },
+  "sorties": { "couche": "COUCHE" }
+}

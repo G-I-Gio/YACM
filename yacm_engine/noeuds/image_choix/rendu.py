@@ -1,0 +1,30 @@
+"""Dessine l'image de l'option choisie ; sortie `valeur` : la valeur de l'option retenue.  options = [{valeur, libelle, image, pos: [x, y]}] (la première si le choix est inconnu) ; une option `libre: true` est l'« image personnalisée » : c'est l'entrée `perso` (chemin d'une image de la bibliothèque) qui sert.
+Avec une `zone` [x, y, l, h] (exposée en calque par l'élément), l'image choisie est ajustée dans cette zone (proportions gardées, centrée) : l'élément est alors
+déplaçable, redimensionnable et tournant ; sans zone, chaque option est dessinée à sa taille d'origine à sa position `pos`."""
+from yacm_engine.api import QRectF, item, tr
+
+
+def rendu(c):
+    opts = c.v("options") or []
+    if not opts:
+        return
+    val = c.v("choix")
+    opt = next((o for o in opts if str(o["valeur"]) == str(val)), opts[0])
+    sortie = {"valeur": opt["valeur"]}                # la valeur retenue, liable à d'autres nœuds (même caché)
+    if not c.visible():
+        return sortie
+    img = c.image((c.v("perso") or None) if opt.get("libre") else opt.get("image"))     # choix « image personnalisée » : l'image est celle que l'utilisateur a choisie sur la carte
+    zone = c.v("zone")
+    if zone is not None:
+        x, y, w, h = zone
+        if img and img.width() and img.height():
+            k = min(w / img.width(), h / img.height())
+            iw, ih = img.width() * k, img.height() * k
+            with c.tourne(x + w / 2, y + h / 2):
+                c.p.drawImage(QRectF(x + (w - iw) / 2, y + (h - ih) / 2, iw, ih), img)
+        c.rep.items.append(item(c.id, tr(c.nom), "struct", x + w / 2, y + h / 2, w, h, c.rotation(), True, True))
+        return sortie
+    if img:
+        x, y = opt.get("pos") or (0, 0)
+        c.p.drawImage(int(x), int(y), img)
+    return sortie

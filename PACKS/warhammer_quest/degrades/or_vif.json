@@ -1,0 +1,19 @@
+{
+  "id": "or_vif",
+  "nom": "Or vif",
+  "ordre": 8,
+  "stops": [
+    {
+      "pos": 0.0,
+      "couleur": "#ecf400"
+    },
+    {
+      "pos": 1.0,
+      "couleur": "#c77a00"
+    }
+  ],
+  "nuancier": [
+    "#ecf400",
+    "#c77a00"
+  ]
+}

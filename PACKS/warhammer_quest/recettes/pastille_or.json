@@ -1,0 +1,28 @@
+{
+  "id": "pastille_or",
+  "famille": "Pack Warhammer Quest",
+  "nom": "Pastille d'or (« VAUT … OR »)",
+  "description": "La pièce d'or des cartes d'équipement et de trésor, avec sa valeur ; se coche carte par carte.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Pastille d'or"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "piece_or",
+      "nom": "{nom}",
+      "etat": "option",
+      "entrees": {
+        "image": "MEDAILLONS/piece_or.png"
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      }
+    }
+  }
+}

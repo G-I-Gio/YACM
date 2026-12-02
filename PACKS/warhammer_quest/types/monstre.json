@@ -1,0 +1,26 @@
+{
+  "id": "monstre",
+  "nom": "Fiche de monstre",
+  "description": "Fiche d'un ou deux monstres : stats, jets pour toucher, pièces d'or, règles.",
+  "ordre": 4,
+  "herite": "fiche",
+  "graphe": {
+    "degrade_bas": {
+      "etat": "option"
+    }
+  },
+  "pile": [
+    "monstres",
+    "nb",
+    "cadre_sel",
+    "fond",
+    "degrade_bas",
+    "objets_dessous",
+    "cadre_monstre",
+    "titre",
+    "stats",
+    "or",
+    "regles",
+    "objets_dessus"
+  ]
+}

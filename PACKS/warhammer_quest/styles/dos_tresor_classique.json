@@ -1,0 +1,46 @@
+{
+  "id": "dos_tresor_classique",
+  "nom": "Classique (décor du donjon)",
+  "groupe": "Dos de carte",
+  "ordre": 71,
+  "type": "dos_tresor",
+  "etend": "dos_tresor_commun",
+  "variante": true,
+  "description": "Dos de trésor classique : décor du donjon en pleine carte (image de fond remplaçable), titre « TRÉSOR » à contour noir. Pas de salle ; la valeur D est facultative.",
+  "valeurs": {
+    "titre.zone": [
+      20,
+      81,
+      730,
+      215
+    ],
+    "titre.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "image_fond.image": "FONDS/dos_tresor_classique.png",
+    "image_fond.actif": true,
+    "valeur.peinture": {
+      "type": "degrade",
+      "nom": "Or vif",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#ecf400"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#c77a00"
+        }
+      ]
+    },
+    "valeur.actif": false
+  },
+  "etats": {
+    "sous_titre": "non",
+    "ligne3": "non"
+  }
+}

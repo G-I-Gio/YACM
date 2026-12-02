@@ -1,0 +1,28 @@
+---
+titre: Partager un deck ou un type de carte
+parcours: utiliser
+niveau: avancé
+prerequis: un deck ou un type personnel
+mots_cles: partage, yacmdeck, yacmtype, export, import
+version_logiciel: 20261128-1834
+---
+# Partager un deck ou un type de carte
+
+**Objectif** : donner vos cartes ou vos types à quelqu'un d'autre.
+
+## Partager une carte ou un deck
+Les fichiers `.yacmcard` (une carte) et `.yacmdeck` (un deck) sont des archives. Deux façons de les écrire :
+- *Fichier › Enregistrer sous…* (Ctrl+Maj+S) : la carte seule ou tout le projet.
+- *Fichier › Bibliothèque de projets…* puis **Exporter .yacmdeck…** sur le deck choisi.
+
+À l'écriture, vous choisissez si le **pack** voyage avec le fichier (aucun, complet ou minimal). Celui qui reçoit le fichier l'ouvre avec *Fichier › Ouvrir une carte ou un deck depuis un fichier…* : il reste en session temporaire tant qu'il ne l'importe pas. Un pack externe qui contient du code Python demande une autorisation avant de s'exécuter.
+
+## Partager un type de carte
+*Fichier › Avancé › Types personnels…* : **Exporter…** écrit un type en `.yacmtype` ; **Importer un type…** l'ajoute à vos types. Rien n'est remplacé : l'import ajoute.
+
+## Si ça ne marche pas
+- « Ce deck est d'un autre pack que le pack actif » : changez de pack (*Fichier › Avancé › Changer de pack…*) pour l'ouvrir.
+- Les fichiers `.wqcard` et `.wqdeck` de la version 3 ne sont plus lus.
+
+## Voir aussi
+- [Gérer un deck](gerer-un-deck.md)

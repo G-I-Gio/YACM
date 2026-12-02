@@ -1,0 +1,64 @@
+{
+  "id": "equipement_commun",
+  "nom": "equipement (valeurs communes)",
+  "abstrait": true,
+  "type": "equipement",
+  "valeurs": {
+    "flux.taille_lore": null,
+    "bordures.image": "FONDS/bordures.png",
+    "restriction.opacite": 0.92,
+    "pastille.image": "MEDAILLONS/piece_or.png",
+    "bas.police": "Garamond",
+    "restriction.police": "Garamond",
+    "restriction.zone": [
+      182,
+      962,
+      530,
+      91
+    ],
+    "flux.taille_regles": null,
+    "titre.taille": null,
+    "flux.police_lore": "Garamond",
+    "haut.taille": null,
+    "bas.zone": [
+      0,
+      1062,
+      768,
+      90
+    ],
+    "flux.police_regles": "Garamond",
+    "haut.zone": [
+      20,
+      0,
+      728,
+      42
+    ],
+    "flux.zone": [
+      14,
+      140,
+      740,
+      770
+    ],
+    "bordures.actif": true,
+    "haut.police": "Garamond",
+    "bas.taille": null,
+    "restriction.image": "MEDAILLONS/encadre_info.png",
+    "titre.zone": [
+      6,
+      30,
+      756,
+      108
+    ],
+    "restriction.peinture": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "titre.police": "Garamond",
+    "restriction.actif": false,
+    "pastille.zone": [
+      2,
+      917
+    ]
+  },
+  "etats": {}
+}

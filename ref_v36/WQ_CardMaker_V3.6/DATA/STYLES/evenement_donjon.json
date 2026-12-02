@@ -1,0 +1,16 @@
+{
+  "id": "evenement_donjon",
+  "nom": "Événement — donjon",
+  "groupe": "Événements",
+  "ordre": 50,
+  "type": "carte_evenement",
+  "apparence": {},
+  "actifs": {
+    "pastille": false,
+    "restriction": false
+  },
+  "textes_defaut": {
+    "haut": "",
+    "bas": "ÉVÈNEMENT 11 - Livre Jeu de Rôle"
+  }
+}

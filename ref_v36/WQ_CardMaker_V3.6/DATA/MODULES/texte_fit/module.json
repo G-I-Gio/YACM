@@ -1,0 +1,14 @@
+{
+  "id": "texte_fit", "api": 1, "nom": "Texte ajusté",
+  "parametres": {"taille_max": 60, "taille_min": 16, "interligne": 1.0, "pad": [8, 4], "deux_lignes_auto": false},
+  "elements": {"{id}": {"defaut": "oui"}},
+  "champs": [
+    {"cle": "texte", "widget": "multiligne", "libelle": "{nom}", "lie": "textes.{id}", "defaut": ""}
+  ],
+  "style": [
+    {"cle": "peinture", "widget": "peinture", "libelle": "{nom}", "lie": "apparence.couleurs.{id}"},
+    {"cle": "police", "widget": "police", "libelle": "{nom}", "lie": "apparence.polices.{id}"},
+    {"cle": "taille", "widget": "taille_auto", "libelle": "{nom}", "lie": "apparence.tailles.{id}"}
+  ],
+  "calque": {"zone": "apparence.placement.{id}"}
+}

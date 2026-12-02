@@ -1,0 +1,47 @@
+{
+  "id": "dos_sort_attaque",
+  "nom": "Sort — Attaque (rouge)",
+  "groupe": "Dos de carte",
+  "ordre": 80,
+  "type": "dos_simple",
+  "etend": "dos_sort_commun",
+  "variante": true,
+  "description": "Dos de sort : roue des vents de magie au centre, « SORT » en haut et retourné en bas, couleur de la famille.",
+  "valeurs": {
+    "titre.peinture": {
+      "type": "couleur",
+      "couleur": "#ff0000"
+    },
+    "sous_titre.peinture": {
+      "type": "couleur",
+      "couleur": "#ff0000"
+    },
+    "sous_titre.zone": [
+      84,
+      874,
+      600,
+      171
+    ],
+    "texte_haut.peinture": {
+      "type": "couleur",
+      "couleur": "#ff0000"
+    }
+  },
+  "etats": {},
+  "objets": [
+    {
+      "kind": "image",
+      "nom": "Roue des vents de magie",
+      "fichier": "ILLUSTRATIONS/roue_sorts.png",
+      "x": 384.5,
+      "y": 577,
+      "echelle": 1.0,
+      "rot": 0,
+      "contour": false,
+      "marge": 16,
+      "dessus": false,
+      "visible": true,
+      "verrou": true
+    }
+  ]
+}

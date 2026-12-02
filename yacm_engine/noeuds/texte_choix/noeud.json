@@ -1,0 +1,15 @@
+{
+  "noeud": "texte_choix",
+  "api": 1,
+  "nom": "Texte au choix",
+  "dessine": false,
+  "etat": {"defaut": "oui"},
+  "entrees": {
+    "choix": {"type": "ANY", "defaut": null, "widget": "choix", "expose": "contenu", "libelle": "{nom}"},
+    "libre": {"type": "TEXTE", "defaut": "", "widget": "ligne", "expose": "contenu", "visible_si_libre": "choix", "libelle": "{nom} : texte « Autre »"},
+    "options": {"type": "LISTE", "defaut": []},
+    "nombre": {"type": "NOMBRE", "defaut": 0},
+    "bornes": {"type": "LISTE", "defaut": []}
+  },
+  "sorties": {"texte": "TEXTE"}
+}

@@ -1,0 +1,8 @@
+{
+  "id": "pouvoir_parchemin",
+  "nom": "Pouvoir — parchemin",
+  "groupe": "Pouvoirs",
+  "ordre": 70,
+  "type": "carte_pouvoir",
+  "apparence": {}
+}

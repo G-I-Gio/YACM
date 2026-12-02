@@ -1,0 +1,28 @@
+{
+  "noeud": "table_valeur",
+  "api": 1,
+  "nom": "Valeur d'après une table",
+  "dessine": false,
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "cle": {
+      "type": "ANY",
+      "defaut": null
+    },
+    "table": {
+      "type": "TABLE",
+      "defaut": {}
+    },
+    "colonne": {
+      "type": "TEXTE",
+      "defaut": ""
+    }
+  },
+  "sorties": {
+    "texte": "TEXTE",
+    "valeurs": "LISTE",
+    "trouve": "BOOL"
+  }
+}

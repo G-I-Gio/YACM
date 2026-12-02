@@ -1,0 +1,103 @@
+{
+  "noeud": "liste_monstres",
+  "api": 1,
+  "dessine": false,
+  "nom": "Monstres",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "monstres": {
+      "type": "LISTE",
+      "defaut": [
+        {
+          "nom": "",
+          "stats": {
+            "pv": "",
+            "mouvement": "",
+            "combat": "",
+            "tir": "",
+            "force": "",
+            "endurance": "",
+            "initiative": "",
+            "attaques": "",
+            "armure": "",
+            "dommages": ""
+          },
+          "or": "",
+          "toucher_auto": true,
+          "toucher": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "expose": "contenu",
+      "widget": "perso",
+      "perso": "monstres",
+      "libelle": "Monstres"
+    },
+    "max": {
+      "type": "NOMBRE",
+      "defaut": 2
+    },
+    "stats": {
+      "type": "LISTE",
+      "defaut": [
+        [
+          "pv",
+          "Points de vie"
+        ],
+        [
+          "mouvement",
+          "Mouvement"
+        ],
+        [
+          "combat",
+          "Combat"
+        ],
+        [
+          "tir",
+          "Tir"
+        ],
+        [
+          "force",
+          "Force"
+        ],
+        [
+          "endurance",
+          "Endurance"
+        ],
+        [
+          "initiative",
+          "Initiative"
+        ],
+        [
+          "attaques",
+          "Attaques"
+        ],
+        [
+          "armure",
+          "Armure"
+        ],
+        [
+          "dommages",
+          "Dommages"
+        ]
+      ]
+    }
+  },
+  "sorties": {
+    "liste": "LISTE",
+    "n": "NOMBRE",
+    "stats": "LISTE"
+  }
+}

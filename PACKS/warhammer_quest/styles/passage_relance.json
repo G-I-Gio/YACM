@@ -1,0 +1,21 @@
+{
+  "id": "passage_relance",
+  "nom": "Relancer sur le même niveau",
+  "groupe": "Monstres",
+  "ordre": 51,
+  "type": "passage_niveau",
+  "etend": "passage_niveau_commun",
+  "variante": true,
+  "description": "Relancer sur la même table : titre seul, sans ligne sous le titre.",
+  "valeurs": {
+    "titre_sel.choix": "relance",
+    "ligne_sel.choix": "aucune",
+    "titre.zone": [
+      102,
+      6,
+      564,
+      90
+    ]
+  },
+  "etats": {}
+}

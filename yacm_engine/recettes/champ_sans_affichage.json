@@ -1,0 +1,24 @@
+{
+  "id": "champ_sans_affichage",
+  "famille": "Texte",
+  "nom": "Champ sans affichage",
+  "description": "Une valeur que vous saisissez dans l'onglet Contenu mais qui n'est pas dessinée : elle sert à piloter d'autres éléments.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Valeur"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "champ",
+      "nom": "{nom}",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      }
+    }
+  }
+}

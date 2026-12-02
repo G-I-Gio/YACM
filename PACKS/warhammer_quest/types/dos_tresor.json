@@ -1,0 +1,135 @@
+{
+  "id": "dos_tresor",
+  "nom": "Dos de carte (TRÉSOR)",
+  "description": "Dos de carte de trésor : titre, salle, ligne 3 facultative, valeur D et illustration déplaçable. Se génère en série (D11 à D66).",
+  "ordre": 11,
+  "herite": "dos_simple",
+  "pile": [
+    "fond",
+    "image_fond",
+    "objets_dessous",
+    "texte_haut",
+    "titre",
+    "sous_titre",
+    "objets_dessus",
+    "valeur",
+    "ligne3"
+  ],
+  "graphe": {
+    "valeur": {
+      "noeud": "texte_ajuste",
+      "nom": "Valeur D",
+      "etat": "option",
+      "entrees": {
+        "zone": [
+          76,
+          277,
+          616,
+          406
+        ],
+        "taille_max": 360,
+        "taille_min": 100,
+        "interligne": 0.8,
+        "pad": [
+          4,
+          2
+        ],
+        "texte": "D11",
+        "gras": false
+      },
+      "ui": {
+        "section": "Valeur",
+        "ordre": 5,
+        "champs": {
+          "texte": {
+            "widget": "ligne",
+            "libelle": "Valeur (D11 à D66…)"
+          },
+          "gras": {
+            "indice": "mise en forme"
+          }
+        }
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu"
+      },
+      "valeurs_style": [
+        "texte",
+        "zone",
+        "taille_max",
+        "taille_min"
+      ]
+    },
+    "ligne3": {
+      "noeud": "texte_ajuste",
+      "nom": "Ligne 3",
+      "etat": "option",
+      "entrees": {
+        "zone": [
+          45,
+          272,
+          678,
+          80
+        ],
+        "taille_max": 70,
+        "taille_min": 30,
+        "interligne": 0.8,
+        "pad": [
+          4,
+          2
+        ],
+        "texte": "OBJETS MAGIQUES",
+        "gras": false
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": 12,
+        "champs": {
+          "texte": {
+            "widget": "ligne",
+            "libelle": "Ligne 3 (OBJETS MAGIQUES, ARMES ET ARMURES…)"
+          },
+          "gras": {
+            "indice": "mise en forme"
+          }
+        }
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu"
+      },
+      "valeurs_style": [
+        "texte",
+        "zone",
+        "taille_max",
+        "taille_min"
+      ]
+    }
+  },
+  "serie": {
+    "nom": "Dos de trésor",
+    "nom_carte": "{valeur}",
+    "fichier": "{valeur}",
+    "variables": [
+      {
+        "id": "valeur",
+        "libelle": "Valeurs",
+        "adresse": "valeur.texte",
+        "actif": "valeur.actif",
+        "generateur": "d66",
+        "exemple": "D11-D66 ou D12;D34"
+      }
+    ],
+    "lignes": [
+      {
+        "nom": "Série complète",
+        "valeurs": {
+          "valeur": "D11-D66"
+        }
+      }
+    ]
+  }
+}

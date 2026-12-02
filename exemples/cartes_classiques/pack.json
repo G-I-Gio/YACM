@@ -1,0 +1,66 @@
+{
+ "id": "cartes_classiques",
+ "nom": "Jeu de 52 cartes (pack de preuve)",
+ "description": "Pack de preuve de généricité : cartes à jouer 750×1050, sans nœud propre : le nombre de symboles suit le rang (A, J, Q, K : un grand symbole).",
+ "version": "0.1.0",
+ "auteur": "",
+ "api": 1,
+ "format": [
+  750,
+  1050
+ ],
+ "defauts": {
+  "police": "DejaVu Serif"
+ },
+ "bibliotheques": {
+  "images": "images"
+ },
+ "generateurs": {
+  "rang": {
+   "nom": "Rangs",
+   "type": "liste",
+   "valeurs": [
+    "A",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "J",
+    "Q",
+    "K"
+   ]
+  },
+  "couleur": {
+   "nom": "Couleurs",
+   "type": "liste",
+   "valeurs": [
+    "coeur",
+    "carreau",
+    "pique",
+    "trefle"
+   ]
+  }
+ },
+ "export": {
+  "profil_defaut": "impression",
+  "profils": [
+   {
+    "id": "impression",
+    "nom": "Impression (planches de 3 × 3)",
+    "grille": [
+     3,
+     3
+    ],
+    "fond": "#ffffff",
+    "max_lignes": 3,
+    "max_colonnes": 3,
+    "aide": "Planche à imprimer : {c} colonnes × {r} lignes, {u} cartes."
+   }
+  ]
+ }
+}

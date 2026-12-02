@@ -1,0 +1,65 @@
+{
+  "id": "equipement_achete",
+  "nom": "Équipement acheté",
+  "groupe": "Équipement",
+  "ordre": 21,
+  "type": "carte_standard",
+  "apparence": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/marbre.png"
+    },
+    "couleurs": {
+      "haut": {
+        "type": "degrade",
+        "nom": "Violet",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#c07dd2"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#6a2a8c"
+          }
+        ]
+      },
+      "titre": {
+        "type": "degrade",
+        "nom": "Violet",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#c07dd2"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#6a2a8c"
+          }
+        ]
+      },
+      "bas": {
+        "type": "degrade",
+        "nom": "Violet",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#c07dd2"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#6a2a8c"
+          }
+        ]
+      }
+    }
+  },
+  "actifs": {
+    "pastille": true,
+    "restriction": false
+  },
+  "textes_defaut": {
+    "haut": "ÉQUIPEMENT ACHETÉ",
+    "bas": "PERMANENT"
+  }
+}

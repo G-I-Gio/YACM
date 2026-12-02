@@ -1,0 +1,54 @@
+"""Choix d'un élément du type (texte prédéfini, image au choix) dans la fenêtre de réglage : l'éditeur de la liste (`editeur_choix.py`) et le choix « Autre… »."""
+from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QWidget
+
+from .editeur_choix import EditeurChoix
+from yacm_engine.i18n import tr
+
+
+class ChoixTexteLibre(QWidget):
+    """Une case et le nom du choix « Autre… » (texte à saisir, ou image à choisir) ; `nom()` est vide quand la case est décochée."""
+
+    def __init__(self, nom_actuel: str | None, parent=None, image: bool = False):
+        super().__init__(parent)
+        self._avant = nom_actuel or ""
+        self.case = QCheckBox(tr("Proposer un choix « Autre » (image à choisir), nommé :") if image else tr("Proposer un choix « Autre » (texte à saisir), nommé :"))
+        self.case.setChecked(nom_actuel is not None)
+        self.champ = QLineEdit(nom_actuel or tr("Autre…"))
+        self.champ.setEnabled(nom_actuel is not None)
+        self.case.toggled.connect(self.champ.setEnabled)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self.case)
+        lay.addWidget(self.champ, 1)
+
+    def nom(self) -> str:
+        return self.champ.text().strip() if self.case.isChecked() else ""
+
+    def change(self) -> bool:
+        return self.nom() != self._avant
+
+
+class ListeChoixMixin:
+    """Partie « choix » de `ElementDialog` : attend `self._genre`, `self.editeur_choix` (ou None) et `self.reglages`."""
+
+    def _section_liste(self, lay, info) -> None:
+        """La liste des choix (éditeur partagé avec la fenêtre d'ajout), puis le choix « Autre… »."""
+        self._genre = (info.get("choix") or {}).get("genre")
+        self.editeur_choix = self.texte_libre = None
+        if info.get("choix"):
+            lay.addWidget(QLabel(tr("Choix de la liste (nom affiché dans la liste) :")))
+            self.editeur_choix = EditeurChoix(self._genre, info["choix"]["options"], hauteur_max=340)
+            lay.addWidget(self.editeur_choix)
+            self.texte_libre = ChoixTexteLibre(info["choix"].get("libre"), image=self._genre == "image")
+            lay.addWidget(self.texte_libre)
+
+    def _lire_choix(self) -> bool:
+        """Range dans `reglages` la liste des choix et le choix « Autre… » ; faux (avec un message) si un choix n'a pas de nom."""
+        if not self.editeur_choix.noms_valides():
+            QMessageBox.warning(self, tr("Réglages de l'élément"), tr("Chaque choix doit avoir un nom."))
+            return False
+        if self.editeur_choix.modifiee():
+            self.reglages["choix_liste"] = self.editeur_choix.liste_reglage()
+        if self.texte_libre is not None and self.texte_libre.change():
+            self.reglages["image_libre" if self._genre == "image" else "texte_libre"] = self.texte_libre.nom()
+        return True

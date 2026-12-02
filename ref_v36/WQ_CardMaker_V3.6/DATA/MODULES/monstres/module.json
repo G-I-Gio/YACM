@@ -1,0 +1,18 @@
+{
+  "id": "monstres",
+  "api": 1,
+  "nom": "Monstres",
+  "parametres": {
+    "max": 2
+  },
+  "champs": [
+    {
+      "cle": "monstres",
+      "widget": "perso",
+      "perso": "monstres",
+      "libelle": "Monstres",
+      "lie": "monstres",
+      "defaut": "$monstres"
+    }
+  ]
+}

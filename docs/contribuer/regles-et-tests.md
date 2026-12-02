@@ -1,0 +1,42 @@
+---
+titre: Règles du dépôt et tests
+parcours: contribuer
+niveau: avancé
+prerequis: avoir lu l'architecture
+mots_cles: tests, qualité, cliquet, erreurs, interface
+version_logiciel: 20261128-2018
+---
+# Règles du dépôt et tests
+
+**Objectif** : écrire du code que la suite de tests accepte.
+
+## Avant de coder
+1. Trouvez le bon fichier dans [l'architecture](architecture.md). Une nouvelle responsabilité = un nouveau fichier ou un nouveau mixin, jamais une annexe d'un fichier existant.
+2. Une règle propre à un jeu va dans le pack, jamais dans `yacm_engine/`.
+
+## Seuils (cliquet de qualité)
+| Mesure | Limite |
+|---|---|
+| lignes par fichier | 400 |
+| lignes par fonction | 50 |
+| complexité d'une fonction | 15 |
+| paramètres d'une fonction | 7 |
+| `except Exception` / `except: pass` | aucun nouveau : attraper l'erreur précise, ou journaliser et le dire à l'utilisateur |
+| `pyflakes` | propre |
+
+Ce qui dépasse déjà est listé dans `tests/qualite_base.json` avec sa valeur du jour : **elle ne peut que baisser**. Après avoir simplifié du code : `python tools/qualite.py --ecrire`.
+
+## Erreurs, fichiers, interface
+- Une erreur montrée à l'utilisateur passe par `afficher_erreur` (`yacm_app/erreurs.py`).
+- Une écriture de fichier utilisateur est sûre (fichier temporaire puis remplacement) ; on garde une sauvegarde quand on modifie un type.
+- Un nouveau champ se déclare dans le nœud (`noeud.json`, `ui`), pas à la main dans la fenêtre. Un dialogue va dans `yacm_app/dialogs/`, une action dans le mixin de son métier.
+- **Tout texte visible passe par `tr("…")`** ; `tests/test_langues.py` refuse les nouveaux textes hors `tr()`.
+
+## Tests
+- Un test est un script autonome : `tests/test_*.py` (moteur, données) ou `tests/ui_*.py` (fenêtre hors écran). Il affiche `OK …` et échoue par `assert`.
+- Lancez la suite entière : `python tests/run_all.py` (environ quatre minutes). **Jamais deux fois en même temps** : les dossiers temporaires sont partagés.
+- Les comparaisons de rendu de la V3.6 (`p1_compare.py`, `p4_compare.py`) doivent rester vertes : un changement de rendu doit être voulu et neutralisé dans ces comparaisons.
+- `python tests/test_documentation.py` vérifie la documentation : en-têtes, liens, images, et libellés cités présents dans l'application.
+
+## Voir aussi
+- [Publier une version](publier-une-version.md)

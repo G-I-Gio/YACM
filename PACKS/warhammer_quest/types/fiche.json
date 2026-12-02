@@ -1,0 +1,193 @@
+{
+  "id": "fiche",
+  "nom": "Fiche de monstre (base commune)",
+  "description": "Base commune des fiches de monstre et de bestiaire ; non proposée.",
+  "abstrait": true,
+  "ordre": 10,
+  "champ_titre": "titre.texte",
+  "graphe": {
+    "monstres": {
+      "noeud": "liste_monstres",
+      "ui": {
+        "section": "",
+        "ordre": 30
+      }
+    },
+    "nb": {
+      "noeud": "compter",
+      "nom": "Nombre de monstres",
+      "entrees": {
+        "liste": {
+          "lien": [
+            "monstres",
+            "liste"
+          ]
+        },
+        "minimum": 1
+      }
+    },
+    "cadre_sel": {
+      "noeud": "choisir",
+      "nom": "Cadre selon le nombre de monstres",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "nb",
+            "n"
+          ]
+        },
+        "cas": {
+          "1": "FONDS/monstre_cadre_mono.png",
+          "2": "FONDS/monstre_cadre_multi.png"
+        },
+        "autre": "FONDS/monstre_cadre_mono.png"
+      }
+    },
+    "fond": {
+      "noeud": "fond"
+    },
+    "objets_dessous": {
+      "noeud": "objets_libres",
+      "entrees": {
+        "dessus": false
+      }
+    },
+    "degrade_bas": {
+      "noeud": "degrade_rect",
+      "nom": "Dégradé d'arrière-plan inférieur",
+      "etat": "option",
+      "entrees": {
+        "rect": [
+          5,
+          511,
+          758,
+          634
+        ],
+        "opacite": 0.96
+      }
+    },
+    "cadre_monstre": {
+      "noeud": "image_plein_cadre",
+      "nom": "Cadre de la fiche",
+      "etat": "oui",
+      "entrees": {
+        "image": {
+          "lien": [
+            "cadre_sel",
+            "valeur"
+          ]
+        }
+      },
+      "ui": {
+        "ordre": 60
+      }
+    },
+    "titre": {
+      "noeud": "texte_ajuste",
+      "nom": "Titre",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": 10,
+        "champs": {
+          "texte": {
+            "widget": "multiligne",
+            "libelle": "Titre  (Entrée = retour à la ligne forcé, sinon automatique)"
+          },
+          "gras": {
+            "indice": "mise en forme du titre"
+          },
+          "deux_lignes_auto": {
+            "widget": "case",
+            "libelle": "Couper le titre sur deux lignes si utile",
+            "section": "Tailles du texte",
+            "herite": true
+          },
+          "gain_deux_lignes": {
+            "widget": "pourcentage",
+            "libelle": "Gain de taille minimal pour couper",
+            "section": "Tailles du texte",
+            "min": 0,
+            "max": 100,
+            "herite": true
+          }
+        }
+      },
+      "entrees": {
+        "taille_max": 96,
+        "taille_min": 24,
+        "interligne": 0.8,
+        "pad": [
+          2,
+          4
+        ],
+        "texte": "NOM DU MONSTRE",
+        "deux_lignes_auto": "$defauts.deux_lignes_auto",
+        "gain_deux_lignes": "$defauts.gain_deux_lignes"
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu",
+        "deux_lignes_auto": "style",
+        "gain_deux_lignes": "style",
+        "sans_accents": "contenu"
+      }
+    },
+    "stats": {
+      "noeud": "tableau_monstres",
+      "nom": "Tableau de stats",
+      "etat": "oui",
+      "entrees": {
+        "liste": {
+          "lien": [
+            "monstres",
+            "liste"
+          ]
+        },
+        "stats": {
+          "lien": [
+            "monstres",
+            "stats"
+          ]
+        }
+      }
+    },
+    "or": {
+      "noeud": "pieces_monstres",
+      "nom": "Pièces d'or des monstres",
+      "etat": "option",
+      "entrees": {
+        "liste": {
+          "lien": [
+            "monstres",
+            "liste"
+          ]
+        }
+      }
+    },
+    "regles": {
+      "noeud": "regles_monstre",
+      "nom": "Règles",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": 11
+      },
+      "entrees": {
+        "pieces": {
+          "lien": [
+            "or",
+            "present"
+          ]
+        }
+      }
+    },
+    "objets_dessus": {
+      "noeud": "objets_libres",
+      "entrees": {
+        "dessus": true
+      }
+    }
+  }
+}

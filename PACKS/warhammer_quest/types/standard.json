@@ -1,0 +1,316 @@
+{
+  "id": "standard",
+  "nom": "Carte standard (base commune)",
+  "description": "Base commune des cartes trésor et équipement ; non proposée.",
+  "ordre": 1,
+  "champ_titre": "titre.texte",
+  "pile": [
+    "fond",
+    "objets_dessous",
+    "bordures",
+    "pastille",
+    "restriction",
+    "haut",
+    "titre",
+    "bas",
+    "flux",
+    "objets_dessus"
+  ],
+  "graphe": {
+    "fond": {
+      "noeud": "fond"
+    },
+    "objets_dessous": {
+      "noeud": "objets_libres",
+      "entrees": {
+        "dessus": false
+      }
+    },
+    "bordures": {
+      "noeud": "image_plein_cadre",
+      "calque_nom": "Bordure",
+      "etat": "option",
+      "ui": {
+        "ordre": 60
+      }
+    },
+    "pastille": {
+      "noeud": "piece_or",
+      "entrees": {
+        "police": "Arial Black",
+        "police_secours": "Arial",
+        "etirement_secours": 118,
+        "largeur_max": 112,
+        "lignes": [
+          [
+            "VAUT",
+            55,
+            35
+          ],
+          [
+            null,
+            93,
+            50
+          ],
+          [
+            "OR",
+            121,
+            35
+          ]
+        ]
+      },
+      "etat": "option",
+      "ui": {
+        "section": "Pastille d'or",
+        "ordre": 20
+      }
+    },
+    "restriction": {
+      "noeud": "restriction_classe",
+      "entrees": {
+        "gras": true,
+        "taille_max": 46,
+        "taille_min": 18,
+        "marge": [
+          10,
+          6
+        ]
+      },
+      "etat": "option",
+      "ui": {
+        "section": "Restriction de classe",
+        "ordre": 30
+      }
+    },
+    "haut": {
+      "noeud": "texte_ajuste",
+      "nom": "Texte du haut",
+      "entrees": {
+        "taille_max": 30,
+        "taille_min": 14,
+        "interligne": 1.0,
+        "pad": [
+          8,
+          4
+        ]
+      },
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": 10,
+        "champs": {
+          "texte": {
+            "widget": "ligne",
+            "libelle": "Texte du haut"
+          },
+          "gras": {
+            "indice": "mise en forme du texte du haut"
+          }
+        }
+      },
+      "valeurs_style": [
+        "texte"
+      ],
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu",
+        "sans_accents": "contenu",
+        "interligne_auto": "style"
+      }
+    },
+    "titre": {
+      "noeud": "texte_ajuste",
+      "nom": "Titre",
+      "entrees": {
+        "taille_max": 88,
+        "taille_min": 24,
+        "interligne": 0.68,
+        "deux_lignes_auto": "$defauts.deux_lignes_auto",
+        "gain_deux_lignes": "$defauts.gain_deux_lignes",
+        "pad": [
+          6,
+          6
+        ],
+        "texte": "NOM DE LA CARTE"
+      },
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": 11,
+        "champs": {
+          "texte": {
+            "widget": "multiligne",
+            "libelle": "Titre  (Entrée = retour à la ligne forcé, sinon automatique)"
+          },
+          "gras": {
+            "indice": "mise en forme du titre"
+          },
+          "deux_lignes_auto": {
+            "widget": "case",
+            "libelle": "Couper le titre sur deux lignes si utile",
+            "section": "Tailles du texte",
+            "herite": true
+          },
+          "gain_deux_lignes": {
+            "widget": "pourcentage",
+            "libelle": "Gain de taille minimal pour couper",
+            "section": "Tailles du texte",
+            "min": 0,
+            "max": 100,
+            "herite": true
+          }
+        }
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu",
+        "deux_lignes_auto": "style",
+        "gain_deux_lignes": "style",
+        "sans_accents": "contenu",
+        "interligne_auto": "style"
+      }
+    },
+    "bas": {
+      "noeud": "texte_ajuste",
+      "nom": "Texte du bas",
+      "entrees": {
+        "taille_max": 96,
+        "taille_min": 16,
+        "interligne": 0.68,
+        "pad": [
+          8,
+          6
+        ],
+        "taille_max_suit": "flux",
+        "suit_actif": "$defauts.suit_taille_max",
+        "suit_rapport": "$defauts.suit_rapport",
+        "deux_lignes_auto": "$defauts.deux_lignes_auto",
+        "gain_deux_lignes": "$defauts.gain_deux_lignes"
+      },
+      "etat": "oui",
+      "ui": {
+        "section": "Texte du bas",
+        "ordre": 40,
+        "champs": {
+          "texte": {
+            "widget": "multiligne",
+            "libelle": "Texte du bas  (Entrée = retour à la ligne forcé, sinon automatique)",
+            "mentions": true
+          },
+          "gras": {
+            "indice": "mise en forme du texte du bas"
+          },
+          "suit_actif": {
+            "widget": "case",
+            "libelle": "Taille max = celle du texte principal",
+            "section": "Tailles du texte",
+            "herite": true
+          },
+          "suit_rapport": {
+            "widget": "nombre",
+            "libelle": "… en % de la taille max du texte principal",
+            "section": "Tailles du texte",
+            "min": 10,
+            "max": 300,
+            "herite": true
+          },
+          "deux_lignes_auto": {
+            "widget": "case",
+            "libelle": "Couper le texte du bas sur deux lignes si utile",
+            "section": "Tailles du texte",
+            "herite": true
+          },
+          "gain_deux_lignes": {
+            "widget": "pourcentage",
+            "libelle": "Gain de taille minimal pour couper (bas)",
+            "section": "Tailles du texte",
+            "min": 0,
+            "max": 100,
+            "herite": true
+          }
+        }
+      },
+      "valeurs_style": [
+        "texte"
+      ],
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu",
+        "sans_accents": "contenu",
+        "interligne_auto": "style",
+        "suit_actif": "style",
+        "suit_rapport": "style",
+        "deux_lignes_auto": "style",
+        "gain_deux_lignes": "style"
+      }
+    },
+    "flux": {
+      "noeud": "flux_texte",
+      "nom": "Ambiance + Règles",
+      "blocs": [
+        {
+          "id": "lore",
+          "libelle": "Ambiance",
+          "indice": "texte d'ambiance",
+          "hauteur": 90,
+          "gras": true,
+          "italique": true
+        },
+        {
+          "id": "regles",
+          "libelle": "Règles",
+          "indice": "règles de la carte",
+          "hauteur": 130,
+          "gras": true,
+          "italique": false
+        }
+      ],
+      "entrees": {
+        "extension_h": 142,
+        "taille_max": 62,
+        "taille_min": 24,
+        "interligne": 0.97,
+        "ratio_lore": 1.0,
+        "espace_blocs": 6,
+        "lore_gras": true,
+        "regles_gras": true,
+        "largeur_min_ligne": 340,
+        "etend_si_absents": [
+          "pastille",
+          "restriction"
+        ]
+      },
+      "etats": {
+        "lore": "oui",
+        "regles": "oui"
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": 12,
+        "champs": {
+          "tabulation": {
+            "widget": "decimal",
+            "libelle": "Largeur d'une tabulation (cadratins)",
+            "section": "Tailles du texte",
+            "min": 0.5,
+            "max": 10,
+            "herite": true
+          }
+        }
+      },
+      "expose": {
+        "tabulation": "style"
+      }
+    },
+    "objets_dessus": {
+      "noeud": "objets_libres",
+      "entrees": {
+        "dessus": true
+      }
+    }
+  },
+  "abstrait": true
+}

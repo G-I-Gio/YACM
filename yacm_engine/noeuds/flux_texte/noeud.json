@@ -1,0 +1,133 @@
+{
+  "noeud": "flux_texte",
+  "api": 1,
+  "nom": "Blocs de texte",
+  "etat": {
+    "defaut": "oui"
+  },
+  "blocs": {
+    "defaut": [
+      {
+        "id": "texte",
+        "libelle": "Texte",
+        "indice": "",
+        "hauteur": 120,
+        "gras": true,
+        "italique": false
+      }
+    ],
+    "elements": {
+      "{id}": {
+        "defaut": "oui"
+      }
+    },
+    "groupes": {
+      "contenu": {
+        "{id}": {
+          "type": "TEXTE",
+          "defaut": "",
+          "widget": "riche",
+          "expose": "contenu",
+          "libelle": "{libelle}",
+          "indice": "{indice}",
+          "hauteur": "{hauteur}",
+          "base_gras": "{id}_gras",
+          "base_italique": "{id}_italique",
+          "element": "{id}"
+        }
+      },
+      "police": {
+        "police_{id}": {
+          "type": "POLICE",
+          "defaut": "$defauts.police",
+          "expose": "style",
+          "widget": "police",
+          "libelle": "{libelle}",
+          "element": "{id}"
+        }
+      },
+      "taille": {
+        "taille_{id}": {
+          "type": "NOMBRE",
+          "defaut": null,
+          "expose": "style",
+          "widget": "taille_auto",
+          "libelle": "{libelle}",
+          "element": "{id}",
+          "size_key": "{id}"
+        }
+      },
+      "reglages": {
+        "{id}_gras": {
+          "type": "BOOL",
+          "defaut": "{gras}"
+        },
+        "{id}_italique": {
+          "type": "BOOL",
+          "defaut": "{italique}"
+        },
+        "ratio_{id}": {
+          "type": "NOMBRE",
+          "defaut": "{ratio}"
+        },
+        "zone_{id}": {
+          "type": "RECT",
+          "defaut": null,
+          "categorie": "placement"
+        }
+      }
+    }
+  },
+  "entrees": {
+    "@contenu": {},
+    "zone": {
+      "type": "RECT",
+      "defaut": [
+        18,
+        131,
+        740,
+        779
+      ],
+      "calque": {},
+      "expose": "calque"
+    },
+    "@police": {},
+    "@taille": {},
+    "etend_si_absents": {
+      "type": "LISTE",
+      "defaut": []
+    },
+    "extension_h": {
+      "type": "NOMBRE",
+      "defaut": 0
+    },
+    "interligne": {
+      "type": "NOMBRE",
+      "defaut": 1.04
+    },
+    "taille_max": {
+      "type": "NOMBRE",
+      "defaut": 58
+    },
+    "taille_min": {
+      "type": "NOMBRE",
+      "defaut": 24
+    },
+    "espace_blocs": {
+      "type": "NOMBRE",
+      "defaut": 8
+    },
+    "largeur_min_ligne": {
+      "type": "NOMBRE",
+      "defaut": 300.0
+    },
+    "tabulation": {
+      "type": "NOMBRE",
+      "defaut": "$defauts.tabulation"
+    },
+    "@reglages": {}
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  }
+}

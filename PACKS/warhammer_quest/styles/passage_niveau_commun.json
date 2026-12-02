@@ -1,0 +1,49 @@
+{
+  "id": "passage_niveau_commun",
+  "nom": "passage_niveau (valeurs communes)",
+  "abstrait": true,
+  "type": "passage_niveau",
+  "valeurs": {
+    "fond.fond": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "ligne.police": "Garamond",
+    "ligne.zone": [
+      102,
+      48,
+      564,
+      92
+    ],
+    "titre.peinture": {
+      "type": "degrade",
+      "nom": "Or antique",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#90830b"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#504707"
+        }
+      ]
+    },
+    "titre.police": "Garamond",
+    "ligne.peinture": {
+      "type": "degrade",
+      "nom": "Or antique",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#90830b"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#504707"
+        }
+      ]
+    }
+  },
+  "etats": {}
+}

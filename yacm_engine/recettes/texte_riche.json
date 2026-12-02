@@ -1,0 +1,64 @@
+{
+  "id": "texte_riche",
+  "famille": "Texte",
+  "nom": "Texte riche (comme Ambiance / Règles)",
+  "description": "Un éditeur multiligne avec mise en forme, tabulations et taille automatique dans sa zone.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Texte"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "flux_texte",
+      "nom": "{nom}",
+      "blocs": [
+        {
+          "id": "texte",
+          "libelle": "{nom}",
+          "indice": "{nom}",
+          "hauteur": 120,
+          "gras": false,
+          "italique": false
+        }
+      ],
+      "entrees": {
+        "zone": [
+          40,
+          400,
+          688,
+          400
+        ],
+        "extension_h": 0,
+        "taille_max": 56,
+        "taille_min": 20,
+        "interligne": 1.0,
+        "espace_blocs": 6,
+        "largeur_min_ligne": 300
+      },
+      "etats": {
+        "texte": "oui"
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}",
+        "champs": {
+          "tabulation": {
+            "widget": "decimal",
+            "libelle": "Largeur d'une tabulation (cadratins)",
+            "section": "Tailles du texte",
+            "min": 0.5,
+            "max": 10,
+            "herite": true
+          }
+        }
+      },
+      "expose": {
+        "tabulation": "style"
+      }
+    }
+  }
+}

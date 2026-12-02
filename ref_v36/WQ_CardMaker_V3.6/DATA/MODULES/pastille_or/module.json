@@ -1,0 +1,27 @@
+{
+  "id": "pastille_or",
+  "api": 1,
+  "nom": "Pastille d'or",
+  "elements": {
+    "{id}": {
+      "defaut": "option",
+      "actif": "actifs.{id}",
+      "actif_defaut": false
+    }
+  },
+  "champs": [
+    {
+      "cle": "valeur",
+      "widget": "pastille",
+      "libelle": "Afficher la pastille — valeur :",
+      "lie": "textes.{id}",
+      "defaut": "100"
+    }
+  ],
+  "calque": {
+    "zone": "apparence.placement.{id}",
+    "nom": "Pastille d'or",
+    "redimensionnable": false,
+    "image": "apparence.pastille_image"
+  }
+}

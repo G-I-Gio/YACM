@@ -1,0 +1,4 @@
+{
+  "id": "monstre_cadre", "api": 1, "nom": "Cadre de fiche de monstre",
+  "parametres": {"cadres": {"mono": "FONDS/monstre_cadre_mono.png", "multi": "FONDS/monstre_cadre_multi.png"}}
+}

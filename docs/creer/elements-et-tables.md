@@ -1,0 +1,39 @@
+---
+titre: Ajouter un élément, une table, une liste de choix
+parcours: creer
+niveau: avancé
+prerequis: un type personnel en mode édition
+mots_cles: éditeur de type, élément, table, liste, recette
+version_logiciel: 20261128-1843
+---
+# Ajouter un élément, une table, une liste de choix
+
+**Objectif** : enrichir un type personnel depuis l'éditeur de type.
+
+## Avant de commencer
+Ouvrez une carte de type personnel et passez en mode édition (voir [Copier et adapter un type](adapter-un-type.md)).
+
+## Ajouter un élément
+1. Cliquez **＋ Ajouter un élément…** (bandeau orange).
+2. Choisissez dans la bibliothèque : textes, images, rectangle, pastille… L'assistant pose quelques questions (nom, texte par défaut, images) et copie l'élément dans le type. La recette n'est qu'une fabrique : l'élément vous appartient ensuite.
+3. Réglez l'élément avec le bouton ⚙ : visible par défaut ou non, **modifiable** ou **définitif** sur les cartes, ordre des champs, listes de choix (ajout, retrait, ordre). Sous le nom de chaque élément, une ligne de résumé rappelle l'essentiel sans ouvrir les réglages : nombre de choix, « Autre » autorisé, taille de la table, ce qui est définitif, optionnel ou absent.
+
+## Réordonner
+La liste des éléments se réordonne avec ▲ et ▼ : cela règle l'ordre dans les onglets **Contenu** et **Style**. L'ordre de dessin se règle dans l'onglet **Calques**.
+
+## Une liste de choix
+Une liste propose des choix prédéfinis : des textes (« Liste de textes ») ou des images (« Liste d'images »). Les choix se saisissent dans le même éditeur à l'ajout et dans les réglages ⚙ de l'élément : une ligne par choix, avec son nom affiché (et, pour un texte, le texte écrit sur la carte), ▲ et ▼ pour l'ordre, ✕ pour retirer, « ＋ Ajouter un choix… » pour en ajouter (plusieurs images à la fois pour une liste d'images).
+
+Pour laisser l'utilisateur écrire son propre texte ou choisir sa propre image, cochez « Proposer un choix « Autre » » au moment de l'ajout, ou plus tard dans les réglages ⚙. Cela ajoute un dernier choix, « Autre… » par défaut, que vous pouvez renommer. Quand on le sélectionne sur une carte, un champ de texte ou un bouton « Choisir une image… » apparaît dans l'onglet Contenu. L'image choisie est enregistrée avec la carte et voyage dans un deck.
+
+## Texte fixe ou champ de texte
+Un « Texte fixe » est écrit une fois dans l'éditeur de type et reste définitif : il s'affiche sur toutes les cartes et ne peut pas être modifié sur une carte. Un « Champ de texte » se tape au contraire sur chaque carte. Une image fixe est définitive de la même façon.
+
+## Une table
+Deux éléments lisent une table : **Valeur d'après une table** (un seul résultat) et **Ligne de valeurs d'après une table** (une case par colonne). Ils sont pilotés par un autre élément : saisie libre, liste ou flèches. Une grille s'édite dans la fenêtre de la table ; elle accepte le collage depuis un tableur. Si la clé choisie n'a pas de ligne, l'élément n'affiche rien et le rapport de rendu l'indique.
+
+## Supprimer
+Un élément se retire du type (toutes ses variantes) depuis l'éditeur.
+
+## Voir aussi
+- [Écrire un pack pas à pas](ecrire-un-pack.md)

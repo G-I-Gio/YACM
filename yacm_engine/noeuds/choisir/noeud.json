@@ -1,0 +1,13 @@
+{
+  "noeud": "choisir",
+  "api": 1,
+  "dessine": false,
+  "nom": "Choisir selon une clé",
+  "etat": {"defaut": "oui"},
+  "entrees": {
+    "cle": {"type": "ANY", "defaut": null},
+    "cas": {"type": "TABLE", "defaut": {}},
+    "autre": {"type": "ANY", "defaut": null}
+  },
+  "sorties": {"valeur": "ANY"}
+}

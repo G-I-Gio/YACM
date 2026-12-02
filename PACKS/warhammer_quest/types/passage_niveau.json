@@ -1,0 +1,238 @@
+{
+  "id": "passage_niveau",
+  "nom": "Passage de niveau",
+  "description": "Carte « Piochez une carte monstre de niveau suivant » ou « Relancez » : illustration dans une fenêtre arrondie, pastilles M et niveau.",
+  "ordre": 6,
+  "menu": "bestiaire",
+  "champ_titre": "titre_sel.libre",
+  "pile": [
+    "fond",
+    "objets_dessous",
+    "cadre",
+    "lettre_m",
+    "niveau",
+    "titre_sel",
+    "ligne_sel",
+    "titre",
+    "ligne",
+    "objets_dessus"
+  ],
+  "graphe": {
+    "titre_sel": {
+      "noeud": "texte_choix",
+      "nom": "Titre",
+      "ui": {
+        "section": "Textes",
+        "ordre": 10
+      },
+      "valeurs_style": [
+        "choix"
+      ],
+      "entrees": {
+        "options": [
+          {
+            "valeur": "donjon",
+            "libelle": "DONJON PLUS PROFOND…",
+            "texte": "DONJON PLUS PROFOND..."
+          },
+          {
+            "valeur": "relance",
+            "libelle": "Relancez sur cette table",
+            "texte": "Relancez sur cette table"
+          },
+          {
+            "valeur": "libre",
+            "libelle": "Texte libre…",
+            "libre": true
+          }
+        ]
+      }
+    },
+    "ligne_sel": {
+      "noeud": "texte_choix",
+      "nom": "Ligne sous le titre",
+      "ui": {
+        "section": "Textes",
+        "ordre": 11
+      },
+      "valeurs_style": [
+        "choix"
+      ],
+      "entrees": {
+        "nombre": {
+          "lien": [
+            "niveau",
+            "niveau"
+          ]
+        },
+        "bornes": [
+          1,
+          10
+        ],
+        "options": [
+          {
+            "valeur": "suivant",
+            "libelle": "Niveau suivant (N+1)",
+            "texte": "Piochez une Carte Monstre de Niveau {n+1}"
+          },
+          {
+            "valeur": "meme",
+            "libelle": "Même niveau (N)",
+            "texte": "Piochez une Carte Monstre de Niveau {n}"
+          },
+          {
+            "valeur": "libre",
+            "libelle": "Texte libre…",
+            "libre": true
+          },
+          {
+            "valeur": "aucune",
+            "libelle": "Aucune ligne",
+            "texte": ""
+          }
+        ]
+      }
+    },
+    "fond": {
+      "noeud": "fond"
+    },
+    "objets_dessous": {
+      "noeud": "objets_libres",
+      "entrees": {
+        "dessus": false
+      }
+    },
+    "cadre": {
+      "noeud": "image_fixe",
+      "nom": "Cadre noir (fenêtre arrondie avec marge, disque M)",
+      "entrees": {
+        "image": "FONDS/passage_cadre.png",
+        "pos": [
+          0,
+          0
+        ]
+      }
+    },
+    "lettre_m": {
+      "noeud": "texte_ajuste",
+      "nom": "Lettre M",
+      "etat": "oui",
+      "expose": {
+        "texte": "",
+        "peinture": "",
+        "police": "",
+        "taille": "",
+        "zone": ""
+      },
+      "entrees": {
+        "texte": "M",
+        "zone": [
+          10,
+          10,
+          80,
+          80
+        ],
+        "taille_max": 62,
+        "taille_min": 20,
+        "pad": [
+          0,
+          0
+        ],
+        "gras": true,
+        "peinture": {
+          "type": "couleur",
+          "couleur": "#000000"
+        },
+        "police": "Garamond"
+      }
+    },
+    "niveau": {
+      "noeud": "pastille_niveau",
+      "nom": "Pastille de niveau",
+      "etat": "oui",
+      "ui": {
+        "section": "Niveau",
+        "ordre": 20
+      },
+      "entrees": {
+        "pos": [
+          668,
+          0
+        ],
+        "cx": 717.5,
+        "base": 67,
+        "taille": 60,
+        "gras": true,
+        "min": 1,
+        "max": 10,
+        "couleur": "#000000",
+        "couleurs_anneau": [
+          "#4caf50",
+          "#9ccc2d",
+          "#f2d200",
+          "#f59a00",
+          "#e53012",
+          "#c2185b",
+          "#8e24aa",
+          "#3949ab",
+          "#1e88e5",
+          "#212121"
+        ]
+      }
+    },
+    "titre": {
+      "noeud": "texte_ajuste",
+      "nom": "Titre",
+      "etat": "oui",
+      "expose": {
+        "texte": ""
+      },
+      "entrees": {
+        "texte": {
+          "lien": [
+            "titre_sel",
+            "texte"
+          ]
+        },
+        "taille_max": 60,
+        "taille_min": 20,
+        "pad": [
+          2,
+          2
+        ],
+        "interligne": 0.8
+      }
+    },
+    "ligne": {
+      "noeud": "texte_ajuste",
+      "nom": "Ligne sous le titre",
+      "etat": "oui",
+      "expose": {
+        "texte": ""
+      },
+      "entrees": {
+        "texte": {
+          "lien": [
+            "ligne_sel",
+            "texte"
+          ]
+        },
+        "taille_max": 44,
+        "taille_min": 16,
+        "pad": [
+          2,
+          2
+        ],
+        "interligne": 0.78,
+        "deux_lignes_auto": "$defauts.deux_lignes_auto",
+        "gain_deux_lignes": "$defauts.gain_deux_lignes"
+      }
+    },
+    "objets_dessus": {
+      "noeud": "objets_libres",
+      "entrees": {
+        "dessus": true
+      }
+    }
+  }
+}

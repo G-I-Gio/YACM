@@ -1,0 +1,51 @@
+{
+  "id": "restriction",
+  "api": 1,
+  "nom": "Restriction de classe",
+  "elements": {
+    "{id}": {
+      "defaut": "option",
+      "actif": "actifs.{id}",
+      "actif_defaut": false
+    }
+  },
+  "champs": [
+    {
+      "cle": "restriction",
+      "widget": "perso",
+      "perso": "restriction",
+      "libelle": "Restriction de classe",
+      "lie": "restriction",
+      "defaut": {
+        "mode": "classes",
+        "classes": [
+          "B",
+          "E",
+          "N",
+          "S"
+        ],
+        "affichage": "initiales",
+        "suffixe": " Uniquement",
+        "libre": ""
+      }
+    }
+  ],
+  "style": [
+    {
+      "cle": "peinture",
+      "widget": "peinture",
+      "libelle": "Restriction de classe",
+      "lie": "apparence.couleurs.{id}"
+    },
+    {
+      "cle": "police",
+      "widget": "police",
+      "libelle": "Restriction",
+      "lie": "apparence.polices.{id}"
+    }
+  ],
+  "calque": {
+    "zone": "apparence.placement.{id}",
+    "nom": "Restriction de classe"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "bestiaire_commun",
+  "nom": "bestiaire (valeurs communes)",
+  "abstrait": true,
+  "type": "bestiaire",
+  "valeurs": {
+    "titre.taille": null,
+    "fond.fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin.png"
+    },
+    "regles.police": "Garamond",
+    "stats.peinture": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "titre.zone": [
+      100,
+      3,
+      568,
+      92
+    ],
+    "stats.police": "Garamond",
+    "regles.peinture": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "titre.peinture": {
+      "type": "degrade",
+      "nom": "Or antique",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#90830b"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#504707"
+        }
+      ]
+    },
+    "titre.police": "Garamond",
+    "degrade_bas.peinture": {
+      "type": "degrade",
+      "nom": "Ciel",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#0273bc"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#fdfefe"
+        }
+      ]
+    },
+    "or.image": "MEDAILLONS/piece_or.png",
+    "regles.taille": null,
+    "regles.zone": [
+      12,
+      514,
+      744,
+      624
+    ]
+  },
+  "etats": {}
+}

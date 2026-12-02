@@ -1,0 +1,16 @@
+{
+  "id": "importeur_xcf",
+  "nom": "Importeur XCF",
+  "version": "0.6.12",
+  "auteur": "YACM",
+  "description": "Crée des cartes à partir de fichiers GIMP (.xcf) : textes, illustrations et leur position. Gabarits pris en charge : Événement simple, Événement de donjon (D66), Trésor (classique, salle du donjon, salle d'objectif), Équipement (acheté, de base), Monstres, Bestiaire, Sorts, Pièces de donjon (couloir, salle, objectif), Passage de niveau (passage, relance).",
+  "entree": "main.py",
+  "actions": [
+    {
+      "id": "importer",
+      "libelle": "Importer des cartes GIMP (XCF)…",
+      "fonction": "importer",
+      "portee": "aucune"
+    }
+  ]
+}

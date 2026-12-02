@@ -1,0 +1,14 @@
+{
+  "id": "bestiaire_parchemin",
+  "nom": "Parchemin",
+  "groupe": "Monstres",
+  "ordre": 40,
+  "type": "bestiaire",
+  "etend": "bestiaire_commun",
+  "variante": true,
+  "valeurs": {
+    "degrade_bas.actif": false
+  },
+  "etats": {},
+  "description": "Fond parchemin, sans dégradé."
+}

@@ -1,0 +1,101 @@
+{
+  "noeud": "pastille_niveau",
+  "api": 1,
+  "nom": "Pastille de niveau",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "niveau": {
+      "type": "NOMBRE",
+      "defaut": 1,
+      "widget": "nombre",
+      "expose": "contenu",
+      "libelle": "Niveau de la carte",
+      "min": 1,
+      "max": 10
+    },
+    "pos": {
+      "type": "LISTE",
+      "defaut": [
+        668,
+        0
+      ]
+    },
+    "cx": {
+      "type": "NOMBRE",
+      "defaut": 717.5
+    },
+    "base": {
+      "type": "NOMBRE",
+      "defaut": 67
+    },
+    "taille": {
+      "type": "NOMBRE",
+      "defaut": 60
+    },
+    "gras": {
+      "type": "BOOL",
+      "defaut": true
+    },
+    "min": {
+      "type": "NOMBRE",
+      "defaut": 1
+    },
+    "max": {
+      "type": "NOMBRE",
+      "defaut": 10
+    },
+    "couleur": {
+      "type": "TEXTE",
+      "defaut": "#000000"
+    },
+    "anneau": {
+      "type": "IMAGE",
+      "defaut": "MEDAILLONS/pastille_niveau_anneau.png"
+    },
+    "disque": {
+      "type": "IMAGE",
+      "defaut": "MEDAILLONS/pastille_niveau_disque.png"
+    },
+    "couleurs_anneau": {
+      "type": "LISTE",
+      "defaut": [
+        "#4caf50",
+        "#9ccc2d",
+        "#f2d200",
+        "#f59a00",
+        "#e53012",
+        "#c2185b",
+        "#8e24aa",
+        "#3949ab",
+        "#1e88e5",
+        "#212121"
+      ]
+    },
+    "plus": {
+      "type": "BOOL",
+      "defaut": false
+    },
+    "diametre": {
+      "type": "NOMBRE",
+      "defaut": 100
+    },
+    "police": {
+      "type": "TEXTE",
+      "defaut": "Garamond"
+    },
+    "police_secours": {
+      "type": "TEXTE",
+      "defaut": "Arial"
+    },
+    "largeur_max": {
+      "type": "NOMBRE",
+      "defaut": 0
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE",
+    "niveau": "NOMBRE"
+  }
+}

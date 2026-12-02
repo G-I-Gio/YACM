@@ -1,0 +1,14 @@
+{
+  "id": "monstre_degrade",
+  "nom": "Dégradé inférieur",
+  "groupe": "Monstres",
+  "ordre": 31,
+  "type": "monstre",
+  "etend": "monstre_commun",
+  "variante": true,
+  "valeurs": {
+    "degrade_bas.actif": true
+  },
+  "etats": {},
+  "description": "Fond avec dégradé dans la moitié basse."
+}

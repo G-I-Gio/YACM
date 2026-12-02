@@ -1,0 +1,95 @@
+{
+  "noeud": "restriction_classe",
+  "api": 1,
+  "nom": "Restriction de classe",
+  "etat": {
+    "defaut": "option",
+    "actif_defaut": false
+  },
+  "entrees": {
+    "restriction": {
+      "type": "ENREGISTREMENT",
+      "widget": "perso",
+      "perso": "restriction",
+      "defaut": {
+        "mode": "classes",
+        "classes": [
+          "B",
+          "E",
+          "N",
+          "S"
+        ],
+        "affichage": "initiales",
+        "suffixe": " Uniquement",
+        "libre": ""
+      },
+      "expose": "contenu",
+      "libelle": "Restriction de classe"
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": [
+        182,
+        962,
+        530,
+        91
+      ],
+      "calque": {
+        "nom": "Restriction de classe",
+        "rotation": "rotation"
+      },
+      "expose": "calque"
+    },
+    "image": {
+      "type": "IMAGE",
+      "defaut": null,
+      "categorie": "fond"
+    },
+    "opacite": {
+      "type": "NOMBRE",
+      "defaut": 1.0,
+      "categorie": "fond"
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "Restriction de classe"
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "$defauts.police",
+      "expose": "style",
+      "widget": "police",
+      "libelle": "Restriction"
+    },
+    "gras": {
+      "type": "BOOL",
+      "defaut": true
+    },
+    "taille_max": {
+      "type": "NOMBRE",
+      "defaut": 46
+    },
+    "taille_min": {
+      "type": "NOMBRE",
+      "defaut": 18
+    },
+    "marge": {
+      "type": "LISTE",
+      "defaut": [
+        10,
+        6
+      ]
+    },
+    "rotation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "categorie": "placement"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "nom": "Deck exemple — Événements",
+  "noms": {
+    "en": "Example deck — Events"
+  },
+  "ordre": [
+    "eboulement.wqcard",
+    "lumiere_du_jour.wqcard"
+  ],
+  "grille": {
+    "lignes": 7,
+    "colonnes": 10,
+    "fond": "#000000",
+    "limite_tts": true
+  }
+}

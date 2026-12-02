@@ -1,0 +1,123 @@
+{
+  "id": "carte_sort",
+  "nom": "Sort (test)",
+  "ordre": 9,
+  "taille": [
+    768,
+    1152
+  ],
+  "modules": [
+    {
+      "id": "fond",
+      "module": "fond"
+    },
+    {
+      "id": "objets_dessous",
+      "module": "objets",
+      "params": {
+        "dessus": false
+      }
+    },
+    {
+      "id": "titre",
+      "module": "texte_fit",
+      "nom": "Titre",
+      "ordre": 10,
+      "section": "Textes",
+      "params": {
+        "taille_max": 80,
+        "taille_min": 24,
+        "interligne": 0.8,
+        "pad": [
+          6,
+          6
+        ]
+      },
+      "defauts": {
+        "texte": "NOM DU SORT"
+      },
+      "champ_ui": {
+        "texte": {
+          "widget": "ligne",
+          "libelle": "Titre"
+        }
+      }
+    },
+    {
+      "id": "bandeau",
+      "module": "bandeau_json",
+      "ordre": 15,
+      "section": "Type"
+    },
+    {
+      "id": "flux",
+      "module": "flux",
+      "ordre": 20,
+      "section": "Textes",
+      "params": {
+        "taille_max": 50,
+        "taille_min": 24,
+        "interligne": 0.97,
+        "lore_italique": true,
+        "extension_h": 0,
+        "etend_si_absents": []
+      }
+    },
+    {
+      "id": "mana",
+      "module": "cout_mana",
+      "ordre": 30,
+      "section": "Coût"
+    },
+    {
+      "id": "objets_dessus",
+      "module": "objets",
+      "params": {
+        "dessus": true
+      }
+    }
+  ],
+  "elements": {
+    "restriction": "non"
+  },
+  "apparence_defaut": {
+    "fond": {
+      "type": "couleur",
+      "couleur": "#d9cdb0"
+    },
+    "couleurs": {
+      "titre": {
+        "type": "couleur",
+        "couleur": "#3a1d6e"
+      },
+      "bandeau": {
+        "type": "couleur",
+        "couleur": "#ffffff"
+      }
+    },
+    "polices": {
+      "titre": "Garamond",
+      "lore": "Garamond",
+      "regles": "Garamond"
+    },
+    "tailles": {
+      "titre": null,
+      "lore": null,
+      "regles": null
+    },
+    "placement": {
+      "titre": [
+        20,
+        10,
+        728,
+        90
+      ],
+      "flux": [
+        18,
+        180,
+        732,
+        780
+      ]
+    }
+  }
+}

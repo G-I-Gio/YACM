@@ -1,0 +1,19 @@
+{
+  "id": "ciel",
+  "nom": "Ciel",
+  "ordre": 6,
+  "stops": [
+    {
+      "pos": 0.0,
+      "couleur": "#0273bc"
+    },
+    {
+      "pos": 1.0,
+      "couleur": "#fdfefe"
+    }
+  ],
+  "nuancier": [
+    "#2e76ba",
+    "#dfeaf2"
+  ]
+}

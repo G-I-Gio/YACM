@@ -1,0 +1,132 @@
+{
+  "noeud": "pastille",
+  "api": 1,
+  "nom": "Pastille (fond et texte)",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "valeur": {
+      "type": "TEXTE",
+      "defaut": "1",
+      "widget": "ligne",
+      "expose": "contenu",
+      "libelle": "{nom}"
+    },
+    "pos": {
+      "type": "POINT",
+      "defaut": [
+        300,
+        300
+      ]
+    },
+    "fond": {
+      "type": "IMAGE",
+      "defaut": null,
+      "categorie": "fond"
+    },
+    "diametre": {
+      "type": "NOMBRE",
+      "defaut": 100
+    },
+    "part_texte": {
+      "type": "NOMBRE",
+      "defaut": 0.7
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "{nom}"
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "$defauts.police",
+      "expose": "style",
+      "widget": "police",
+      "libelle": "{nom}"
+    },
+    "taille": {
+      "type": "NOMBRE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "taille_auto",
+      "libelle": "{nom}"
+    },
+    "taille_max": {
+      "type": "NOMBRE",
+      "defaut": 60
+    },
+    "taille_min": {
+      "type": "NOMBRE",
+      "defaut": 16
+    },
+    "interligne": {
+      "type": "NOMBRE",
+      "defaut": 1.0
+    },
+    "interligne_auto": {
+      "type": "BOOL",
+      "defaut": "$defauts.interligne_auto",
+      "widget": "interligne_auto",
+      "libelle": "Interligne – {nom}"
+    },
+    "espace_lignes": {
+      "type": "NOMBRE",
+      "defaut": "$defauts.espace_lignes"
+    },
+    "pad": {
+      "type": "LISTE",
+      "defaut": [
+        0,
+        0
+      ]
+    },
+    "gras": {
+      "type": "BOOL",
+      "defaut": true,
+      "widget": "format"
+    },
+    "italique": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    },
+    "souligne": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    },
+    "sans_accents": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format",
+      "libelle": "Sans accents"
+    },
+    "deux_lignes_auto": {
+      "type": "BOOL",
+      "defaut": false
+    },
+    "gain_deux_lignes": {
+      "type": "NOMBRE",
+      "defaut": 1.15
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": null,
+      "calque": {
+        "rotation": "rotation"
+      }
+    },
+    "rotation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "categorie": "placement"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE",
+    "texte": "TEXTE"
+  }
+}

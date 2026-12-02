@@ -1,0 +1,65 @@
+{
+  "id": "tresor_donjon",
+  "nom": "Trésor — Salle du Donjon",
+  "groupe": "Trésors",
+  "ordre": 11,
+  "type": "carte_standard",
+  "apparence": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin.png"
+    },
+    "couleurs": {
+      "haut": {
+        "type": "degrade",
+        "nom": "Bleu",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#14246b"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#7aa6dc"
+          }
+        ]
+      },
+      "titre": {
+        "type": "degrade",
+        "nom": "Bleu",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#14246b"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#7aa6dc"
+          }
+        ]
+      },
+      "bas": {
+        "type": "degrade",
+        "nom": "Bleu",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#14246b"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#7aa6dc"
+          }
+        ]
+      }
+    }
+  },
+  "actifs": {
+    "pastille": true,
+    "restriction": true
+  },
+  "textes_defaut": {
+    "haut": "CARTE DE TRÉSOR - SALLE DU DONJON",
+    "bas": "UTILISABLE UNE FOIS\nPAR TOUR"
+  }
+}

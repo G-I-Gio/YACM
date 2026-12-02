@@ -1,0 +1,72 @@
+{
+  "id": "dos_simple_donjon",
+  "nom": "Donjon (jaune)",
+  "groupe": "Dos de carte",
+  "ordre": 71,
+  "type": "dos_simple",
+  "etend": "dos_simple_commun",
+  "variante": true,
+  "valeurs": {
+    "image_fond.image": "FONDS/porte_donjon.png",
+    "image_fond.actif": true,
+    "titre.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "titre.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "sous_titre.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "sous_titre.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "texte_haut.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "texte_haut.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "titre.zone": [
+      20,
+      14,
+      728,
+      160
+    ],
+    "titre.taille_max": 150,
+    "titre.texte": "EVENEMENT",
+    "sous_titre.zone": [
+      0,
+      150,
+      768,
+      150
+    ],
+    "sous_titre.taille_max": 150,
+    "sous_titre.taille_min": 40,
+    "sous_titre.texte": "DONJON",
+    "texte_haut.zone": [
+      20,
+      10,
+      728,
+      60
+    ],
+    "texte_haut.taille_max": 50,
+    "texte_haut.taille_min": 20
+  },
+  "etats": {}
+}

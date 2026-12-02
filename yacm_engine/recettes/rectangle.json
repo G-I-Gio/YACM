@@ -1,0 +1,36 @@
+{
+  "id": "rectangle",
+  "famille": "Forme",
+  "nom": "Rectangle / bande",
+  "description": "Un rectangle de couleur ou de dégradé (bande, fond), que vous placez et redimensionnez sur la carte.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Rectangle"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "degrade_rect",
+      "nom": "{nom}",
+      "etat": "oui",
+      "entrees": {
+        "rect": [
+          40,
+          40,
+          300,
+          100
+        ],
+        "opacite": 1.0
+      },
+      "expose": {
+        "rect": "calque"
+      },
+      "emplacement": {
+        "actif": "contenu"
+      }
+    }
+  }
+}

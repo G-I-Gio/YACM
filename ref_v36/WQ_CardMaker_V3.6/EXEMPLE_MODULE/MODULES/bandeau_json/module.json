@@ -1,0 +1,15 @@
+{
+  "id": "bandeau_json", "api": 1, "nom": "Bandeau coloré",
+  "parametres": {"zone": [0, 100, 768, 70], "couleur": "#3a1d6e", "opacite": 0.9},
+  "elements": {"{id}": {"defaut": "oui"}},
+  "champs": [
+    {"cle": "texte", "widget": "ligne", "libelle": "Type de sort", "lie": "textes.{id}", "defaut": "SORT D'ARCANE"}
+  ],
+  "style": [
+    {"cle": "peinture", "widget": "peinture", "libelle": "Couleur du texte du bandeau", "lie": "apparence.couleurs.{id}"}
+  ],
+  "dessin": [
+    {"op": "rect", "zone": "$params.zone", "couleur": "$params.couleur", "opacite": "$params.opacite"},
+    {"op": "texte_fit", "texte": "$champs.texte", "zone": [20, 105, 728, 60], "cfg": {"taille_max": 44, "taille_min": 16}}
+  ]
+}

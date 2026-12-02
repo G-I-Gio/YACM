@@ -1,0 +1,7 @@
+{
+  "id": "monstre_niveau", "api": 1, "nom": "Pastille de niveau",
+  "elements": {"{id}": {"defaut": "oui"}},
+  "champs": [
+    {"cle": "niveau", "widget": "nombre", "libelle": "Niveau de la carte", "lie": "niveau", "min": 1, "max": 10, "defaut": 1}
+  ]
+}

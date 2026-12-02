@@ -1,0 +1,65 @@
+{
+  "id": "equipement_base",
+  "nom": "Équipement de base",
+  "groupe": "Équipement",
+  "ordre": 20,
+  "type": "carte_standard",
+  "apparence": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin.png"
+    },
+    "couleurs": {
+      "haut": {
+        "type": "degrade",
+        "nom": "Argent",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#cfcfcf"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#858585"
+          }
+        ]
+      },
+      "titre": {
+        "type": "degrade",
+        "nom": "Argent",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#cfcfcf"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#858585"
+          }
+        ]
+      },
+      "bas": {
+        "type": "degrade",
+        "nom": "Argent",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#cfcfcf"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#858585"
+          }
+        ]
+      }
+    }
+  },
+  "actifs": {
+    "pastille": false,
+    "restriction": false
+  },
+  "textes_defaut": {
+    "haut": "ÉQUIPEMENT DE BASE",
+    "bas": "ELFE"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "sort_arcane",
+  "nom": "Sort — arcane",
+  "groupe": "Sorts",
+  "ordre": 60,
+  "type": "carte_sort",
+  "apparence": {}
+}

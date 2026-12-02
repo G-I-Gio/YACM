@@ -1,0 +1,12 @@
+{
+  "id": "monstre_degrade",
+  "nom": "Fiche de monstre — dégradé inférieur",
+  "groupe": "Monstres",
+  "ordre": 31,
+  "type": "fiche_monstre",
+  "apparence": {
+    "degrade_bas": {
+      "actif": true
+    }
+  }
+}

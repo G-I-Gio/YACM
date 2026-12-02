@@ -1,0 +1,6 @@
+{
+  "id": "fond", "api": 1, "nom": "Fond",
+  "style": [
+    {"cle": "fond", "widget": "fond", "libelle": "Fond", "lie": "apparence.fond"}
+  ]
+}

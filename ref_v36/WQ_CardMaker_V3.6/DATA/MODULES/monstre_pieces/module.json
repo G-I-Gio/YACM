@@ -1,0 +1,4 @@
+{
+  "id": "monstre_pieces", "api": 1, "nom": "Pièces d'or des monstres",
+  "elements": {"{id}": {"defaut": "option"}}
+}

@@ -1,0 +1,7 @@
+{
+  "id": "equipement",
+  "nom": "Équipement",
+  "description": "Carte d'équipement : équipement de base ou acheté chez le marchand.",
+  "ordre": 2,
+  "herite": "standard"
+}

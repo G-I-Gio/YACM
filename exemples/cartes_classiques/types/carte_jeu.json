@@ -1,0 +1,1149 @@
+{
+ "id": "carte_jeu",
+ "nom": "Carte à jouer",
+ "ordre": 1,
+ "champ_titre": "rang.texte",
+ "graphe": {
+  "fond": {
+   "noeud": "fond"
+  },
+  "couleur": {
+   "noeud": "image_choix",
+   "nom": "Couleur",
+   "entrees": {
+    "options": [
+     {
+      "valeur": "coeur",
+      "libelle": "Coeur"
+     },
+     {
+      "valeur": "carreau",
+      "libelle": "Carreau"
+     },
+     {
+      "valeur": "pique",
+      "libelle": "Pique"
+     },
+     {
+      "valeur": "trefle",
+      "libelle": "Trefle"
+     }
+    ],
+    "defaut": "coeur"
+   },
+   "ui": {
+    "section": "Carte",
+    "ordre": 2,
+    "champs": {
+     "choix": {
+      "libelle": "Couleur"
+     }
+    }
+   }
+  },
+  "coin_sel": {
+   "noeud": "choisir",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "couleur",
+      "valeur"
+     ]
+    },
+    "cas": {
+     "coeur": "coeur_petit.png",
+     "carreau": "carreau_petit.png",
+     "pique": "pique_petit.png",
+     "trefle": "trefle_petit.png"
+    }
+   }
+  },
+  "teinte": {
+   "noeud": "choisir",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "couleur",
+      "valeur"
+     ]
+    },
+    "cas": {
+     "coeur": {
+      "type": "couleur",
+      "couleur": "#c4161c"
+     },
+     "carreau": {
+      "type": "couleur",
+      "couleur": "#c4161c"
+     },
+     "pique": {
+      "type": "couleur",
+      "couleur": "#111111"
+     },
+     "trefle": {
+      "type": "couleur",
+      "couleur": "#111111"
+     }
+    }
+   }
+  },
+  "coin": {
+   "noeud": "image_fixe",
+   "nom": "Symbole de coin",
+   "entrees": {
+    "image": {
+     "lien": [
+      "coin_sel",
+      "valeur"
+     ]
+    },
+    "pos": [
+     30,
+     130
+    ]
+   }
+  },
+  "rang": {
+   "noeud": "texte_ajuste",
+   "nom": "Rang",
+   "etat": "oui",
+   "entrees": {
+    "zone": [
+     20,
+     20,
+     110,
+     110
+    ],
+    "taille_max": 100,
+    "taille_min": 30,
+    "interligne": 1.0,
+    "pad": [
+     2,
+     2
+    ],
+    "texte": "A",
+    "peinture": {
+     "lien": [
+      "teinte",
+      "valeur"
+     ]
+    }
+   },
+   "ui": {
+    "section": "Carte",
+    "ordre": 1,
+    "champs": {
+     "texte": {
+      "widget": "ligne",
+      "libelle": "Rang"
+     }
+    }
+   },
+   "valeurs_style": [
+    "texte",
+    "zone"
+   ]
+  },
+  "rang_bas": {
+   "noeud": "texte_ajuste",
+   "nom": "Rang (bas)",
+   "etat": "oui",
+   "expose": {
+    "texte": ""
+   },
+   "entrees": {
+    "zone": [
+     620,
+     920,
+     110,
+     110
+    ],
+    "taille_max": 100,
+    "taille_min": 30,
+    "interligne": 1.0,
+    "pad": [
+     2,
+     2
+    ],
+    "texte": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "peinture": {
+     "lien": [
+      "teinte",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "grand_sel": {
+   "noeud": "choisir",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "couleur",
+      "valeur"
+     ]
+    },
+    "cas": {
+     "coeur": "coeur_grand.png",
+     "carreau": "carreau_grand.png",
+     "pique": "pique_grand.png",
+     "trefle": "trefle_grand.png"
+    }
+   }
+  },
+  "moyen_sel": {
+   "noeud": "choisir",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "couleur",
+      "valeur"
+     ]
+    },
+    "cas": {
+     "coeur": "coeur_moyen.png",
+     "carreau": "carreau_moyen.png",
+     "pique": "pique_moyen.png",
+     "trefle": "trefle_moyen.png"
+    }
+   }
+  },
+  "grand_pos": {
+   "noeud": "choisir",
+   "nom": "Position du grand symbole",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "A": [
+      195,
+      345
+     ],
+     "J": [
+      195,
+      345
+     ],
+     "Q": [
+      195,
+      345
+     ],
+     "K": [
+      195,
+      345
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "grand": {
+   "noeud": "image_fixe",
+   "nom": "Grand symbole",
+   "entrees": {
+    "image": {
+     "lien": [
+      "grand_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "grand_pos",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_g1": {
+   "noeud": "choisir",
+   "nom": "Position g1",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "4": [
+      170,
+      165
+     ],
+     "5": [
+      170,
+      165
+     ],
+     "6": [
+      170,
+      165
+     ],
+     "7": [
+      170,
+      165
+     ],
+     "8": [
+      170,
+      165
+     ],
+     "9": [
+      170,
+      165
+     ],
+     "10": [
+      170,
+      165
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_g1": {
+   "noeud": "image_fixe",
+   "nom": "Symbole g1",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_g1",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_g2": {
+   "noeud": "choisir",
+   "nom": "Position g2",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "9": [
+      170,
+      362
+     ],
+     "10": [
+      170,
+      362
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_g2": {
+   "noeud": "image_fixe",
+   "nom": "Symbole g2",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_g2",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_g3": {
+   "noeud": "choisir",
+   "nom": "Position g3",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "6": [
+      170,
+      460
+     ],
+     "7": [
+      170,
+      460
+     ],
+     "8": [
+      170,
+      460
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_g3": {
+   "noeud": "image_fixe",
+   "nom": "Symbole g3",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_g3",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_g4": {
+   "noeud": "choisir",
+   "nom": "Position g4",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "9": [
+      170,
+      558
+     ],
+     "10": [
+      170,
+      558
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_g4": {
+   "noeud": "image_fixe",
+   "nom": "Symbole g4",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_g4",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_g5": {
+   "noeud": "choisir",
+   "nom": "Position g5",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "4": [
+      170,
+      755
+     ],
+     "5": [
+      170,
+      755
+     ],
+     "6": [
+      170,
+      755
+     ],
+     "7": [
+      170,
+      755
+     ],
+     "8": [
+      170,
+      755
+     ],
+     "9": [
+      170,
+      755
+     ],
+     "10": [
+      170,
+      755
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_g5": {
+   "noeud": "image_fixe",
+   "nom": "Symbole g5",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_g5",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_d1": {
+   "noeud": "choisir",
+   "nom": "Position d1",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "4": [
+      450,
+      165
+     ],
+     "5": [
+      450,
+      165
+     ],
+     "6": [
+      450,
+      165
+     ],
+     "7": [
+      450,
+      165
+     ],
+     "8": [
+      450,
+      165
+     ],
+     "9": [
+      450,
+      165
+     ],
+     "10": [
+      450,
+      165
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_d1": {
+   "noeud": "image_fixe",
+   "nom": "Symbole d1",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_d1",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_d2": {
+   "noeud": "choisir",
+   "nom": "Position d2",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "9": [
+      450,
+      362
+     ],
+     "10": [
+      450,
+      362
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_d2": {
+   "noeud": "image_fixe",
+   "nom": "Symbole d2",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_d2",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_d3": {
+   "noeud": "choisir",
+   "nom": "Position d3",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "6": [
+      450,
+      460
+     ],
+     "7": [
+      450,
+      460
+     ],
+     "8": [
+      450,
+      460
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_d3": {
+   "noeud": "image_fixe",
+   "nom": "Symbole d3",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_d3",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_d4": {
+   "noeud": "choisir",
+   "nom": "Position d4",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "9": [
+      450,
+      558
+     ],
+     "10": [
+      450,
+      558
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_d4": {
+   "noeud": "image_fixe",
+   "nom": "Symbole d4",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_d4",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_d5": {
+   "noeud": "choisir",
+   "nom": "Position d5",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "4": [
+      450,
+      755
+     ],
+     "5": [
+      450,
+      755
+     ],
+     "6": [
+      450,
+      755
+     ],
+     "7": [
+      450,
+      755
+     ],
+     "8": [
+      450,
+      755
+     ],
+     "9": [
+      450,
+      755
+     ],
+     "10": [
+      450,
+      755
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_d5": {
+   "noeud": "image_fixe",
+   "nom": "Symbole d5",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_d5",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_c1": {
+   "noeud": "choisir",
+   "nom": "Position c1",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "2": [
+      310,
+      165
+     ],
+     "3": [
+      310,
+      165
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_c1": {
+   "noeud": "image_fixe",
+   "nom": "Symbole c1",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_c1",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_c2": {
+   "noeud": "choisir",
+   "nom": "Position c2",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "10": [
+      310,
+      263
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_c2": {
+   "noeud": "image_fixe",
+   "nom": "Symbole c2",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_c2",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_c3": {
+   "noeud": "choisir",
+   "nom": "Position c3",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "7": [
+      310,
+      312
+     ],
+     "8": [
+      310,
+      312
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_c3": {
+   "noeud": "image_fixe",
+   "nom": "Symbole c3",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_c3",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_c4": {
+   "noeud": "choisir",
+   "nom": "Position c4",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "3": [
+      310,
+      460
+     ],
+     "5": [
+      310,
+      460
+     ],
+     "9": [
+      310,
+      460
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_c4": {
+   "noeud": "image_fixe",
+   "nom": "Symbole c4",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_c4",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_c5": {
+   "noeud": "choisir",
+   "nom": "Position c5",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "8": [
+      310,
+      607
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_c5": {
+   "noeud": "image_fixe",
+   "nom": "Symbole c5",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_c5",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_c6": {
+   "noeud": "choisir",
+   "nom": "Position c6",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "10": [
+      310,
+      656
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_c6": {
+   "noeud": "image_fixe",
+   "nom": "Symbole c6",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_c6",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "pos_c7": {
+   "noeud": "choisir",
+   "nom": "Position c7",
+   "entrees": {
+    "cle": {
+     "lien": [
+      "rang",
+      "texte"
+     ]
+    },
+    "cas": {
+     "2": [
+      310,
+      755
+     ],
+     "3": [
+      310,
+      755
+     ]
+    },
+    "autre": [
+     -1000,
+     -1000
+    ]
+   }
+  },
+  "pip_c7": {
+   "noeud": "image_fixe",
+   "nom": "Symbole c7",
+   "entrees": {
+    "image": {
+     "lien": [
+      "moyen_sel",
+      "valeur"
+     ]
+    },
+    "pos": {
+     "lien": [
+      "pos_c7",
+      "valeur"
+     ]
+    }
+   }
+  },
+  "coin_bas": {
+   "noeud": "image_fixe",
+   "nom": "Symbole de coin (bas)",
+   "entrees": {
+    "image": {
+     "lien": [
+      "coin_sel",
+      "valeur"
+     ]
+    },
+    "pos": [
+     630,
+     830
+    ]
+   }
+  },
+  "objets": {
+   "noeud": "objets_libres",
+   "entrees": {
+    "dessus": true
+   }
+  }
+ },
+ "serie": {
+  "nom": "Cartes",
+  "nom_carte": "{rang} {couleur}",
+  "fichier": "{rang}_{couleur}{suffixe}",
+  "variables": [
+   {
+    "id": "rang",
+    "libelle": "Rangs",
+    "adresse": "rang.texte",
+    "generateur": "rang",
+    "exemple": "A-K ou 2;J"
+   },
+   {
+    "id": "couleur",
+    "libelle": "Couleurs",
+    "adresse": "couleur.choix",
+    "generateur": "couleur",
+    "exemple": "coeur-trefle ou pique"
+   }
+  ],
+  "lignes": [
+   {
+    "nom": "Tout le jeu",
+    "valeurs": {
+     "rang": "A-K",
+     "couleur": "coeur-trefle"
+    }
+   }
+  ]
+ }
+}

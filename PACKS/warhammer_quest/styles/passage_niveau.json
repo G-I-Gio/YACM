@@ -1,0 +1,21 @@
+{
+  "id": "passage_niveau",
+  "nom": "Passage de niveau",
+  "groupe": "Monstres",
+  "ordre": 50,
+  "type": "passage_niveau",
+  "etend": "passage_niveau_commun",
+  "variante": true,
+  "description": "Passage au niveau suivant : « Piochez une Carte Monstre de Niveau N+1 ».",
+  "valeurs": {
+    "titre_sel.choix": "donjon",
+    "ligne_sel.choix": "suivant",
+    "titre.zone": [
+      102,
+      6,
+      564,
+      52
+    ]
+  },
+  "etats": {}
+}

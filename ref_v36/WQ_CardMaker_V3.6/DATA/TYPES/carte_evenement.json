@@ -1,0 +1,288 @@
+{
+  "id": "carte_evenement",
+  "nom": "Événement",
+  "ordre": 4,
+  "taille": [
+    768,
+    1152
+  ],
+  "modules": [
+    {
+      "id": "fond",
+      "module": "fond"
+    },
+    {
+      "id": "objets_dessous",
+      "module": "objets",
+      "params": {
+        "dessus": false
+      }
+    },
+    {
+      "id": "bordures",
+      "module": "cadre",
+      "ordre": 60
+    },
+    {
+      "id": "pastille",
+      "module": "pastille_or",
+      "ordre": 20,
+      "section": "Pastille d'or",
+      "params": {
+        "police": "Arial Black",
+        "police_secours": "Arial",
+        "etirement_secours": 118,
+        "largeur_max": 112,
+        "lignes": [
+          [
+            "VAUT",
+            55,
+            35
+          ],
+          [
+            null,
+            93,
+            50
+          ],
+          [
+            "OR",
+            121,
+            35
+          ]
+        ]
+      }
+    },
+    {
+      "id": "restriction",
+      "module": "restriction",
+      "ordre": 30,
+      "section": "Restriction de classe",
+      "params": {
+        "gras": true,
+        "taille_max": 46,
+        "taille_min": 18,
+        "marge": [
+          10,
+          6
+        ]
+      }
+    },
+    {
+      "id": "haut",
+      "module": "texte_fit",
+      "nom": "Texte du haut",
+      "ordre": 10,
+      "section": "Textes",
+      "params": {
+        "taille_max": 30,
+        "taille_min": 14,
+        "interligne": 1.0,
+        "pad": [
+          8,
+          4
+        ]
+      },
+      "champ_ui": {
+        "texte": {
+          "widget": "ligne",
+          "libelle": "Texte du haut"
+        }
+      }
+    },
+    {
+      "id": "titre",
+      "module": "texte_fit",
+      "nom": "Titre",
+      "ordre": 11,
+      "section": "Textes",
+      "params": {
+        "taille_max": 84,
+        "taille_min": 24,
+        "interligne": 0.68,
+        "deux_lignes_auto": true,
+        "gain_deux_lignes": 1.15,
+        "pad": [
+          4,
+          4
+        ]
+      },
+      "defauts": {
+        "texte": "NOM DE LA CARTE"
+      },
+      "champ_ui": {
+        "texte": {
+          "widget": "multiligne",
+          "libelle": "Titre  (Entrée = retour à la ligne forcé, sinon automatique)"
+        }
+      }
+    },
+    {
+      "id": "bas",
+      "module": "texte_fit",
+      "nom": "Texte du bas",
+      "ordre": 40,
+      "section": "Texte du bas",
+      "params": {
+        "taille_max": 46,
+        "taille_min": 16,
+        "interligne": 0.68,
+        "pad": [
+          8,
+          6
+        ]
+      },
+      "champ_ui": {
+        "texte": {
+          "widget": "multiligne",
+          "libelle": "Texte du bas  (Entrée = 2e ligne)",
+          "mentions": true
+        }
+      }
+    },
+    {
+      "id": "flux",
+      "module": "flux",
+      "ordre": 12,
+      "section": "Textes",
+      "params": {
+        "extension_h": 0,
+        "taille_max": 62,
+        "taille_min": 22,
+        "interligne": 0.97,
+        "ratio_lore": 1.0,
+        "espace_blocs": 6,
+        "marge_contour": 16,
+        "lore_gras": true,
+        "regles_gras": true,
+        "largeur_min_ligne": 340,
+        "lore_italique": false
+      }
+    },
+    {
+      "id": "objets_dessus",
+      "module": "objets",
+      "params": {
+        "dessus": true
+      }
+    }
+  ],
+  "apparence_defaut": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin_evenement.png"
+    },
+    "bordures": "FONDS/evenement_cadre.png",
+    "pastille_image": "MEDAILLONS/piece_or.png",
+    "restriction_image": "MEDAILLONS/encadre_info.png",
+    "restriction_opacite": 0.92,
+    "couleurs": {
+      "haut": {
+        "type": "degrade",
+        "nom": "Or vif",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#ecf400"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#c77a00"
+          }
+        ]
+      },
+      "titre": {
+        "type": "degrade",
+        "nom": "Or vif",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#ecf400"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#c77a00"
+          }
+        ]
+      },
+      "bas": {
+        "type": "degrade",
+        "nom": "Or vif",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#ecf400"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#c77a00"
+          }
+        ]
+      },
+      "restriction": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "polices": {
+      "haut": "Garamond",
+      "titre": "Garamond",
+      "lore": "Garamond",
+      "regles": "Garamond",
+      "bas": "Garamond",
+      "restriction": "Garamond"
+    },
+    "tailles": {
+      "haut": null,
+      "titre": null,
+      "lore": null,
+      "regles": null,
+      "bas": null
+    },
+    "placement": {
+      "haut": [
+        20,
+        0,
+        10,
+        10
+      ],
+      "titre": [
+        100,
+        2,
+        568,
+        98
+      ],
+      "flux": [
+        8,
+        112,
+        752,
+        952
+      ],
+      "bas": [
+        0,
+        1074,
+        768,
+        78
+      ],
+      "pastille": [
+        2,
+        917
+      ],
+      "restriction": [
+        182,
+        962,
+        530,
+        91
+      ]
+    }
+  },
+  "elements": {
+    "haut": "non",
+    "titre": "oui",
+    "lore": "oui",
+    "regles": "non",
+    "pastille": "non",
+    "restriction": "non",
+    "bas": "oui",
+    "bordures": "oui"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "piece_donjon",
+  "nom": "Salle de donjon",
+  "groupe": "Pièces de donjon",
+  "ordre": 81,
+  "type": "carte_piece",
+  "apparence": {
+    "bandeau": "FONDS/pieces_bandeau_donjon.png",
+    "couleurs": {
+      "titre": {
+        "type": "couleur",
+        "couleur": "#0066ff"
+      }
+    }
+  }
+}

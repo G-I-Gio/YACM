@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "type": "equipement_base",
+  "theme": "argent",
+  "textes": {
+    "haut": "ÉQUIPEMENT DE BASE",
+    "titre": "POTION DE SOIN",
+    "lore": "",
+    "regles": "Cette potion restaure immédiatement tous les Points de Vie perdus d'un guerrier. Elle ne peut être utilisée qu'une seule fois par aventure.",
+    "pastille": "",
+    "info": "",
+    "bas": "ELFE"
+  },
+  "actifs": {
+    "pastille": false,
+    "info": false
+  },
+  "illustration": null,
+  "tailles": {
+    "titre": null,
+    "flux": null,
+    "bas": null
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "nom": "Deck exemple — Trésors",
+  "ordre": [
+    "1d6_rations.yacmcard",
+    "amulette_de_pouvoir.yacmcard",
+    "anneau_d_avertissement.yacmcard",
+    "potion_de_soin.yacmcard"
+  ],
+  "grille": {
+    "lignes": 7,
+    "colonnes": 10,
+    "fond": "#000000",
+    "limite_tts": true
+  },
+  "noms": {
+    "en": "Example deck — Treasures"
+  },
+  "pack": "warhammer_quest"
+}

@@ -1,0 +1,99 @@
+{
+  "id": "dos_tresor_objectif",
+  "nom": "Salle d'objectif (rouge)",
+  "groupe": "Dos de carte",
+  "ordre": 73,
+  "type": "dos_tresor",
+  "etend": "dos_tresor_commun",
+  "variante": true,
+  "description": "Dos de trésor : coffre au centre (déplaçable, remplaçable), titre, salle, ligne 3 facultative et valeur D.",
+  "valeurs": {
+    "titre.zone": [
+      20,
+      3,
+      730,
+      215
+    ],
+    "sous_titre.peinture": {
+      "type": "degrade",
+      "nom": "Rouge",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#8a0810"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#bd1c16"
+        }
+      ]
+    },
+    "sous_titre.police": "Garamond",
+    "sous_titre.zone": [
+      17,
+      198,
+      735,
+      91
+    ],
+    "sous_titre.taille_max": 80,
+    "sous_titre.taille_min": 30,
+    "sous_titre.texte": "SALLE D'OBJECTIF",
+    "valeur.peinture": {
+      "type": "degrade",
+      "nom": "Rouge",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#8a0810"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#bd1c16"
+        }
+      ]
+    },
+    "valeur.actif": true,
+    "ligne3.peinture": {
+      "type": "degrade",
+      "nom": "Rouge",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#8a0810"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#bd1c16"
+        }
+      ]
+    },
+    "ligne3.police": "Garamond",
+    "ligne3.zone": [
+      45,
+      279,
+      678,
+      80
+    ],
+    "ligne3.taille_max": 70,
+    "ligne3.taille_min": 30,
+    "ligne3.texte": "OBJETS MAGIQUES",
+    "ligne3.actif": false
+  },
+  "etats": {},
+  "objets": [
+    {
+      "kind": "image",
+      "nom": "Coffre",
+      "fichier": "ILLUSTRATIONS/coffre_tresor.png",
+      "x": 384.0,
+      "y": 849.5,
+      "echelle": 1.0,
+      "rot": 0,
+      "contour": false,
+      "marge": 16,
+      "dessus": false,
+      "visible": true,
+      "verrou": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "monstre_parchemin",
+  "nom": "Fiche de monstre — parchemin",
+  "groupe": "Monstres",
+  "ordre": 30,
+  "type": "fiche_monstre",
+  "apparence": {}
+}

@@ -1,0 +1,22 @@
+{
+  "id": "dos_sort_commun",
+  "nom": "Dos de sort (valeurs communes)",
+  "abstrait": true,
+  "type": "dos_simple",
+  "etend": "dos_simple_commun",
+  "valeurs": {
+    "sous_titre.rotation": 180,
+    "titre.zone": [
+      84,
+      91,
+      600,
+      171
+    ],
+    "titre.taille_max": 260,
+    "sous_titre.taille_min": 50,
+    "sous_titre.taille_max": 260,
+    "titre.texte": "SORT",
+    "sous_titre.texte": "SORT"
+  },
+  "etats": {}
+}

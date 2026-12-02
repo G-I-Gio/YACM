@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "type": "tresor_objectif",
+  "theme": "rouge",
+  "textes": {
+    "haut": "CARTE DE TRÉSOR - SALLE D'OBJECTIF",
+    "titre": "ANNEAU D'AVERTISSEMENT",
+    "lore": "Cet anneau luisant est fait d'un matériau semblable au vif-argent. Une fois passé au doigt, l'anneau se modifie et, tout en gardant sa forme, devient liquide et brillant.",
+    "regles": "Cet anneau permet à votre guerrier de tenter d'éviter un piège qu'il vient de déclencher. Lancez 1D6. Sur un résultat de 1 à 3, l'anneau ne fonctionne pas et le piège se déroule normalement. De 4 à 6, le piège est désactivé magiquement et ne fonctionne pas.",
+    "pastille": "500",
+    "info": "B-E-N-S Uniquement",
+    "bas": "UTILISABLE UNE FOIS\nPAR TOUR"
+  },
+  "actifs": {
+    "pastille": true,
+    "info": true
+  },
+  "illustration": {
+    "fichier": "ILLUSTRATIONS/anneau_argent.png",
+    "x": 578,
+    "y": 402,
+    "echelle": 0.94,
+    "contour": true,
+    "marge": null
+  },
+  "tailles": {
+    "titre": null,
+    "flux": null,
+    "bas": null
+  }
+}

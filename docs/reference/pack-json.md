@@ -1,0 +1,33 @@
+---
+titre: Référence de pack.json
+parcours: reference
+niveau: avancé
+prerequis: avoir lu « Écrire un pack »
+mots_cles: pack.json, format, defauts, export, marge, impression
+version_logiciel: 20261128-2018
+---
+# Référence de `pack.json`
+
+```json
+{"id": "cartes_classiques", "nom": "Jeu de 52 cartes", "version": "0.1.0", "api": 1,
+ "format": [750, 1050],
+ "defauts": {"police": "DejaVu Serif"},
+ "generateurs": {"rang": {"nom": "Rangs", "type": "liste", "valeurs": ["A", "2", "…", "K"]}},
+ "export": {"profil_defaut": "impression", "profils": [{"id": "impression", "nom": "Impression 3×3", "grille": [3, 3], "fond": "#ffffff"}]}}
+```
+
+## Clés
+- **`format`** : `[largeur, hauteur]` en pixels. **Obligatoire** : sans lui, le pack est signalé en erreur. Un type peut avoir son propre `format`.
+- **`defauts`** : `police` (repli : Arial) ; `deux_lignes_auto`, `gain_deux_lignes` (titres et texte du bas sur deux lignes) ; `suit_taille_max`, `suit_rapport` (la taille max d'un texte suit celle d'un autre, en %) ; `tabulation` (largeur en cadratins, 2 par défaut) ; `compter_jambages` ; `mise_en_page` (seuils en pixels). Un nœud lit une valeur par le jeton `"$defauts.police"`.
+- **`generateurs`** : suites de valeurs pour les séries (`liste`, `entiers`, `des`, `libre`).
+- **`export`** : profils d'export de planche (taille maximale, lignes, colonnes, grille, fond). Deux profils sont fournis par défaut : « Libre » et « Tabletop Simulator ».
+- **`export.nommage`** : nom des PNG exportés : `pos_nom_id` (défaut), `pos_nom`, `nom_id`, `nom`, ou un modèle avec `{pos}`, `{nom}`, `{id}` (il doit contenir `{nom}` ou `{id}`).
+- **`export.impression`** : réglages d'impression, tous facultatifs : `taille_mm`, `fond_perdu_mm`, `dpi`, `bord_blanc_mm`, `visuel_rayon_mm`, `coins` (`simple` ou `arrondi`), `rayon_coin_mm`, `reperes_mode` (`tirets`, `croix`, `coins`), `reperes_faces` (`verso`, `recto`, `les_deux`). L'utilisateur peut les changer dans le dialogue d'impression.
+- **Marge** : `{"px": 10, "couleur": "auto"}` (`couleur` : `auto` ou `#rrggbb`). Elle se déclare à quatre niveaux, chacun ne remplaçant que ses clés : `defauts.marge`, `marge` d'un type, `marge` d'un style, puis la carte. `{"px": 0}` retire la marge.
+- **`bibliotheques`** : `{"fonds": "FONDS"}` : dossier d'images proposé pour le fond.
+- **`langues`** : `[{"code": "en", "nom": "English", "etat": "complete"}]` ; `etat` : `complete`, `partielle` ou `a_relire` (voir [Ajouter une langue](../creer/ajouter-une-langue.md)).
+- **`renommages_types`** : anciens identifiants de types.
+- **`extensions_exemptees`** : extensions livrées avec le pack et autorisées d'office, avec leur empreinte (voir [Extensions](../creer/extensions.md)).
+
+## Voir aussi
+- [Types, styles et éléments livrés](types-styles-elements.md)

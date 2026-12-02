@@ -1,0 +1,41 @@
+{
+  "id": "image_activable",
+  "famille": "Image",
+  "nom": "Image activable (case à cocher)",
+  "description": "Une image que l'on affiche ou masque avec une case, carte par carte.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Image"
+    },
+    {
+      "cle": "image",
+      "type": "image",
+      "libelle": "Fichier image"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "image_fixe",
+      "nom": "{nom}",
+      "etat": "option",
+      "entrees": {
+        "image": "{image}",
+        "zone": [
+          0,
+          0,
+          "{image_l}",
+          "{image_h}"
+        ]
+      },
+      "expose": {
+        "zone": "calque"
+      },
+      "emplacement": {
+        "actif": "contenu"
+      }
+    }
+  }
+}

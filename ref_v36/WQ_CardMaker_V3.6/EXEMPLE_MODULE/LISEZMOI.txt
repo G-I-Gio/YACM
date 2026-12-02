@@ -1,0 +1,1 @@
+Copiez ces trois dossiers dans USERDATA/ pour obtenir un type « Sort (test) » ajouté uniquement par fichiers.

@@ -1,0 +1,8 @@
+{
+  "id": "monstre_stats", "api": 1, "nom": "Tableau de stats",
+  "elements": {"{id}": {"defaut": "oui"}},
+  "style": [
+    {"cle": "peinture", "widget": "peinture", "libelle": "Tableau de stats", "lie": "apparence.couleurs.{id}"},
+    {"cle": "police", "widget": "police", "libelle": "Tableau de stats", "lie": "apparence.polices.{id}"}
+  ]
+}

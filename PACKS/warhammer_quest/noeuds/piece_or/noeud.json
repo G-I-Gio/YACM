@@ -1,0 +1,82 @@
+{
+  "noeud": "piece_or",
+  "api": 1,
+  "nom": "Pastille d'or",
+  "etat": {
+    "defaut": "option",
+    "actif_defaut": false
+  },
+  "entrees": {
+    "valeur": {
+      "type": "TEXTE",
+      "defaut": "100",
+      "widget": "pastille",
+      "expose": "contenu",
+      "libelle": "Afficher la pastille — valeur :"
+    },
+    "zone": {
+      "type": "POINT",
+      "defaut": [
+        2,
+        917
+      ],
+      "calque": {
+        "nom": "Pastille d'or",
+        "redimensionnable": false,
+        "image": "image",
+        "point": true,
+        "rotation": "rotation"
+      },
+      "expose": "calque"
+    },
+    "image": {
+      "type": "IMAGE",
+      "defaut": null,
+      "categorie": "fond"
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "Arial Black"
+    },
+    "police_secours": {
+      "type": "POLICE",
+      "defaut": "Arial"
+    },
+    "etirement_secours": {
+      "type": "NOMBRE",
+      "defaut": 118
+    },
+    "largeur_max": {
+      "type": "NOMBRE",
+      "defaut": 112
+    },
+    "lignes": {
+      "type": "LISTE",
+      "defaut": [
+        [
+          "VAUT",
+          55,
+          35
+        ],
+        [
+          null,
+          93,
+          50
+        ],
+        [
+          "OR",
+          121,
+          35
+        ]
+      ]
+    },
+    "rotation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "categorie": "placement"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  }
+}

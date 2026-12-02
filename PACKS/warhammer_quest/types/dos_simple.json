@@ -1,0 +1,185 @@
+{
+  "id": "dos_simple",
+  "nom": "Dos de carte (SIMPLE)",
+  "description": "Dos de carte : texte haut, titre, sous-titre, image et couleur de fond.",
+  "ordre": 9,
+  "champ_titre": "titre.texte",
+  "pile": [
+    "fond",
+    "image_fond",
+    "objets_dessous",
+    "texte_haut",
+    "titre",
+    "sous_titre",
+    "objets_dessus"
+  ],
+  "graphe": {
+    "fond": {
+      "noeud": "fond"
+    },
+    "image_fond": {
+      "noeud": "image_plein_cadre",
+      "nom": "Image de fond",
+      "etat": "option",
+      "entrees": {
+        "image": null
+      },
+      "ui": {
+        "section": "Fond",
+        "ordre": 1
+      }
+    },
+    "objets_dessous": {
+      "noeud": "objets_libres",
+      "entrees": {
+        "dessus": false
+      }
+    },
+    "texte_haut": {
+      "noeud": "texte_ajuste",
+      "nom": "Texte du haut",
+      "etat": "option",
+      "entrees": {
+        "zone": [
+          20,
+          10,
+          728,
+          60
+        ],
+        "taille_max": 50,
+        "taille_min": 20,
+        "interligne": 0.8,
+        "pad": [
+          4,
+          2
+        ],
+        "texte": "",
+        "gras": false
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": 9,
+        "champs": {
+          "texte": {
+            "widget": "ligne",
+            "libelle": "Texte du haut"
+          },
+          "gras": {
+            "indice": "mise en forme"
+          }
+        }
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu"
+      },
+      "valeurs_style": [
+        "texte",
+        "zone",
+        "taille_max",
+        "taille_min"
+      ]
+    },
+    "titre": {
+      "noeud": "texte_ajuste",
+      "nom": "Titre",
+      "etat": "oui",
+      "entrees": {
+        "zone": [
+          20,
+          14,
+          728,
+          160
+        ],
+        "taille_max": 150,
+        "taille_min": 50,
+        "interligne": 0.8,
+        "pad": [
+          4,
+          2
+        ],
+        "texte": "EVENEMENT",
+        "gras": false
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": 10,
+        "champs": {
+          "texte": {
+            "widget": "ligne",
+            "libelle": "Titre"
+          },
+          "gras": {
+            "indice": "mise en forme"
+          }
+        }
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu"
+      },
+      "valeurs_style": [
+        "texte",
+        "zone",
+        "taille_max",
+        "taille_min"
+      ]
+    },
+    "sous_titre": {
+      "noeud": "texte_ajuste",
+      "nom": "Sous-titre",
+      "etat": "option",
+      "entrees": {
+        "zone": [
+          0,
+          125,
+          768,
+          150
+        ],
+        "taille_max": 100,
+        "taille_min": 40,
+        "interligne": 0.8,
+        "pad": [
+          4,
+          2
+        ],
+        "texte": "DONJON",
+        "gras": false,
+        "deux_lignes_auto": true,
+        "gain_deux_lignes": 1.0
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": 11,
+        "champs": {
+          "texte": {
+            "widget": "ligne",
+            "libelle": "Sous-titre"
+          },
+          "gras": {
+            "indice": "mise en forme"
+          }
+        }
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu"
+      },
+      "valeurs_style": [
+        "texte",
+        "zone",
+        "taille_max",
+        "taille_min"
+      ]
+    },
+    "objets_dessus": {
+      "noeud": "objets_libres",
+      "entrees": {
+        "dessus": true
+      }
+    }
+  }
+}

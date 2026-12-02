@@ -1,0 +1,19 @@
+{
+  "nom": "Deck exemple — Monstres",
+  "ordre": [
+    "snotling_mono_degrade.yacmcard",
+    "snotling_multi_degrade.yacmcard",
+    "snotling_mono_parchemin.yacmcard",
+    "snotling_multi_parchemin.yacmcard"
+  ],
+  "grille": {
+    "lignes": 7,
+    "colonnes": 10,
+    "fond": "#000000",
+    "limite_tts": true
+  },
+  "noms": {
+    "en": "Example deck — Monsters"
+  },
+  "pack": "warhammer_quest"
+}

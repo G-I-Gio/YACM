@@ -1,0 +1,19 @@
+{
+  "id": "rouge",
+  "nom": "Rouge",
+  "ordre": 3,
+  "stops": [
+    {
+      "pos": 0.0,
+      "couleur": "#8a0810"
+    },
+    {
+      "pos": 1.0,
+      "couleur": "#bd1c16"
+    }
+  ],
+  "nuancier": [
+    "#d92719",
+    "#78000e"
+  ]
+}

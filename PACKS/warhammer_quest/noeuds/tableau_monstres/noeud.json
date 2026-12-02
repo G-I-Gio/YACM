@@ -1,0 +1,160 @@
+{
+  "noeud": "tableau_monstres",
+  "api": 1,
+  "nom": "Tableau de stats",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "liste": {
+      "type": "LISTE",
+      "defaut": []
+    },
+    "stats": {
+      "type": "LISTE",
+      "defaut": [
+        [
+          "pv",
+          "Points de vie"
+        ],
+        [
+          "mouvement",
+          "Mouvement"
+        ],
+        [
+          "combat",
+          "Combat"
+        ],
+        [
+          "tir",
+          "Tir"
+        ],
+        [
+          "force",
+          "Force"
+        ],
+        [
+          "endurance",
+          "Endurance"
+        ],
+        [
+          "initiative",
+          "Initiative"
+        ],
+        [
+          "attaques",
+          "Attaques"
+        ],
+        [
+          "armure",
+          "Armure"
+        ],
+        [
+          "dommages",
+          "Dommages"
+        ]
+      ]
+    },
+    "table_jets": {
+      "type": "TEXTE",
+      "defaut": "jets_pour_toucher"
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "{nom}"
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "$defauts.police",
+      "expose": "style",
+      "widget": "police",
+      "libelle": "{nom}"
+    },
+    "stats_style": {
+      "type": "TABLE",
+      "defaut": {
+        "taille": 35,
+        "gras": true,
+        "largeur_max_valeur": [
+          262,
+          166
+        ]
+      }
+    },
+    "libelles": {
+      "type": "TABLE",
+      "defaut": {
+        "cc": "CC ADVERSE",
+        "toucher": "POUR TOUCHER"
+      }
+    },
+    "petit": {
+      "type": "TABLE",
+      "defaut": {
+        "taille": 29,
+        "gras": true,
+        "largeur_nom": 177
+      }
+    },
+    "chiffres": {
+      "type": "TABLE",
+      "defaut": {
+        "taille": 38,
+        "gras": true,
+        "pas": 50.55
+      }
+    },
+    "mise_en_page": {
+      "type": "TABLE",
+      "defaut": {
+        "mono": {
+          "x_libelle": 249,
+          "x_deux_points": 461,
+          "x_valeur": [
+            481
+          ],
+          "base0": 145,
+          "pas": 26,
+          "x_case0": 264.5,
+          "bases_toucher": [
+            444,
+            487
+          ],
+          "x_libelle_toucher": 128,
+          "align_libelle_toucher": "center",
+          "decalage_libelle": -2
+        },
+        "multi": {
+          "x_libelle": 56,
+          "x_deux_points": 271,
+          "x_valeur": [
+            291,
+            477
+          ],
+          "base0": 157,
+          "pas": 26,
+          "base_nom": 128,
+          "cx_nom": [
+            316,
+            502
+          ],
+          "x_case0": 250.5,
+          "bases_toucher": [
+            429,
+            465,
+            501
+          ],
+          "x_libelle_toucher": 203,
+          "align_libelle_toucher": "right",
+          "decalage_libelle": -2
+        }
+      }
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  }
+}

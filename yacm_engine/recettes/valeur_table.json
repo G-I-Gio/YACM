@@ -1,0 +1,99 @@
+{
+  "id": "valeur_table",
+  "famille": "Dynamique",
+  "nom": "Valeur d'après une table",
+  "description": "Affiche la valeur d'une colonne de la table, sur la ligne choisie par un autre élément (le sélecteur).",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Valeur calculée"
+    },
+    {
+      "cle": "element",
+      "type": "element",
+      "libelle": "Élément dont la valeur choisit la ligne de la table (le sélecteur)"
+    },
+    {
+      "cle": "table",
+      "type": "table",
+      "libelle": "Table (une ligne par valeur du sélecteur)"
+    },
+    {
+      "cle": "colonne",
+      "type": "colonne",
+      "libelle": "Colonne à afficher"
+    },
+    {
+      "cle": "saisie",
+      "type": "choix",
+      "libelle": "Saisie de la valeur du sélecteur",
+      "options": [
+        [
+          "libre",
+          "On tape la valeur"
+        ],
+        [
+          "liste",
+          "Liste déroulante des clés de la table"
+        ],
+        [
+          "numerique",
+          "Sélecteur numérique (flèches)"
+        ]
+      ],
+      "defaut": "libre"
+    }
+  ],
+  "instances": {
+    "{id}_tab": {
+      "noeud": "table_valeur",
+      "nom": "{nom} (table)",
+      "saisie": "{saisie}",
+      "entrees": {
+        "table": "{table}",
+        "colonne": "{colonne}",
+        "cle": {
+          "lien": [
+            "{element}",
+            "texte"
+          ]
+        }
+      }
+    },
+    "{id}": {
+      "noeud": "texte_ajuste",
+      "nom": "{nom}",
+      "etat": "oui",
+      "expose": {
+        "texte": ""
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "entrees": {
+        "texte": {
+          "lien": [
+            "{id}_tab",
+            "texte"
+          ]
+        },
+        "zone": [
+          40,
+          500,
+          688,
+          120
+        ],
+        "taille_max": 60,
+        "taille_min": 20,
+        "interligne": 0.9,
+        "pad": [
+          4,
+          2
+        ]
+      }
+    }
+  }
+}

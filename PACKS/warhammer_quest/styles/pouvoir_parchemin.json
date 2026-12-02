@@ -1,0 +1,38 @@
+{
+  "id": "pouvoir_parchemin",
+  "nom": "Parchemin",
+  "groupe": "Pouvoirs",
+  "ordre": 70,
+  "type": "pouvoir",
+  "variante": true,
+  "valeurs": {
+    "fond.fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin_pouvoir.png"
+    },
+    "titre.peinture": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "titre.police": "CasablancaAntique",
+    "titre.taille": null,
+    "titre.zone": [
+      205,
+      84,
+      472,
+      80
+    ],
+    "flux.police_lore": "Garamond",
+    "flux.police_regles": "Garamond",
+    "flux.taille_lore": null,
+    "flux.taille_regles": null,
+    "flux.zone": [
+      75,
+      198,
+      618,
+      842
+    ]
+  },
+  "etats": {},
+  "description": "Pouvoir sur fond parchemin."
+}

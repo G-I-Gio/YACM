@@ -1,0 +1,108 @@
+{
+  "id": "evenement_donjon",
+  "nom": "Donjon",
+  "groupe": "Événements",
+  "ordre": 50,
+  "type": "evenement",
+  "etend": "evenement_commun",
+  "valeurs": {
+    "fond.fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin_evenement.png"
+    },
+    "bordures.image": "FONDS/evenement_cadre.png",
+    "pastille.zone": [
+      2,
+      917
+    ],
+    "pastille.image": "MEDAILLONS/piece_or.png",
+    "restriction.peinture": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "restriction.police": "Garamond",
+    "restriction.zone": [
+      182,
+      962,
+      530,
+      91
+    ],
+    "restriction.image": "MEDAILLONS/encadre_info.png",
+    "restriction.opacite": 0.92,
+    "haut.texte": "",
+    "haut.peinture": {
+      "type": "degrade",
+      "nom": "Or vif",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#ecf400"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#c77a00"
+        }
+      ]
+    },
+    "haut.zone": [
+      20,
+      0,
+      10,
+      10
+    ],
+    "titre.peinture": {
+      "type": "degrade",
+      "nom": "Or vif",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#ecf400"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#c77a00"
+        }
+      ]
+    },
+    "titre.zone": [
+      100,
+      2,
+      568,
+      98
+    ],
+    "bas.texte": "ÉVÈNEMENT 11 - Livre Jeu de Rôle",
+    "bas.peinture": {
+      "type": "degrade",
+      "nom": "Or vif",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#ecf400"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#c77a00"
+        }
+      ]
+    },
+    "bas.zone": [
+      0,
+      1074,
+      768,
+      78
+    ],
+    "flux.zone": [
+      8,
+      112,
+      752,
+      952
+    ]
+  },
+  "etats": {},
+  "variante": true,
+  "description": "Événement du donjon.",
+  "marge": {
+    "px": 10,
+    "couleur": "auto"
+  }
+}

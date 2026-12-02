@@ -1,0 +1,62 @@
+{
+  "id": "texte_fixe",
+  "famille": "Texte",
+  "nom": "Texte fixe",
+  "description": "Un texte court, écrit une fois ici et définitif : il s'affiche sur toutes les cartes du type, sans pouvoir être modifié sur les cartes (seul l'éditeur de type le change). Ajusté à sa zone comme un titre.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Texte fixe"
+    },
+    {
+      "cle": "texte",
+      "type": "texte",
+      "libelle": "Texte affiché",
+      "defaut": ""
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "texte_ajuste",
+      "nom": "{nom}",
+      "etat": "oui",
+      "entrees": {
+        "zone": [
+          40,
+          500,
+          688,
+          120
+        ],
+        "taille_max": 60,
+        "taille_min": 20,
+        "interligne": 0.9,
+        "pad": [
+          4,
+          2
+        ],
+        "texte": "{texte}",
+        "gras": false
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}",
+        "champs": {
+          "texte": {
+            "widget": "ligne",
+            "libelle": "{nom}"
+          }
+        }
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu"
+      },
+      "fixe": [
+        "contenu"
+      ]
+    }
+  }
+}

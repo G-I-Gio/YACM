@@ -1,0 +1,7 @@
+{
+  "id": "tresor",
+  "nom": "Trésor",
+  "description": "Carte de trésor : butin du donjon, des salles d'objectif.",
+  "ordre": 1,
+  "herite": "standard"
+}

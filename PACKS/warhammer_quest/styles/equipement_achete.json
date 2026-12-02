@@ -1,0 +1,62 @@
+{
+  "id": "equipement_achete",
+  "nom": "Acheté",
+  "groupe": "Équipement",
+  "ordre": 21,
+  "type": "equipement",
+  "etend": "equipement_commun",
+  "valeurs": {
+    "fond.fond": {
+      "type": "image",
+      "fichier": "FONDS/marbre.png"
+    },
+    "haut.texte": "ÉQUIPEMENT ACHETÉ",
+    "haut.peinture": {
+      "type": "degrade",
+      "nom": "Violet",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#c07dd2"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#6a2a8c"
+        }
+      ]
+    },
+    "titre.peinture": {
+      "type": "degrade",
+      "nom": "Violet",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#c07dd2"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#6a2a8c"
+        }
+      ]
+    },
+    "bas.texte": "PERMANENT",
+    "bas.peinture": {
+      "type": "degrade",
+      "nom": "Violet",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#c07dd2"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#6a2a8c"
+        }
+      ]
+    },
+    "pastille.actif": true
+  },
+  "etats": {},
+  "variante": true,
+  "description": "Équipement acheté chez le marchand."
+}

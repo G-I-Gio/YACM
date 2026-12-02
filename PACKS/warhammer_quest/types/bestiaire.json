@@ -1,0 +1,58 @@
+{
+  "id": "bestiaire",
+  "nom": "Fiche de bestiaire",
+  "description": "Fiche de monstre avec pastille de niveau (1 à 10).",
+  "ordre": 5,
+  "herite": "fiche",
+  "pile": [
+    "monstres",
+    "nb",
+    "cadre_sel",
+    "fond",
+    "degrade_bas",
+    "objets_dessous",
+    "cadre_monstre",
+    "niveau",
+    "titre",
+    "stats",
+    "or",
+    "regles",
+    "objets_dessus"
+  ],
+  "graphe": {
+    "niveau": {
+      "noeud": "pastille_niveau",
+      "nom": "Pastille de niveau",
+      "etat": "oui",
+      "ui": {
+        "section": "Niveau",
+        "ordre": 20
+      },
+      "entrees": {
+        "pos": [
+          668,
+          0
+        ],
+        "cx": 717.5,
+        "base": 67,
+        "taille": 60,
+        "gras": true,
+        "min": 1,
+        "max": 10,
+        "couleur": "#000000",
+        "couleurs_anneau": [
+          "#4caf50",
+          "#9ccc2d",
+          "#f2d200",
+          "#f59a00",
+          "#e53012",
+          "#c2185b",
+          "#8e24aa",
+          "#3949ab",
+          "#1e88e5",
+          "#212121"
+        ]
+      }
+    }
+  }
+}

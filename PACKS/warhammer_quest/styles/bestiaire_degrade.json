@@ -1,0 +1,14 @@
+{
+  "id": "bestiaire_degrade",
+  "nom": "Dégradé inférieur",
+  "groupe": "Monstres",
+  "ordre": 41,
+  "type": "bestiaire",
+  "etend": "bestiaire_commun",
+  "variante": true,
+  "valeurs": {
+    "degrade_bas.actif": true
+  },
+  "etats": {},
+  "description": "Fond avec dégradé dans la moitié basse."
+}

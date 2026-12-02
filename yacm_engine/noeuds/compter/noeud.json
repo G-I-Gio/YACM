@@ -1,0 +1,9 @@
+{
+  "noeud": "compter",
+  "api": 1,
+  "dessine": false,
+  "nom": "Compter",
+  "etat": {"defaut": "oui"},
+  "entrees": {"liste": {"type": "LISTE", "defaut": []}, "minimum": {"type": "NOMBRE", "defaut": 0}},
+  "sorties": {"n": "NOMBRE"}
+}

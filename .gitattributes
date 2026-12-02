@@ -1,0 +1,19 @@
+# Fins de ligne : le texte est normalisé dans le dépôt ; les scripts Windows restent en CRLF
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh  text eol=lf
+
+# Fichiers binaires : jamais modifiés par Git
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.ttf  binary
+*.TTF  binary
+*.otf  binary
+*.zip  binary
+*.pdf  binary
+*.yacmcard binary
+*.yacmdeck binary
+*.yacmtype binary
+*.wqcard   binary

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "type": "equipement_achete",
+  "theme": "violet",
+  "textes": {
+    "haut": "ÉQUIPEMENT ACHETÉ",
+    "titre": "1D6 RATIONS",
+    "lore": "",
+    "regles": "Chaque ration redonne 2 Points de Vie. A la fin de chaque aventure, les rations non utilisées doivent être défaussées.",
+    "pastille": "50",
+    "info": "",
+    "bas": "DÉFAUSSER LORSQUE\nTOUT À ÉTÉ UTILISÉ"
+  },
+  "actifs": {
+    "pastille": true,
+    "info": false
+  },
+  "illustration": null,
+  "tailles": {
+    "titre": null,
+    "flux": null,
+    "bas": null
+  }
+}

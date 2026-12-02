@@ -1,0 +1,8 @@
+{
+  "id": "image_choix", "api": 1, "nom": "Image au choix",
+  "parametres": {"options": [], "defaut": null},
+  "elements": {"{id}": {"defaut": "oui"}},
+  "champs": [
+    {"cle": "choix", "widget": "choix", "libelle": "{nom}", "lie": "donnees.{id}.choix"}
+  ]
+}

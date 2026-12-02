@@ -1,0 +1,18 @@
+{
+  "id": "piece_objectif",
+  "nom": "Pièce d'objectif",
+  "groupe": "Pièces de donjon",
+  "ordre": 80,
+  "type": "piece",
+  "etend": "piece_commun",
+  "variante": true,
+  "valeurs": {
+    "bandeau.image": "FONDS/pieces_bandeau_objectif.png",
+    "titre.peinture": {
+      "type": "couleur",
+      "couleur": "#ff3300"
+    }
+  },
+  "etats": {},
+  "description": "Pièce d'objectif du donjon."
+}

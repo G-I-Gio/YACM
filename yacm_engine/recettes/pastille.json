@@ -1,0 +1,45 @@
+{
+  "id": "pastille",
+  "famille": "Dynamique",
+  "nom": "Pastille (fond et texte)",
+  "description": "Un fond image avec un texte ou un nombre posé dessus, qui rapetisse pour tenir (ex. niveau, valeur).",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Pastille"
+    },
+    {
+      "cle": "image",
+      "type": "image",
+      "facultatif": true,
+      "generer": "disque",
+      "libelle": "Image du fond (laissez vide : un disque simple)"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "pastille",
+      "nom": "{nom}",
+      "etat": "oui",
+      "entrees": {
+        "fond": "{image}",
+        "valeur": "1",
+        "zone": [
+          300,
+          300,
+          "{image_l}",
+          "{image_h}"
+        ]
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "expose": {
+        "zone": "calque"
+      }
+    }
+  }
+}

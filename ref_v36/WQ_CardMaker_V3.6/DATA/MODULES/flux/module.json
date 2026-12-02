@@ -1,0 +1,20 @@
+{
+  "id": "flux", "api": 1, "nom": "Ambiance + Règles",
+  "parametres": {"etend_si_absents": ["pastille", "restriction"], "extension_h": 0, "interligne": 1.04, "ratio_lore": 1.0,
+                 "taille_max": 58, "taille_min": 24, "espace_blocs": 8, "largeur_min_ligne": 300.0,
+                 "lore_gras": true, "lore_italique": true, "regles_gras": true},
+  "elements": {"lore": {"defaut": "oui"}, "regles": {"defaut": "oui"}},
+  "champs": [
+    {"cle": "lore", "widget": "riche", "libelle": "Ambiance", "lie": "textes.lore", "defaut": "", "indice": "texte d'ambiance",
+     "hauteur": 90, "base_gras": "lore_gras", "base_italique": "lore_italique", "element": "lore"},
+    {"cle": "regles", "widget": "riche", "libelle": "Règles", "lie": "textes.regles", "defaut": "", "indice": "règles de la carte",
+     "hauteur": 130, "base_gras": "regles_gras", "base_italique": false, "element": "regles"}
+  ],
+  "style": [
+    {"cle": "police_lore", "widget": "police", "libelle": "Ambiance", "lie": "apparence.polices.lore", "element": "lore"},
+    {"cle": "police_regles", "widget": "police", "libelle": "Règles", "lie": "apparence.polices.regles", "element": "regles"},
+    {"cle": "taille_lore", "widget": "taille_auto", "libelle": "Ambiance", "lie": "apparence.tailles.lore", "element": "lore"},
+    {"cle": "taille_regles", "widget": "taille_auto", "libelle": "Règles", "lie": "apparence.tailles.regles", "element": "regles"}
+  ],
+  "calque": {"zone": "apparence.placement.{id}"}
+}

@@ -1,0 +1,31 @@
+{
+  "id": "degrade_bas",
+  "api": 1,
+  "nom": "Dégradé d'arrière-plan inférieur",
+  "elements": {
+    "{id}": {
+      "defaut": "option",
+      "actif": "apparence.degrade_bas.actif",
+      "actif_defaut": false
+    }
+  },
+  "style": [
+    {
+      "cle": "degrade",
+      "widget": "perso",
+      "perso": "degrade_bas",
+      "libelle": "Dégradé d'arrière-plan inférieur",
+      "lie": "apparence.degrade_bas",
+      "section": "Arrière-plan"
+    }
+  ],
+  "parametres": {
+    "rect": [
+      5,
+      511,
+      758,
+      634
+    ],
+    "opacite": 1.0
+  }
+}

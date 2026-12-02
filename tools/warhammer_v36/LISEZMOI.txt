@@ -1,0 +1,11 @@
+Outils propres à Warhammer Quest et à la V3.6
+=============================================
+
+À NE PAS INCLURE dans une release publique du logiciel : ils ne servent qu'à la comparaison de rendu
+avec elle ; ils lisent le dossier ref_v36 (code de référence, non livré).
+
+- migrate_v36.py          : migrateur de cartes V3.x vers V4 (utilisé par les autres outils et par des tests).
+- convert_styles_v36.py   : convertit les styles V3.6 en styles du pack.
+- p1_compare.py, p4_compare.py : comparent pixel à pixel le rendu V3.6 et celui du moteur (inclus dans la suite de tests).
+
+L'outil générique extension_hash.py reste dans tools/ (il sert à tous les packs).

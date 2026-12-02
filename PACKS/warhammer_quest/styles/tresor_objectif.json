@@ -1,0 +1,62 @@
+{
+  "id": "tresor_objectif",
+  "nom": "Salle d'objectif",
+  "groupe": "Trésors",
+  "ordre": 12,
+  "type": "tresor",
+  "etend": "tresor_commun",
+  "valeurs": {
+    "fond.fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin.png"
+    },
+    "haut.texte": "CARTE DE TRÉSOR - SALLE D'OBJECTIF",
+    "haut.peinture": {
+      "type": "degrade",
+      "nom": "Rouge",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#8a0810"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#bd1c16"
+        }
+      ]
+    },
+    "titre.peinture": {
+      "type": "degrade",
+      "nom": "Rouge",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#8a0810"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#bd1c16"
+        }
+      ]
+    },
+    "bas.texte": "UTILISABLE UNE FOIS PAR TOUR",
+    "bas.peinture": {
+      "type": "degrade",
+      "nom": "Rouge",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#8a0810"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#bd1c16"
+        }
+      ]
+    },
+    "restriction.actif": true
+  },
+  "etats": {},
+  "variante": true,
+  "description": "Trésor d'une salle d'objectif."
+}

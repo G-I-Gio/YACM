@@ -1,0 +1,66 @@
+{
+  "id": "warhammer_quest",
+  "nom": "Warhammer Quest (1995)",
+  "description": "Cartes de trésor, d'équipement et d'événement du jeu de plateau Warhammer Quest (1995).",
+  "version": "0.3.39",
+  "langues": [{"code": "en", "nom": "English", "etat": "complete"}, {"code": "es", "nom": "Español", "etat": "a_relire"}],
+  "auteur": "",
+  "api": 1,
+  "format": [
+    768,
+    1152
+  ],
+  "defauts": {
+    "police": "Garamond",
+    "deux_lignes_auto": true,
+    "gain_deux_lignes": 1.15,
+    "interligne_auto": true,
+    "espace_lignes": 0.14,
+    "marge": {
+      "px": 10,
+      "couleur": "auto"
+    },
+    "suit_taille_max": false,
+    "suit_rapport": 100,
+    "tabulation": 2.0
+  },
+  "bibliotheques": {
+    "fonds": "FONDS",
+    "illustrations": "ILLUSTRATIONS"
+  },
+  "renommages_types": {
+    "standard": {
+      "defaut": "tresor",
+      "par_style": {
+        "equipement_base": "equipement",
+        "equipement_achete": "equipement"
+      }
+    }
+  },
+  "generateurs": {
+    "d66": {
+      "nom": "Deux dés à six faces (D11 à D66)",
+      "type": "des",
+      "des": 2,
+      "faces": 6,
+      "prefixe": "D"
+    }
+  },
+  "extensions_exemptees": {
+    "importeur_xcf": "d6f15639069b8c404df0ee2d0b2883aef8cce19301612924feeb45d3cb0db70a"
+  },
+  "export": {
+    "impression": {
+      "taille_mm": [
+        60,
+        90
+      ],
+      "fond_perdu_mm": 5,
+      "dpi": 300,
+      "bord_blanc_mm": 4.5,
+      "coins": "arrondi",
+      "rayon_coin_mm": 3.5
+    },
+    "nommage": "pos_nom_id"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "violet",
+  "nom": "Violet",
+  "ordre": 5,
+  "stops": [
+    {
+      "pos": 0.0,
+      "couleur": "#c07dd2"
+    },
+    {
+      "pos": 1.0,
+      "couleur": "#6a2a8c"
+    }
+  ],
+  "nuancier": [
+    "#f1a6ff",
+    "#46006d"
+  ]
+}

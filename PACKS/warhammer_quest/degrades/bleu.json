@@ -1,0 +1,19 @@
+{
+  "id": "bleu",
+  "nom": "Bleu",
+  "ordre": 2,
+  "stops": [
+    {
+      "pos": 0.0,
+      "couleur": "#14246b"
+    },
+    {
+      "pos": 1.0,
+      "couleur": "#7aa6dc"
+    }
+  ],
+  "nuancier": [
+    "#8abef0",
+    "#000a59"
+  ]
+}

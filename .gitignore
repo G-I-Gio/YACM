@@ -1,0 +1,23 @@
+# Données de l'utilisateur et environnement
+USERDATA/
+PYTHON/
+OLD/
+RELEASES/
+docs_site/
+VERSION
+
+# Caches et fichiers générés
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+*.zip
+
+# Éditeurs et système
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,42 @@
+{
+  "noeud": "image_fixe",
+  "api": 1,
+  "nom": "Image fixe",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "image": {
+      "type": "IMAGE",
+      "defaut": null,
+      "categorie": "fond"
+    },
+    "pos": {
+      "type": "POINT",
+      "defaut": [
+        0,
+        0
+      ]
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": null,
+      "calque": {
+        "rotation": "rotation"
+      }
+    },
+    "rotation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "categorie": "placement"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  },
+  "actif_ui": {
+    "widget": "case_actif",
+    "libelle": "{nom}",
+    "section": "Fond"
+  }
+}

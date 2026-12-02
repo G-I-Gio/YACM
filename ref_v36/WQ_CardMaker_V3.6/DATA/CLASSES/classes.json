@@ -1,0 +1,28 @@
+{
+  "classes": [
+    {
+      "id": "B",
+      "nom": "Barbare",
+      "initiale": "B",
+      "ordre": 1
+    },
+    {
+      "id": "E",
+      "nom": "Elfe",
+      "initiale": "E",
+      "ordre": 2
+    },
+    {
+      "id": "N",
+      "nom": "Nain",
+      "initiale": "N",
+      "ordre": 3
+    },
+    {
+      "id": "S",
+      "nom": "Sorcier",
+      "initiale": "S",
+      "ordre": 4
+    }
+  ]
+}

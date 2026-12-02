@@ -1,0 +1,20 @@
+{
+  "id": "evenement_commun",
+  "nom": "evenement (valeurs communes)",
+  "abstrait": true,
+  "type": "evenement",
+  "valeurs": {
+    "flux.taille_lore": null,
+    "bas.police": "Garamond",
+    "flux.taille_regles": null,
+    "titre.taille": null,
+    "flux.police_lore": "Garamond",
+    "haut.taille": null,
+    "flux.police_regles": "Garamond",
+    "bordures.actif": true,
+    "haut.police": "Garamond",
+    "bas.taille": null,
+    "titre.police": "Garamond"
+  },
+  "etats": {}
+}

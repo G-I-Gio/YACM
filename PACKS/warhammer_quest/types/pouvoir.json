@@ -1,0 +1,222 @@
+{
+  "id": "pouvoir",
+  "nom": "Pouvoir",
+  "description": "Carte de pouvoir : type (soins, attaque, défense, spécial), niveau (1 à 99, avec ou sans « + »).",
+  "ordre": 7,
+  "champ_titre": "titre.texte",
+  "herite": "standard",
+  "pile": [
+    "fond",
+    "objets_dessous",
+    "type",
+    "niveau",
+    "titre",
+    "flux",
+    "objets_dessus"
+  ],
+  "graphe": {
+    "type": {
+      "noeud": "image_choix",
+      "nom": "Type de pouvoir",
+      "ui": {
+        "section": "Pouvoir",
+        "ordre": 5
+      },
+      "entrees": {
+        "options": [
+          {
+            "valeur": "soins",
+            "libelle": "Soins",
+            "image": "MEDAILLONS/pouvoir/type_soins.png",
+            "pos": [
+              0,
+              0
+            ]
+          },
+          {
+            "valeur": "attaque",
+            "libelle": "Attaque",
+            "image": "MEDAILLONS/pouvoir/type_attaque.png",
+            "pos": [
+              0,
+              0
+            ]
+          },
+          {
+            "valeur": "defense",
+            "libelle": "Défense",
+            "image": "MEDAILLONS/pouvoir/type_defense.png",
+            "pos": [
+              0,
+              0
+            ]
+          },
+          {
+            "valeur": "special",
+            "libelle": "Spécial",
+            "image": "MEDAILLONS/pouvoir/type_special.png",
+            "pos": [
+              0,
+              0
+            ]
+          }
+        ],
+        "defaut": "soins",
+        "choix": "soins"
+      }
+    },
+    "niveau": {
+      "noeud": "pastille_niveau",
+      "nom": "Niveau",
+      "etat": "oui",
+      "ui": {
+        "section": "Pouvoir",
+        "ordre": 6,
+        "champs": {
+          "niveau": {
+            "widget": "nombre",
+            "libelle": "Niveau",
+            "min": 1,
+            "max": 99
+          },
+          "plus": {
+            "widget": "case",
+            "libelle": "n+  (ajouter un « + » après le niveau)"
+          }
+        }
+      },
+      "entrees": {
+        "pos": [
+          80,
+          67
+        ],
+        "diametre": 125,
+        "cx": 143,
+        "base": 159,
+        "taille": 81,
+        "gras": false,
+        "min": 1,
+        "max": 99,
+        "couleur": "#ffffff",
+        "anneau": "",
+        "disque": "MEDAILLONS/pouvoir/base.png",
+        "police": "Arial Black",
+        "police_secours": "Arial",
+        "largeur_max": 96
+      },
+      "expose": {
+        "plus": "contenu"
+      }
+    },
+    "titre": {
+      "noeud": "texte_ajuste",
+      "nom": "Titre",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": 10,
+        "champs": {
+          "texte": {
+            "widget": "multiligne",
+            "libelle": "Titre  (Entrée = retour à la ligne forcé, sinon automatique)"
+          },
+          "gras": {
+            "indice": "mise en forme du titre"
+          },
+          "deux_lignes_auto": {
+            "widget": "case",
+            "libelle": "Couper le titre sur deux lignes si utile",
+            "section": "Tailles du texte",
+            "herite": true
+          },
+          "gain_deux_lignes": {
+            "widget": "pourcentage",
+            "libelle": "Gain de taille minimal pour couper",
+            "section": "Tailles du texte",
+            "min": 0,
+            "max": 100,
+            "herite": true
+          }
+        }
+      },
+      "entrees": {
+        "taille_max": 64,
+        "taille_min": 20,
+        "interligne": 0.8,
+        "deux_lignes_auto": "$defauts.deux_lignes_auto",
+        "gain_deux_lignes": "$defauts.gain_deux_lignes",
+        "pad": [
+          4,
+          2
+        ],
+        "texte": "NOM DU POUVOIR",
+        "police": "CasablancaAntique"
+      },
+      "expose": {
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu",
+        "deux_lignes_auto": "style",
+        "gain_deux_lignes": "style",
+        "sans_accents": "contenu"
+      }
+    },
+    "flux": {
+      "noeud": "flux_texte",
+      "nom": "Ambiance + Règles",
+      "blocs": [
+        {
+          "id": "lore",
+          "libelle": "Ambiance",
+          "indice": "texte d'ambiance",
+          "hauteur": 90,
+          "gras": true,
+          "italique": true
+        },
+        {
+          "id": "regles",
+          "libelle": "Règles",
+          "indice": "règles de la carte",
+          "hauteur": 130,
+          "gras": true,
+          "italique": false
+        }
+      ],
+      "ui": {
+        "section": "Textes",
+        "ordre": 12,
+        "champs": {
+          "tabulation": {
+            "widget": "decimal",
+            "libelle": "Largeur d'une tabulation (cadratins)",
+            "section": "Tailles du texte",
+            "min": 0.5,
+            "max": 10,
+            "herite": true
+          }
+        }
+      },
+      "entrees": {
+        "extension_h": 0,
+        "etend_si_absents": [],
+        "taille_max": 54,
+        "taille_min": 20,
+        "interligne": 0.97,
+        "ratio_lore": 1.0,
+        "espace_blocs": 8,
+        "lore_gras": true,
+        "regles_gras": true,
+        "lore_italique": true,
+        "largeur_min_ligne": 300
+      },
+      "expose": {
+        "tabulation": "style"
+      }
+    },
+    "haut": null,
+    "bas": null,
+    "bordures": null,
+    "pastille": null,
+    "restriction": null
+  }
+}

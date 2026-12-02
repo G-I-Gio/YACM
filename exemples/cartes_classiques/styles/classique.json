@@ -1,0 +1,27 @@
+{
+ "id": "classique",
+ "nom": "Classique",
+ "groupe": "Cartes",
+ "ordre": 1,
+ "type": "carte_jeu",
+ "variante": true,
+ "valeurs": {
+  "fond.fond": {
+   "type": "couleur",
+   "couleur": "#fbf8f0"
+  },
+  "rang.zone": [
+   20,
+   20,
+   110,
+   110
+  ],
+  "rang_bas.zone": [
+   620,
+   920,
+   110,
+   110
+  ]
+ },
+ "etats": {}
+}

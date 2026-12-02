@@ -1,0 +1,652 @@
+{
+ "exceptions": {
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_conversion.py": [
+   1,
+   0
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_fenetre.py": [
+   4,
+   0
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_lecture.py": [
+   0,
+   1
+  ],
+  "tools/verifier_decks.py": [
+   1,
+   0
+  ],
+  "tools/verifier_installation.py": [
+   3,
+   2
+  ],
+  "yacm_app/appliquer_dialog.py": [
+   1,
+   0
+  ],
+  "yacm_app/debug.py": [
+   1,
+   4
+  ],
+  "yacm_app/dialog_impression.py": [
+   8,
+   0
+  ],
+  "yacm_app/dialogs/export.py": [
+   1,
+   0
+  ],
+  "yacm_app/dialogs/fichier_pack.py": [
+   2,
+   0
+  ],
+  "yacm_app/dialogs/projets.py": [
+   4,
+   0
+  ],
+  "yacm_app/dos_impression.py": [
+   3,
+   0
+  ],
+  "yacm_app/espace/cartes.py": [
+   1,
+   0
+  ],
+  "yacm_app/espace/historique.py": [
+   1,
+   1
+  ],
+  "yacm_app/espace/packs.py": [
+   6,
+   0
+  ],
+  "yacm_app/espace/projets.py": [
+   9,
+   0
+  ],
+  "yacm_app/espace/ressources.py": [
+   1,
+   3
+  ],
+  "yacm_app/espace/series.py": [
+   2,
+   1
+  ],
+  "yacm_app/fenetre/fichiers_ui.py": [
+   5,
+   0
+  ],
+  "yacm_app/fenetre/galerie.py": [
+   3,
+   0
+  ],
+  "yacm_app/fenetre/historique.py": [
+   2,
+   0
+  ],
+  "yacm_app/fenetre/packs_ui.py": [
+   3,
+   0
+  ],
+  "yacm_app/fenetre/projets_ui.py": [
+   2,
+   0
+  ],
+  "yacm_app/fenetre/series_ui.py": [
+   5,
+   0
+  ],
+  "yacm_app/historique.py": [
+   3,
+   0
+  ],
+  "yacm_app/interface.py": [
+   1,
+   0
+  ],
+  "yacm_app/secours.py": [
+   3,
+   1
+  ],
+  "yacm_app/widgets.py": [
+   1,
+   0
+  ],
+  "yacm_app/workspace.py": [
+   1,
+   0
+  ],
+  "yacm_engine/extensions.py": [
+   2,
+   0
+  ],
+  "yacm_engine/fichiers.py": [
+   4,
+   1
+  ],
+  "yacm_engine/graph.py": [
+   1,
+   0
+  ],
+  "yacm_engine/i18n.py": [
+   1,
+   0
+  ],
+  "yacm_engine/nodes.py": [
+   1,
+   0
+  ],
+  "yacm_engine/noeuds/objets_libres/rendu.py": [
+   1,
+   0
+  ],
+  "yacm_engine/pack.py": [
+   4,
+   0
+  ]
+ },
+ "fichiers": {
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py": 1136,
+  "yacm_app/dialog_impression.py": 587,
+  "yacm_app/interface.py": 828,
+  "yacm_app/widgets.py": 1065,
+  "yacm_engine/draw.py": 971
+ },
+ "fonctions": {
+  "APP.py::main": [
+   50,
+   17,
+   0
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_conversion.py::construire_carte": [
+   66,
+   34,
+   4
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_extraire_dos_tresor": [
+   39,
+   37,
+   2
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_extraire_evenement": [
+   44,
+   36,
+   2
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_extraire_evenement_donjon": [
+   34,
+   29,
+   2
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_extraire_fiche": [
+   55,
+   55,
+   2
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_extraire_monstre": [
+   46,
+   35,
+   3
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_extraire_passage": [
+   47,
+   22,
+   2
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_extraire_piece": [
+   36,
+   24,
+   2
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_extraire_sort": [
+   28,
+   21,
+   2
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::_monstre_du_groupe": [
+   34,
+   25,
+   4
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py::extraire": [
+   21,
+   16,
+   3
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_fenetre.py::FenetreImport.__init__": [
+   56,
+   3,
+   3
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_fenetre.py::FenetreImport._remplir": [
+   34,
+   21,
+   1
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_lecture.py::Document._decoder": [
+   58,
+   22,
+   2
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_lecture.py::Document._lire": [
+   47,
+   19,
+   1
+  ],
+  "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_lecture.py::_segments": [
+   37,
+   16,
+   1
+  ],
+  "PACKS/warhammer_quest/noeuds/liste_monstres/lib.py::draw": [
+   7,
+   4,
+   9
+  ],
+  "PACKS/warhammer_quest/noeuds/liste_monstres/ui.py::MonsterEditor.__init__": [
+   72,
+   5,
+   4
+  ],
+  "PACKS/warhammer_quest/noeuds/tableau_monstres/rendu.py::rendu": [
+   53,
+   16,
+   1
+  ],
+  "tools/alleger_deck.py::main": [
+   42,
+   22,
+   0
+  ],
+  "tools/verifier_decks.py::main": [
+   42,
+   23,
+   0
+  ],
+  "tools/warhammer_v36/migrate_v36.py::migrate": [
+   45,
+   25,
+   2
+  ],
+  "yacm_app/appliquer_dialog.py::ApplyToCardsDialog.__init__": [
+   107,
+   22,
+   3
+  ],
+  "yacm_app/appliquer_dialog.py::ApplyToCardsDialog._update": [
+   27,
+   16,
+   1
+  ],
+  "yacm_app/deck.py::export_sheet": [
+   46,
+   11,
+   9
+  ],
+  "yacm_app/deck.py::profils_export": [
+   20,
+   20,
+   1
+  ],
+  "yacm_app/dialog_impression.py::ImpressionDialog.__init__": [
+   238,
+   13,
+   3
+  ],
+  "yacm_app/dialogs/appliquer_style.py::ApplyStyleDialog.__init__": [
+   78,
+   17,
+   5
+  ],
+  "yacm_app/dialogs/bibliotheque_styles.py::LibraryDialog.__init__": [
+   81,
+   3,
+   6
+  ],
+  "yacm_app/dialogs/degrade.py::GradientDialog.__init__": [
+   57,
+   7,
+   6
+  ],
+  "yacm_app/dialogs/element_dialog.py::ElementDialog._ok": [
+   28,
+   20,
+   1
+  ],
+  "yacm_app/dialogs/export.py::ExportDialog.__init__": [
+   143,
+   14,
+   6
+  ],
+  "yacm_app/dialogs/export.py::ExportDialog._export": [
+   108,
+   38,
+   1
+  ],
+  "yacm_app/dialogs/export.py::ExportDialog._update": [
+   36,
+   22,
+   1
+  ],
+  "yacm_app/dialogs/projets.py::ProjectsDialog.__init__": [
+   79,
+   3,
+   3
+  ],
+  "yacm_app/dialogs/series.py::SerieDialog.__init__": [
+   51,
+   8,
+   4
+  ],
+  "yacm_app/dos_impression.py::image_dos": [
+   16,
+   6,
+   9
+  ],
+  "yacm_app/espace/historique.py::HistoriqueMixin.undo_op": [
+   40,
+   19,
+   3
+  ],
+  "yacm_app/espace/projets.py::ProjetsMixin.project_infos": [
+   29,
+   19,
+   1
+  ],
+  "yacm_app/espace/series.py::SeriesMixin._generate_series": [
+   39,
+   20,
+   5
+  ],
+  "yacm_app/espace/series.py::SeriesMixin.apply_plan": [
+   22,
+   21,
+   8
+  ],
+  "yacm_app/espace/series.py::SeriesMixin.apply_to_cards": [
+   54,
+   36,
+   9
+  ],
+  "yacm_app/extensions_ui.py::ExtensionsDialog._details": [
+   31,
+   17,
+   1
+  ],
+  "yacm_app/fenetre/calques.py::CalquesMixin.refresh_props": [
+   81,
+   30,
+   1
+  ],
+  "yacm_app/fenetre/construction.py::ConstructionMixin._build_toolbar": [
+   138,
+   8,
+   1
+  ],
+  "yacm_app/fenetre/extensions_menu.py::ExtensionsMenuMixin.action_extension": [
+   37,
+   21,
+   3
+  ],
+  "yacm_app/fenetre/galerie.py::GalerieMixin.refresh_gallery": [
+   63,
+   20,
+   1
+  ],
+  "yacm_app/fenetre/packs_ui.py::PacksUiMixin._prepare_pack": [
+   60,
+   25,
+   3
+  ],
+  "yacm_app/fenetre/panneaux.py::PanneauxMixin._build_body": [
+   158,
+   3,
+   1
+  ],
+  "yacm_app/fenetre/panneaux.py::PanneauxMixin._build_tab_layers": [
+   119,
+   4,
+   2
+  ],
+  "yacm_app/historique.py::HistoryPanel.__init__": [
+   95,
+   3,
+   2
+  ],
+  "yacm_app/historique.py::HistoryPanel._enable": [
+   16,
+   18,
+   1
+  ],
+  "yacm_app/interface.py::Panels.rebuild": [
+   98,
+   36,
+   2
+  ],
+  "yacm_app/widgets.py::PeintureButton._menu": [
+   60,
+   22,
+   1
+  ],
+  "yacm_app/widgets.py::RichEdit.__init__": [
+   55,
+   4,
+   5
+  ],
+  "yacm_engine/appliquer.py::apply_keys": [
+   48,
+   22,
+   5
+  ],
+  "yacm_engine/appliquer.py::candidates": [
+   30,
+   23,
+   4
+  ],
+  "yacm_engine/appliquer.py::effective": [
+   21,
+   16,
+   4
+  ],
+  "yacm_engine/check.py::_serie": [
+   20,
+   17,
+   3
+  ],
+  "yacm_engine/draw.py::MaskSet.libres": [
+   34,
+   18,
+   9
+  ],
+  "yacm_engine/draw.py::_draw_text_object": [
+   64,
+   27,
+   6
+  ],
+  "yacm_engine/draw.py::_fit_block": [
+   30,
+   6,
+   9
+  ],
+  "yacm_engine/draw.py::_fit_text_dessin": [
+   40,
+   17,
+   11
+  ],
+  "yacm_engine/draw.py::_item": [
+   3,
+   1,
+   11
+  ],
+  "yacm_engine/draw.py::draw_fit_text": [
+   18,
+   5,
+   12
+  ],
+  "yacm_engine/draw.py::draw_run": [
+   10,
+   2,
+   9
+  ],
+  "yacm_engine/draw.py::draw_underline": [
+   9,
+   1,
+   9
+  ],
+  "yacm_engine/draw.py::fit_block": [
+   8,
+   3,
+   9
+  ],
+  "yacm_engine/draw.py::layout_flow": [
+   136,
+   52,
+   11
+  ],
+  "yacm_engine/extensions.py::Gestionnaire.charger": [
+   34,
+   18,
+   2
+  ],
+  "yacm_engine/extensions.py::valider": [
+   45,
+   21,
+   2
+  ],
+  "yacm_engine/fichiers.py::pack_files": [
+   96,
+   59,
+   3
+  ],
+  "yacm_engine/graph.py::Root.__init__": [
+   7,
+   1,
+   9
+  ],
+  "yacm_engine/graph.py::render_card": [
+   78,
+   25,
+   6
+  ],
+  "yacm_engine/impression.py::parametres": [
+   22,
+   24,
+   2
+  ],
+  "yacm_engine/impression.py::rendre_pour_impression": [
+   15,
+   4,
+   8
+  ],
+  "yacm_engine/mise_en_page.py::_dessiner_plie": [
+   44,
+   17,
+   7
+  ],
+  "yacm_engine/mise_en_page.py::apercu_page": [
+   9,
+   1,
+   8
+  ],
+  "yacm_engine/mise_en_page.py::dessiner_page": [
+   19,
+   7,
+   9
+  ],
+  "yacm_engine/mise_en_page.py::ecrire_pdf": [
+   26,
+   6,
+   16
+  ],
+  "yacm_engine/mise_en_page.py::mise_en_forme": [
+   19,
+   8,
+   9
+  ],
+  "yacm_engine/mise_en_page.py::reperes_de_coupe": [
+   60,
+   18,
+   7
+  ],
+  "yacm_engine/noeuds/flux_texte/rendu.py::rendu": [
+   71,
+   38,
+   1
+  ],
+  "yacm_engine/pack.py::Pack._classer_types_perso": [
+   29,
+   19,
+   2
+  ],
+  "yacm_engine/recettes.py::normaliser_table": [
+   23,
+   18,
+   1
+  ],
+  "yacm_engine/recettes.py::preparer": [
+   31,
+   22,
+   5
+  ],
+  "yacm_engine/series.py::expand": [
+   33,
+   20,
+   3
+  ],
+  "yacm_engine/styles.py::apply_style": [
+   45,
+   20,
+   6
+  ],
+  "yacm_engine/styles.py::convert_card": [
+   44,
+   34,
+   6
+  ],
+  "yacm_engine/styles.py::managed_map": [
+   26,
+   17,
+   2
+  ],
+  "yacm_engine/types_perso/analyse.py::dependances": [
+   15,
+   20,
+   3
+  ],
+  "yacm_engine/types_perso/cycle.py::dupliquer": [
+   42,
+   17,
+   5
+  ],
+  "yacm_engine/types_perso/elements.py::ajouter_element": [
+   34,
+   18,
+   4
+  ],
+  "yacm_engine/types_perso/lecture.py::lire_element": [
+   21,
+   20,
+   4
+  ],
+  "yacm_engine/types_perso/modele.py::enregistrer_modele": [
+   42,
+   18,
+   2
+  ],
+  "yacm_engine/types_perso/reglage.py::_regler_liste": [
+   35,
+   16,
+   6
+  ],
+  "yacm_engine/uimodel.py::_tables_et_saisies": [
+   36,
+   32,
+   2
+  ],
+  "yacm_engine/uimodel.py::instances": [
+   56,
+   38,
+   3
+  ]
+ }
+}

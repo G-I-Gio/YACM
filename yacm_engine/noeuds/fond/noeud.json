@@ -1,0 +1,21 @@
+{
+  "noeud": "fond",
+  "api": 1,
+  "nom": "Fond",
+  "entrees": {
+    "fond": {
+      "type": "FOND",
+      "defaut": {
+        "type": "couleur",
+        "couleur": "#cbbf9f"
+      },
+      "widget": "perso",
+      "libelle": "Fond",
+      "expose": "style",
+      "perso": "fond"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  }
+}

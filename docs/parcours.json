@@ -1,0 +1,83 @@
+[
+ {
+  "id": "demarrer",
+  "titre": "Démarrer",
+  "pages": [
+   "demarrer/bienvenue.md",
+   "demarrer/installer-et-lancer.md",
+   "demarrer/visite-guidee.md",
+   "demarrer/premiere-carte.md",
+   "glossaire.md"
+  ]
+ },
+ {
+  "id": "utiliser",
+  "titre": "Utiliser",
+  "pages": [
+   "utiliser/creer-ouvrir-enregistrer.md",
+   "utiliser/gerer-un-deck.md",
+   "utiliser/remplir-une-carte.md",
+   "utiliser/changer-apparence.md",
+   "utiliser/images-et-encarts.md",
+   "utiliser/styles-et-series.md",
+   "utiliser/annuler-historique.md",
+   "utiliser/importer-gimp.md",
+   "utiliser/exporter-tts.md",
+   "utiliser/imprimer.md",
+   "utiliser/langue.md",
+   "utiliser/partager.md",
+   "utiliser/depannage.md"
+  ]
+ },
+ {
+  "id": "creer",
+  "titre": "Créer pour un jeu",
+  "pages": [
+   "creer/comprendre-un-pack.md",
+   "creer/adapter-un-type.md",
+   "creer/elements-et-tables.md",
+   "creer/ecrire-un-pack.md",
+   "creer/ajouter-une-langue.md",
+   "creer/extensions.md"
+  ]
+ },
+ {
+  "id": "contribuer",
+  "titre": "Contribuer",
+  "pages": [
+   "contribuer/architecture.md",
+   "contribuer/regles-et-tests.md",
+   "contribuer/publier-une-version.md"
+  ]
+ },
+ {
+  "id": "reference",
+  "titre": "Référence",
+  "pages": [
+   "reference/menus-et-raccourcis.md",
+   "reference/formats-de-fichiers.md",
+   "reference/pack-json.md",
+   "reference/types-styles-elements.md",
+   "reference/limites-connues.md",
+   "reference/questions-frequentes.md"
+  ]
+ },
+ {
+  "id": "agent",
+  "titre": "Pour un agent IA",
+  "pages": [
+   "agent/SKILL.md",
+   "agent/recettes/ajouter-une-langue.md",
+   "agent/recettes/creer-un-pack.md",
+   "agent/recettes/importer-des-xcf.md",
+   "agent/recettes/diagnostiquer.md"
+  ]
+ },
+ {
+  "id": "archives",
+  "titre": "Archives",
+  "pages": [
+   "archives/INDEX.md"
+  ]
+ }
+]

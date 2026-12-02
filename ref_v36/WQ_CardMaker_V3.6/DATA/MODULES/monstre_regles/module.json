@@ -1,0 +1,16 @@
+{
+  "id": "monstre_regles", "api": 1, "nom": "Règles",
+  "parametres": {"bas_pieces": 984, "taille_max": 50, "taille_min": 24, "interligne": 0.96, "regles_gras": true,
+                 "largeur_min_ligne": 300},
+  "elements": {"{id}": {"defaut": "oui"}},
+  "champs": [
+    {"cle": "texte", "widget": "riche", "libelle": "Règles", "lie": "textes.{id}", "defaut": "", "indice": "règles de la carte",
+     "hauteur": 150, "base_gras": "regles_gras", "base_italique": false}
+  ],
+  "style": [
+    {"cle": "peinture", "widget": "peinture", "libelle": "Règles", "lie": "apparence.couleurs.{id}"},
+    {"cle": "police", "widget": "police", "libelle": "Règles", "lie": "apparence.polices.{id}"},
+    {"cle": "taille", "widget": "taille_auto", "libelle": "Règles", "lie": "apparence.tailles.{id}"}
+  ],
+  "calque": {"zone": "apparence.placement.{id}"}
+}

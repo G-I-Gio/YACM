@@ -1,0 +1,21 @@
+{
+  "noeud": "champ",
+  "api": 1,
+  "nom": "Champ sans affichage",
+  "dessine": false,
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "valeur": {
+      "type": "TEXTE",
+      "defaut": "",
+      "widget": "ligne",
+      "expose": "contenu",
+      "libelle": "{nom}"
+    }
+  },
+  "sorties": {
+    "texte": "TEXTE"
+  }
+}

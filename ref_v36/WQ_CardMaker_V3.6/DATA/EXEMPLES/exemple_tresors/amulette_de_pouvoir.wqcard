@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "type": "tresor_classique",
+  "theme": "vert",
+  "textes": {
+    "haut": "CARTE DE TRÉSOR",
+    "titre": "AMULETTE DE POUVOIR",
+    "lore": "Cette amulette très finement ciselée palpite faiblement et semble contenir un épais et sombre liquide.",
+    "regles": "Au début de chaque Phase des Guerriers, vous pouvez jeter 1D6. De 2 à 6 ; la Force de votre guerrier bénéficie d’un bonus de +2 jusqu’à la fin du tour. Sur un 1, l’amulette explose, causant 1D6 blessures à votre guerrier, sans modificateurs d’Endurance ou d’armure.",
+    "pastille": "350",
+    "info": "",
+    "bas": "UTILISABLE JUSQU'À DESTRUCTION"
+  },
+  "actifs": {
+    "pastille": true,
+    "info": false
+  },
+  "illustration": {
+    "fichier": "ILLUSTRATIONS/amulette_crane.png",
+    "x": 384,
+    "y": 925,
+    "echelle": 0.62,
+    "contour": true
+  },
+  "tailles": {
+    "titre": null,
+    "flux": null,
+    "bas": null
+  }
+}

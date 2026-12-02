@@ -1,0 +1,48 @@
+{
+  "noeud": "degrade_rect",
+  "api": 1,
+  "nom": "Rectangle peint (dégradé ou couleur)",
+  "etat": {
+    "defaut": "option",
+    "actif_defaut": false
+  },
+  "entrees": {
+    "rect": {
+      "type": "RECT",
+      "defaut": [
+        0,
+        0,
+        100,
+        100
+      ],
+      "calque": {
+        "rotation": "rotation"
+      }
+    },
+    "opacite": {
+      "type": "NOMBRE",
+      "defaut": 1.0
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "{nom}",
+      "categorie": "fond"
+    },
+    "rotation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "categorie": "placement"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  },
+  "actif_ui": {
+    "widget": "case_actif",
+    "libelle": "{nom}",
+    "section": "Fond"
+  }
+}

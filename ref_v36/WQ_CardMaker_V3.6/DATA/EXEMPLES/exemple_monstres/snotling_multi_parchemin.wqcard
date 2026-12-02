@@ -1,0 +1,254 @@
+{
+  "version": 2,
+  "type": "fiche_monstre",
+  "style_origine": {
+    "id": "monstre_parchemin",
+    "nom": "Fiche de monstre — parchemin",
+    "snapshot": {
+      "apparence": {
+        "fond": {
+          "type": "image",
+          "fichier": "FONDS/parchemin.png"
+        },
+        "pastille_image": "MEDAILLONS/piece_or.png",
+        "degrade_bas": {
+          "actif": false,
+          "peinture": {
+            "type": "degrade",
+            "nom": "Ciel",
+            "stops": [
+              {
+                "pos": 0.0,
+                "couleur": "#0273bc"
+              },
+              {
+                "pos": 1.0,
+                "couleur": "#fdfefe"
+              }
+            ]
+          }
+        },
+        "couleurs": {
+          "titre": {
+            "type": "degrade",
+            "nom": "Or antique",
+            "stops": [
+              {
+                "pos": 0.0,
+                "couleur": "#90830b"
+              },
+              {
+                "pos": 1.0,
+                "couleur": "#504707"
+              }
+            ]
+          },
+          "stats": {
+            "type": "couleur",
+            "couleur": "#000000"
+          },
+          "regles": {
+            "type": "couleur",
+            "couleur": "#000000"
+          }
+        },
+        "polices": {
+          "titre": "Garamond",
+          "stats": "Garamond",
+          "regles": "Garamond"
+        },
+        "tailles": {
+          "titre": null,
+          "regles": null
+        },
+        "placement": {
+          "titre": [
+            100,
+            3,
+            568,
+            92
+          ],
+          "regles": [
+            12,
+            514,
+            744,
+            624
+          ]
+        }
+      },
+      "actifs": {
+        "pastille": false,
+        "restriction": false
+      },
+      "textes_defaut": {
+        "haut": "",
+        "bas": ""
+      }
+    }
+  },
+  "apparence": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin.png"
+    },
+    "pastille_image": "MEDAILLONS/piece_or.png",
+    "degrade_bas": {
+      "actif": false,
+      "peinture": {
+        "type": "degrade",
+        "nom": "Ciel",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#0273bc"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#fdfefe"
+          }
+        ]
+      }
+    },
+    "couleurs": {
+      "titre": {
+        "type": "degrade",
+        "nom": "Or antique",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#90830b"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#504707"
+          }
+        ]
+      },
+      "stats": {
+        "type": "couleur",
+        "couleur": "#000000"
+      },
+      "regles": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "polices": {
+      "titre": "Garamond",
+      "stats": "Garamond",
+      "regles": "Garamond"
+    },
+    "tailles": {
+      "titre": null,
+      "regles": null
+    },
+    "placement": {
+      "titre": [
+        100,
+        3,
+        568,
+        92
+      ],
+      "regles": [
+        12,
+        514,
+        744,
+        624
+      ]
+    }
+  },
+  "textes": {
+    "haut": "",
+    "titre": "2D6 SNOTLING",
+    "lore": "",
+    "regles": "<u>Vol</u>\nLes Chauves-Souris Géantes peuvent voler et ignorent les restrictions de déplacement normales.\n\n<u>Nuée</u>\nElles attaquent souvent en grand nombre et utilisent les règles de Nuée du LRA.",
+    "pastille": "100",
+    "bas": ""
+  },
+  "actifs": {
+    "pastille": false,
+    "restriction": false
+  },
+  "restriction": {
+    "mode": "classes",
+    "classes": [
+      "B",
+      "E",
+      "N",
+      "S"
+    ],
+    "affichage": "initiales",
+    "suffixe": " Uniquement",
+    "libre": ""
+  },
+  "objets": [],
+  "verrous": {
+    "haut": true,
+    "titre": true,
+    "flux": true,
+    "pastille": true,
+    "restriction": true,
+    "bas": true,
+    "regles": true
+  },
+  "monstres": [
+    {
+      "nom": "Chasseur",
+      "stats": {
+        "pv": "2",
+        "mouvement": "4",
+        "combat": "2",
+        "tir": "5+",
+        "force": "3",
+        "endurance": "3",
+        "initiative": "2",
+        "attaques": "1",
+        "armure": "-",
+        "dommages": "1D6"
+      },
+      "or": "25",
+      "toucher_auto": true,
+      "toucher": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "nom": "Squig",
+      "stats": {
+        "pv": "3",
+        "mouvement": "Spécial",
+        "combat": "4",
+        "tir": "-",
+        "force": "5",
+        "endurance": "3",
+        "initiative": "5",
+        "attaques": "2",
+        "armure": "-",
+        "dommages": "1D6"
+      },
+      "or": "200",
+      "toucher_auto": true,
+      "toucher": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  ]
+}

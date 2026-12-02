@@ -1,0 +1,31 @@
+{
+  "id": "piece_commun",
+  "nom": "piece (valeurs communes)",
+  "abstrait": true,
+  "type": "piece",
+  "valeurs": {
+    "flux.taille_lore": null,
+    "titre.taille": null,
+    "flux.police_regles": "Garamond",
+    "fond.fond": {
+      "type": "image",
+      "fichier": "FONDS/pieces_donjon.png"
+    },
+    "flux.police_lore": "Garamond",
+    "titre.zone": [
+      34,
+      34,
+      700,
+      110
+    ],
+    "titre.police": "Garamond",
+    "flux.zone": [
+      46,
+      157,
+      676,
+      498
+    ],
+    "flux.taille_regles": null
+  },
+  "etats": {}
+}

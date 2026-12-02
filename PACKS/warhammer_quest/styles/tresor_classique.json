@@ -1,0 +1,62 @@
+{
+  "id": "tresor_classique",
+  "nom": "Classique",
+  "groupe": "Trésors",
+  "ordre": 10,
+  "type": "tresor",
+  "etend": "tresor_commun",
+  "valeurs": {
+    "fond.fond": {
+      "type": "image",
+      "fichier": "FONDS/marbre.png"
+    },
+    "haut.texte": "CARTE DE TRÉSOR",
+    "haut.peinture": {
+      "type": "degrade",
+      "nom": "Vert",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#b9ee52"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#153301"
+        }
+      ]
+    },
+    "titre.peinture": {
+      "type": "degrade",
+      "nom": "Vert",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#b9ee52"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#153301"
+        }
+      ]
+    },
+    "bas.texte": "UTILISABLE UNE FOIS PAR AVENTURE",
+    "bas.peinture": {
+      "type": "degrade",
+      "nom": "Vert",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#b9ee52"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#153301"
+        }
+      ]
+    },
+    "restriction.actif": false
+  },
+  "etats": {},
+  "variante": true,
+  "description": "Trésor classique, fond parchemin."
+}

@@ -1,0 +1,286 @@
+{
+  "version": 2,
+  "type": "carte_evenement",
+  "style_origine": {
+    "id": "evenement_donjon",
+    "nom": "Événement — donjon",
+    "snapshot": {
+      "apparence": {
+        "fond": {
+          "type": "image",
+          "fichier": "FONDS/parchemin_evenement.png"
+        },
+        "bordures": "FONDS/evenement_cadre.png",
+        "pastille_image": "MEDAILLONS/piece_or.png",
+        "restriction_image": "MEDAILLONS/encadre_info.png",
+        "restriction_opacite": 0.92,
+        "couleurs": {
+          "haut": {
+            "type": "degrade",
+            "nom": "Or vif",
+            "stops": [
+              {
+                "pos": 0.0,
+                "couleur": "#ecf400"
+              },
+              {
+                "pos": 1.0,
+                "couleur": "#c77a00"
+              }
+            ]
+          },
+          "titre": {
+            "type": "degrade",
+            "nom": "Or vif",
+            "stops": [
+              {
+                "pos": 0.0,
+                "couleur": "#ecf400"
+              },
+              {
+                "pos": 1.0,
+                "couleur": "#c77a00"
+              }
+            ]
+          },
+          "bas": {
+            "type": "degrade",
+            "nom": "Or vif",
+            "stops": [
+              {
+                "pos": 0.0,
+                "couleur": "#ecf400"
+              },
+              {
+                "pos": 1.0,
+                "couleur": "#c77a00"
+              }
+            ]
+          },
+          "restriction": {
+            "type": "couleur",
+            "couleur": "#000000"
+          }
+        },
+        "polices": {
+          "haut": "Garamond",
+          "titre": "Garamond",
+          "lore": "Garamond",
+          "regles": "Garamond",
+          "bas": "Garamond",
+          "restriction": "Garamond"
+        },
+        "tailles": {
+          "haut": null,
+          "titre": null,
+          "lore": null,
+          "regles": null,
+          "bas": null
+        },
+        "placement": {
+          "haut": [
+            20,
+            0,
+            10,
+            10
+          ],
+          "titre": [
+            100,
+            2,
+            568,
+            98
+          ],
+          "flux": [
+            8,
+            112,
+            752,
+            952
+          ],
+          "bas": [
+            0,
+            1074,
+            768,
+            78
+          ],
+          "pastille": [
+            2,
+            917
+          ],
+          "restriction": [
+            182,
+            962,
+            530,
+            91
+          ]
+        }
+      },
+      "actifs": {
+        "pastille": false,
+        "restriction": false
+      },
+      "textes_defaut": {
+        "haut": "",
+        "bas": "ÉVÈNEMENT 11 - Livre Jeu de Rôle"
+      }
+    }
+  },
+  "apparence": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin_evenement.png"
+    },
+    "bordures": "FONDS/evenement_cadre.png",
+    "pastille_image": "MEDAILLONS/piece_or.png",
+    "restriction_image": "MEDAILLONS/encadre_info.png",
+    "restriction_opacite": 0.92,
+    "couleurs": {
+      "haut": {
+        "type": "degrade",
+        "nom": "Or vif",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#ecf400"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#c77a00"
+          }
+        ]
+      },
+      "titre": {
+        "type": "degrade",
+        "nom": "Or vif",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#ecf400"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#c77a00"
+          }
+        ]
+      },
+      "bas": {
+        "type": "degrade",
+        "nom": "Or vif",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#ecf400"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#c77a00"
+          }
+        ]
+      },
+      "restriction": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "polices": {
+      "haut": "Garamond",
+      "titre": "Garamond",
+      "lore": "Garamond",
+      "regles": "Garamond",
+      "bas": "Garamond",
+      "restriction": "Garamond"
+    },
+    "tailles": {
+      "haut": null,
+      "titre": null,
+      "lore": null,
+      "regles": null,
+      "bas": null
+    },
+    "placement": {
+      "haut": [
+        20,
+        0,
+        10,
+        10
+      ],
+      "titre": [
+        100,
+        2,
+        568,
+        98
+      ],
+      "flux": [
+        8,
+        112,
+        752,
+        952
+      ],
+      "bas": [
+        0,
+        1074,
+        768,
+        78
+      ],
+      "pastille": [
+        2,
+        917
+      ],
+      "restriction": [
+        182,
+        962,
+        530,
+        91
+      ]
+    }
+  },
+  "textes": {
+    "haut": "",
+    "titre": "ÉBOULEMENT",
+    "lore": "Alors que les guerriers entrent dans cette partie du donjon, le sol tremble, les murs vacillent et d'énormes blocs de pierre tombent du plafond. Le donjon s'écroule !",
+    "regles": "",
+    "pastille": "100",
+    "bas": "ÉVÈNEMENT 11 - Livre Jeu de Rôle"
+  },
+  "actifs": {
+    "pastille": false,
+    "restriction": false
+  },
+  "restriction": {
+    "mode": "classes",
+    "classes": [
+      "B",
+      "E",
+      "N",
+      "S"
+    ],
+    "affichage": "initiales",
+    "suffixe": " Uniquement",
+    "libre": ""
+  },
+  "objets": [
+    {
+      "id": "o1",
+      "kind": "image",
+      "nom": "eboulement",
+      "fichier": "ILLUSTRATIONS/eboulement.png",
+      "x": 384,
+      "y": 781,
+      "echelle": 1.0,
+      "rot": 0,
+      "contour": true,
+      "marge": 16,
+      "dessus": false,
+      "visible": true,
+      "verrou": false
+    }
+  ],
+  "verrous": {
+    "haut": true,
+    "titre": true,
+    "flux": true,
+    "pastille": true,
+    "restriction": true,
+    "bas": true,
+    "regles": true
+  }
+}

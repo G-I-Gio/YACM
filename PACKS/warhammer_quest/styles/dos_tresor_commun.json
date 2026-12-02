@@ -1,0 +1,41 @@
+{
+  "id": "dos_tresor_commun",
+  "nom": "dos_tresor (valeurs communes)",
+  "abstrait": true,
+  "type": "dos_tresor",
+  "valeurs": {
+    "fond.fond": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "titre.taille_min": 60,
+    "valeur.zone": [
+      76,
+      277,
+      616,
+      406
+    ],
+    "valeur.texte": "D11",
+    "titre.taille_max": 190,
+    "valeur.taille_max": 360,
+    "titre.peinture": {
+      "type": "degrade",
+      "nom": "Or vif",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#ecf400"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#c77a00"
+        }
+      ]
+    },
+    "titre.police": "Garamond",
+    "valeur.taille_min": 100,
+    "titre.texte": "TRÉSOR",
+    "valeur.police": "Garamond"
+  },
+  "etats": {}
+}

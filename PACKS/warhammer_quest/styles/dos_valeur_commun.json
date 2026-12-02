@@ -1,0 +1,103 @@
+{
+  "id": "dos_valeur_commun",
+  "nom": "dos_valeur (valeurs communes)",
+  "abstrait": true,
+  "type": "dos_valeur",
+  "valeurs": {
+    "image_fond.actif": true,
+    "valeur.texte": "D11",
+    "sous_titre.police": "Caslon Antique",
+    "valeur.taille_min": 50,
+    "niveau.texte": "NIVEAU 1",
+    "texte_haut.zone": [
+      20,
+      10,
+      728,
+      60
+    ],
+    "titre.taille_min": 50,
+    "texte_haut.taille_max": 50,
+    "niveau.taille_min": 40,
+    "partie.police": "Caslon Antique",
+    "sous_titre.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "texte_haut.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "niveau.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "valeur.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "sous_titre.taille_min": 40,
+    "texte_haut.taille_min": 20,
+    "niveau.police": "Caslon Antique",
+    "partie.taille_min": 40,
+    "fond.fond": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "titre.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "niveau.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "partie.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "partie.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "sous_titre.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "partie.texte": "PARTIE 1",
+    "valeur.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "titre.peinture": {
+      "type": "couleur",
+      "couleur": "#efff00"
+    },
+    "texte_haut.contour": {
+      "ep": 10,
+      "peinture": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "valeur.police": "Caslon Antique",
+    "texte_haut.police": "Caslon Antique",
+    "titre.police": "Caslon Antique",
+    "texte_haut.texte": ""
+  },
+  "etats": {}
+}

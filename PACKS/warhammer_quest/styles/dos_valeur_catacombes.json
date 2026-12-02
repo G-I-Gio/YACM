@@ -1,0 +1,50 @@
+{
+  "id": "dos_valeur_catacombes",
+  "nom": "Catacombes (jaune)",
+  "groupe": "Dos de carte",
+  "ordre": 70,
+  "type": "dos_valeur",
+  "etend": "dos_valeur_commun",
+  "variante": true,
+  "valeurs": {
+    "image_fond.image": "FONDS/catacombes_dos.png",
+    "titre.zone": [
+      20,
+      6,
+      728,
+      160
+    ],
+    "titre.taille_max": 129,
+    "titre.texte": "BESTIAIRE",
+    "sous_titre.zone": [
+      0,
+      120,
+      768,
+      215
+    ],
+    "sous_titre.taille_max": 106,
+    "sous_titre.texte": "CATACOMBES DE LA TERREUR",
+    "valeur.zone": [
+      190,
+      318,
+      388,
+      125
+    ],
+    "valeur.taille_max": 129,
+    "partie.zone": [
+      0,
+      435,
+      768,
+      155
+    ],
+    "partie.taille_max": 130,
+    "niveau.zone": [
+      0,
+      1018,
+      768,
+      128
+    ],
+    "niveau.taille_max": 106
+  },
+  "etats": {}
+}

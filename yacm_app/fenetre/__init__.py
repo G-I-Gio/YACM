@@ -1,0 +1,36 @@
+"""Morceaux de la fenêtre principale, un mixin par responsabilité (voir yacm_app/ui.py)."""
+from __future__ import annotations
+
+from .historique import HistoriqueMixin
+from .construction import ConstructionMixin
+from .panneaux import PanneauxMixin
+from .etat import EtatMixin
+from .calques import CalquesMixin
+from .objets import ObjetsMixin
+from .rendu import RenduMixin
+from .galerie import GalerieMixin
+from .sessions_ui import SessionsUiMixin
+from .projets_ui import ProjetsUiMixin
+from .fichiers_ui import FichiersUiMixin
+from .packs_ui import PacksUiMixin
+from .editeur_type import EditeurTypeMixin
+from .series_ui import SeriesUiMixin
+from .extensions_menu import ExtensionsMenuMixin
+
+__all__ = [
+    "HistoriqueMixin",
+    "ConstructionMixin",
+    "PanneauxMixin",
+    "EtatMixin",
+    "CalquesMixin",
+    "ObjetsMixin",
+    "RenduMixin",
+    "GalerieMixin",
+    "SessionsUiMixin",
+    "ProjetsUiMixin",
+    "FichiersUiMixin",
+    "PacksUiMixin",
+    "EditeurTypeMixin",
+    "SeriesUiMixin",
+    "ExtensionsMenuMixin",
+]

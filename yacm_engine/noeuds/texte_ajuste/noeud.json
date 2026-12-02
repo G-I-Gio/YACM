@@ -1,0 +1,132 @@
+{
+  "noeud": "texte_ajuste",
+  "api": 1,
+  "nom": "Texte ajusté",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "texte": {
+      "type": "TEXTE",
+      "defaut": "",
+      "widget": "multiligne",
+      "expose": "contenu",
+      "libelle": "{nom}"
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": null,
+      "calque": {
+        "rotation": "rotation"
+      },
+      "expose": "calque"
+    },
+    "rotation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "categorie": "placement"
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "{nom}"
+    },
+    "contour": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "contour",
+      "libelle": "Contour – {nom}"
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "$defauts.police",
+      "expose": "style",
+      "widget": "police",
+      "libelle": "{nom}"
+    },
+    "taille": {
+      "type": "NOMBRE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "taille_auto",
+      "libelle": "{nom}"
+    },
+    "taille_max": {
+      "type": "NOMBRE",
+      "defaut": 60
+    },
+    "taille_min": {
+      "type": "NOMBRE",
+      "defaut": 16
+    },
+    "interligne": {
+      "type": "NOMBRE",
+      "defaut": 1.0
+    },
+    "interligne_auto": {
+      "type": "BOOL",
+      "defaut": "$defauts.interligne_auto",
+      "widget": "interligne_auto",
+      "libelle": "Interligne – {nom}"
+    },
+    "espace_lignes": {
+      "type": "NOMBRE",
+      "defaut": "$defauts.espace_lignes"
+    },
+    "pad": {
+      "type": "LISTE",
+      "defaut": [
+        8,
+        4
+      ]
+    },
+    "gras": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    },
+    "italique": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    },
+    "souligne": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    },
+    "sans_accents": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format",
+      "libelle": "Sans accents"
+    },
+    "deux_lignes_auto": {
+      "type": "BOOL",
+      "defaut": false
+    },
+    "gain_deux_lignes": {
+      "type": "NOMBRE",
+      "defaut": 1.15
+    },
+    "taille_max_suit": {
+      "type": "TEXTE",
+      "defaut": null
+    },
+    "suit_actif": {
+      "type": "BOOL",
+      "defaut": false
+    },
+    "suit_rapport": {
+      "type": "NOMBRE",
+      "defaut": 100
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE",
+    "texte": "TEXTE"
+  }
+}

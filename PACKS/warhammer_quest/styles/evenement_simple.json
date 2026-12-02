@@ -1,0 +1,95 @@
+{
+  "id": "evenement_simple",
+  "nom": "Simple",
+  "groupe": "Événements",
+  "ordre": 51,
+  "type": "evenement",
+  "etend": "evenement_commun",
+  "etats": {
+    "haut": "option"
+  },
+  "variante": true,
+  "description": "Événement simple : cadre brun à médaillons « E », parchemin, titre en or antique, texte du corps gras et pied de page « Pas de carte trésor ».",
+  "valeurs": {
+    "fond.fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin.png"
+    },
+    "bordures.image": "FONDS/evenement_simple_cadre.png",
+    "haut.actif": true,
+    "haut.texte": "Tirez immédiatement une carte Évènement",
+    "haut.peinture": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "haut.gras": true,
+    "haut.zone": [
+      32,
+      1011,
+      705,
+      47
+    ],
+    "titre.peinture": {
+      "type": "degrade",
+      "nom": "Or antique",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#90830b"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#504707"
+        }
+      ]
+    },
+    "titre.zone": [
+      105,
+      0,
+      558,
+      104
+    ],
+    "bas.texte": "PAS DE CARTE TRÉSOR A L'ISSUE DE CET ÉVÈNEMENT",
+    "bas.peinture": {
+      "type": "degrade",
+      "nom": "Or antique",
+      "stops": [
+        {
+          "pos": 0.0,
+          "couleur": "#90830b"
+        },
+        {
+          "pos": 1.0,
+          "couleur": "#504707"
+        }
+      ]
+    },
+    "bas.zone": [
+      43,
+      1078,
+      683,
+      72
+    ],
+    "flux.zone": [
+      12,
+      108,
+      744,
+      898
+    ],
+    "titre.taille_max": 150,
+    "haut.taille_max": 40,
+    "flux.taille_max": 50,
+    "flux.extension_h": 46,
+    "flux.etend_si_absents": [
+      "haut"
+    ],
+    "bordures.teinte": {
+      "type": "couleur",
+      "couleur": "#3f3124"
+    }
+  },
+  "marge": {
+    "px": 10,
+    "couleur": "auto"
+  }
+}

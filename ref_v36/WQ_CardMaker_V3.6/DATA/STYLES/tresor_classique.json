@@ -1,0 +1,65 @@
+{
+  "id": "tresor_classique",
+  "nom": "Trésor — classique",
+  "groupe": "Trésors",
+  "ordre": 10,
+  "type": "carte_standard",
+  "apparence": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/marbre.png"
+    },
+    "couleurs": {
+      "haut": {
+        "type": "degrade",
+        "nom": "Vert",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#b9ee52"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#153301"
+          }
+        ]
+      },
+      "titre": {
+        "type": "degrade",
+        "nom": "Vert",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#b9ee52"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#153301"
+          }
+        ]
+      },
+      "bas": {
+        "type": "degrade",
+        "nom": "Vert",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#b9ee52"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#153301"
+          }
+        ]
+      }
+    }
+  },
+  "actifs": {
+    "pastille": true,
+    "restriction": false
+  },
+  "textes_defaut": {
+    "haut": "CARTE DE TRÉSOR",
+    "bas": "UTILISABLE UNE FOIS\nPAR AVENTURE"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "monstre_parchemin",
+  "nom": "Parchemin",
+  "groupe": "Monstres",
+  "ordre": 30,
+  "type": "monstre",
+  "etend": "monstre_commun",
+  "variante": true,
+  "valeurs": {
+    "degrade_bas.actif": false
+  },
+  "etats": {},
+  "description": "Fond parchemin, sans dégradé."
+}

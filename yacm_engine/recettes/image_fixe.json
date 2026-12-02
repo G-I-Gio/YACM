@@ -1,0 +1,38 @@
+{
+  "id": "image_fixe",
+  "famille": "Image",
+  "nom": "Image fixe",
+  "description": "Une image toujours présente, que vous placez sur la carte.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Image"
+    },
+    {
+      "cle": "image",
+      "type": "image",
+      "libelle": "Fichier image"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "image_fixe",
+      "nom": "{nom}",
+      "etat": "oui",
+      "entrees": {
+        "image": "{image}",
+        "zone": [
+          0,
+          0,
+          "{image_l}",
+          "{image_h}"
+        ]
+      },
+      "expose": {
+        "zone": "calque"
+      }
+    }
+  }
+}

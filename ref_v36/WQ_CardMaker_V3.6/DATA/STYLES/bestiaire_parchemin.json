@@ -1,0 +1,12 @@
+{
+  "id": "bestiaire_parchemin",
+  "nom": "Bestiaire — parchemin",
+  "groupe": "Monstres",
+  "ordre": 40,
+  "type": "fiche_bestiaire",
+  "apparence": {
+    "degrade_bas": {
+      "actif": false
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "cout_mana", "api": 1, "nom": "Coût en mana",
+  "elements": {"{id}": {"defaut": "option", "actif": "actifs.{id}", "actif_defaut": true}},
+  "champs": [
+    {"cle": "cout", "widget": "nombre", "libelle": "Coût en mana", "lie": "donnees.{id}.cout", "min": 0, "max": 20, "defaut": 3}
+  ]
+}

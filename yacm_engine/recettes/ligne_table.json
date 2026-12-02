@@ -1,0 +1,90 @@
+{
+  "id": "ligne_table",
+  "famille": "Dynamique",
+  "nom": "Ligne de valeurs d'après une table",
+  "description": "Affiche toute la ligne de la table (une valeur par colonne, en rang) choisie par un autre élément (le sélecteur).",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Ligne de valeurs"
+    },
+    {
+      "cle": "element",
+      "type": "element",
+      "libelle": "Élément dont la valeur choisit la ligne de la table (le sélecteur)"
+    },
+    {
+      "cle": "table",
+      "type": "table",
+      "libelle": "Table (une ligne par valeur du sélecteur)"
+    },
+    {
+      "cle": "saisie",
+      "type": "choix",
+      "libelle": "Saisie de la valeur du sélecteur",
+      "options": [
+        [
+          "libre",
+          "On tape la valeur"
+        ],
+        [
+          "liste",
+          "Liste déroulante des clés de la table"
+        ],
+        [
+          "numerique",
+          "Sélecteur numérique (flèches)"
+        ]
+      ],
+      "defaut": "libre"
+    }
+  ],
+  "instances": {
+    "{id}_tab": {
+      "noeud": "table_valeur",
+      "nom": "{nom} (table)",
+      "saisie": "{saisie}",
+      "entrees": {
+        "table": "{table}",
+        "colonne": "",
+        "cle": {
+          "lien": [
+            "{element}",
+            "texte"
+          ]
+        }
+      }
+    },
+    "{id}": {
+      "noeud": "rangee_valeurs",
+      "nom": "{nom}",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "expose": {
+        "zone": "calque",
+        "gras": "contenu",
+        "italique": "contenu"
+      },
+      "entrees": {
+        "valeurs": {
+          "lien": [
+            "{id}_tab",
+            "valeurs"
+          ]
+        },
+        "zone": [
+          40,
+          900,
+          688,
+          80
+        ],
+        "taille_max": 40
+      }
+    }
+  }
+}

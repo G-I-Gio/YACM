@@ -1,0 +1,29 @@
+{
+  "id": "restriction_classe",
+  "famille": "Pack Warhammer Quest",
+  "nom": "Restriction de classe (« B-E-N-S Uniquement »)",
+  "description": "L'encadré de restriction de classe, avec le choix des classes ; se coche carte par carte.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Restriction de classe"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "restriction_classe",
+      "nom": "{nom}",
+      "etat": "option",
+      "entrees": {
+        "image": "MEDAILLONS/encadre_info.png",
+        "opacite": 0.92
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      }
+    }
+  }
+}

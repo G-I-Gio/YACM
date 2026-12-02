@@ -1,0 +1,289 @@
+{
+  "id": "fiche_monstre",
+  "nom": "Fiche de monstre",
+  "ordre": 2,
+  "famille": "monstre",
+  "taille": [
+    768,
+    1152
+  ],
+  "max_monstres": 2,
+  "modules": [
+    {
+      "id": "fond",
+      "module": "fond"
+    },
+    {
+      "id": "objets_dessous",
+      "module": "objets",
+      "params": {
+        "dessus": false
+      }
+    },
+    {
+      "id": "degrade_bas",
+      "module": "degrade_bas",
+      "ordre": 60,
+      "params": {
+        "rect": [
+          5,
+          511,
+          758,
+          634
+        ],
+        "opacite": 0.96
+      }
+    },
+    {
+      "id": "cadre_monstre",
+      "module": "monstre_cadre",
+      "params": {
+        "cadres": {
+          "mono": "FONDS/monstre_cadre_mono.png",
+          "multi": "FONDS/monstre_cadre_multi.png"
+        }
+      }
+    },
+    {
+      "id": "titre",
+      "module": "texte_fit",
+      "nom": "Titre",
+      "ordre": 10,
+      "section": "Textes",
+      "params": {
+        "taille_max": 96,
+        "taille_min": 24,
+        "interligne": 0.8,
+        "pad": [
+          2,
+          4
+        ]
+      },
+      "defauts": {
+        "texte": "NOM DU MONSTRE"
+      },
+      "champ_ui": {
+        "texte": {
+          "widget": "ligne",
+          "libelle": "Titre"
+        }
+      }
+    },
+    {
+      "id": "stats",
+      "module": "monstre_stats",
+      "params": {
+        "stats": {
+          "taille": 35,
+          "gras": true,
+          "largeur_max_valeur": [
+            262,
+            166
+          ]
+        },
+        "libelles": {
+          "cc": "CC ADVERSE",
+          "toucher": "POUR TOUCHER"
+        },
+        "petit": {
+          "taille": 29,
+          "gras": true,
+          "largeur_nom": 177
+        },
+        "chiffres": {
+          "taille": 38,
+          "gras": true,
+          "pas": 50.55
+        },
+        "mise_en_page": {
+          "mono": {
+            "x_libelle": 249,
+            "x_deux_points": 461,
+            "x_valeur": [
+              481
+            ],
+            "base0": 145,
+            "pas": 26,
+            "x_case0": 264.5,
+            "bases_toucher": [
+              444,
+              487
+            ],
+            "x_libelle_toucher": 128,
+            "align_libelle_toucher": "center",
+            "decalage_libelle": -2
+          },
+          "multi": {
+            "x_libelle": 56,
+            "x_deux_points": 271,
+            "x_valeur": [
+              291,
+              477
+            ],
+            "base0": 157,
+            "pas": 26,
+            "base_nom": 128,
+            "cx_nom": [
+              316,
+              502
+            ],
+            "x_case0": 250.5,
+            "bases_toucher": [
+              429,
+              465,
+              501
+            ],
+            "x_libelle_toucher": 203,
+            "align_libelle_toucher": "right",
+            "decalage_libelle": -2
+          }
+        }
+      }
+    },
+    {
+      "id": "or",
+      "module": "monstre_pieces",
+      "params": {
+        "pieces": {
+          "y": 990,
+          "x": [
+            18,
+            174
+          ]
+        },
+        "pastille": {
+          "police": "Arial Black",
+          "police_secours": "Arial",
+          "etirement_secours": 118,
+          "largeur_max": 112,
+          "lignes": [
+            [
+              "VAUT",
+              55,
+              35
+            ],
+            [
+              null,
+              93,
+              50
+            ],
+            [
+              "OR",
+              121,
+              35
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "regles",
+      "module": "monstre_regles",
+      "ordre": 11,
+      "section": "Textes",
+      "params": {
+        "bas_pieces": 984,
+        "taille_max": 50,
+        "taille_min": 24,
+        "interligne": 0.96,
+        "regles_gras": true,
+        "largeur_min_ligne": 300
+      }
+    },
+    {
+      "id": "monstres",
+      "module": "monstres",
+      "ordre": 30,
+      "params": {
+        "max": 2
+      },
+      "section": ""
+    },
+    {
+      "id": "objets_dessus",
+      "module": "objets",
+      "params": {
+        "dessus": true
+      }
+    }
+  ],
+  "apparence_defaut": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin.png"
+    },
+    "pastille_image": "MEDAILLONS/piece_or.png",
+    "degrade_bas": {
+      "actif": false,
+      "peinture": {
+        "type": "degrade",
+        "nom": "Ciel",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#0273bc"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#fdfefe"
+          }
+        ]
+      }
+    },
+    "couleurs": {
+      "titre": {
+        "type": "degrade",
+        "nom": "Or antique",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#90830b"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#504707"
+          }
+        ]
+      },
+      "stats": {
+        "type": "couleur",
+        "couleur": "#000000"
+      },
+      "regles": {
+        "type": "couleur",
+        "couleur": "#000000"
+      }
+    },
+    "polices": {
+      "titre": "Garamond",
+      "stats": "Garamond",
+      "regles": "Garamond"
+    },
+    "tailles": {
+      "titre": null,
+      "regles": null
+    },
+    "placement": {
+      "titre": [
+        100,
+        3,
+        568,
+        92
+      ],
+      "regles": [
+        12,
+        514,
+        744,
+        624
+      ]
+    }
+  },
+  "elements": {
+    "titre": "oui",
+    "regles": "oui",
+    "stats": "oui",
+    "or": "option",
+    "degrade_bas": "option",
+    "niveau": "non"
+  }
+}

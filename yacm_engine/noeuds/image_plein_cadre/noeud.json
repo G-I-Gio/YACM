@@ -1,0 +1,34 @@
+{
+  "noeud": "image_plein_cadre",
+  "api": 1,
+  "nom": "Image plein cadre (bandeaux, bordures)",
+  "etat": {
+    "defaut": "option",
+    "actif_defaut": false
+  },
+  "entrees": {
+    "image": {
+      "type": "IMAGE",
+      "defaut": null,
+      "libelle": "Image",
+      "categorie": "fond"
+    },
+    "teinte": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "Couleur du cadre",
+      "categorie": "fond",
+      "section": "Fond"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  },
+  "actif_ui": {
+    "widget": "case_actif",
+    "libelle": "Bandeaux noirs (haut et bas)",
+    "section": "Fond"
+  }
+}

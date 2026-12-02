@@ -1,0 +1,7 @@
+{
+  "id": "cadre", "api": 1, "nom": "Cadre (bandeaux)",
+  "elements": {"{id}": {"defaut": "option", "actif": "apparence.bordures", "actif_defaut": false}},
+  "style": [
+    {"cle": "image", "widget": "case_image", "libelle": "Bandeaux noirs (haut et bas)", "lie": "apparence.bordures"}
+  ]
+}

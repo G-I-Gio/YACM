@@ -1,0 +1,65 @@
+{
+  "id": "tresor_objectif",
+  "nom": "Trésor — Salle d'Objectif",
+  "groupe": "Trésors",
+  "ordre": 12,
+  "type": "carte_standard",
+  "apparence": {
+    "fond": {
+      "type": "image",
+      "fichier": "FONDS/parchemin.png"
+    },
+    "couleurs": {
+      "haut": {
+        "type": "degrade",
+        "nom": "Rouge",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#8a0810"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#bd1c16"
+          }
+        ]
+      },
+      "titre": {
+        "type": "degrade",
+        "nom": "Rouge",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#8a0810"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#bd1c16"
+          }
+        ]
+      },
+      "bas": {
+        "type": "degrade",
+        "nom": "Rouge",
+        "stops": [
+          {
+            "pos": 0.0,
+            "couleur": "#8a0810"
+          },
+          {
+            "pos": 1.0,
+            "couleur": "#bd1c16"
+          }
+        ]
+      }
+    }
+  },
+  "actifs": {
+    "pastille": true,
+    "restriction": true
+  },
+  "textes_defaut": {
+    "haut": "CARTE DE TRÉSOR - SALLE D'OBJECTIF",
+    "bas": "UTILISABLE UNE FOIS\nPAR TOUR"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "noeud": "rangee_valeurs",
+  "api": 1,
+  "nom": "Rangée de valeurs",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "valeurs": {
+      "type": "LISTE",
+      "defaut": []
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": null,
+      "calque": {}
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "{nom}"
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "$defauts.police",
+      "expose": "style",
+      "widget": "police",
+      "libelle": "{nom}"
+    },
+    "taille": {
+      "type": "NOMBRE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "taille_auto",
+      "libelle": "{nom}"
+    },
+    "contour": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "contour",
+      "libelle": "Contour – {nom}"
+    },
+    "taille_max": {
+      "type": "NOMBRE",
+      "defaut": 40
+    },
+    "interligne": {
+      "type": "NOMBRE",
+      "defaut": 1.0
+    },
+    "gras": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    },
+    "italique": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  }
+}

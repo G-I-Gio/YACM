@@ -1,0 +1,19 @@
+{
+  "id": "or_antique",
+  "nom": "Or antique",
+  "ordre": 7,
+  "stops": [
+    {
+      "pos": 0.0,
+      "couleur": "#90830b"
+    },
+    {
+      "pos": 1.0,
+      "couleur": "#504707"
+    }
+  ],
+  "nuancier": [
+    "#968a0c",
+    "#625507"
+  ]
+}
