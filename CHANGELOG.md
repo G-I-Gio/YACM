@@ -995,3 +995,5 @@ Premier lot du chantier « le logiciel et le pack en plusieurs langues » (angla
 ## Première publication GitHub (v0.0.1, 02/12)
 - Ajout de `LICENSE` (MIT) et `MENTIONS.md` (projet de fans non officiel, contenu du pack hors licence MIT, procédure de retrait, polices et dépendances), mentions dans le `README`.
 - Ajout d'un `.gitignore` ; étapes de publication GitHub dans `docs/contribuer/publier-une-version.md` (tag `v0.0.1+<horodatage>`).
+
+- Documentation d'installation corrigée (Python à installer soi-même ; le dossier `PYTHON` n'est plus supposé fourni) dans le `README` et `docs/demarrer/installer-et-lancer.md`.

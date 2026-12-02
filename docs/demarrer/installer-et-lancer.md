@@ -11,8 +11,11 @@ version_logiciel: 20261128-1834
 **Objectif** : ouvrir YACM pour la première fois.
 
 ## Lancer
-- **Windows** : double-cliquez sur `LANCER.bat`. Ne supprimez pas le dossier `PYTHON` fourni avec l'archive.
-- **Autres systèmes** : installez les dépendances avec `pip install -r requirements.txt`, puis lancez `python APP.py`.
+1. Installez Python 3 (testé avec Python 3.13). Sous Windows, cochez « Add python.exe to PATH » dans l'installateur.
+2. Installez les dépendances : dans le dossier de YACM, ouvrez un terminal et lancez `pip install -r requirements.txt`.
+3. Lancez YACM : sous Windows, double-cliquez sur `LANCER.bat` ; ailleurs, lancez `python APP.py`.
+
+Si votre archive contient un dossier `PYTHON` (Python embarqué, fourni avec certaines distributions), les étapes 1 et 2 sont déjà faites : ne le supprimez pas, `LANCER.bat` l'utilise en priorité.
 
 ## Choisir la langue (premier lancement seulement)
 Au tout premier lancement, YACM demande la langue. La liste affiche chaque langue sous son propre nom ; celle de votre système est présélectionnée. Une langue dont la traduction n'a pas été relue est marquée « (beta) ». Votre choix est enregistré : la question n'est plus posée. Pour en changer ensuite, voir [Choisir la langue](../utiliser/langue.md).

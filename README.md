@@ -3,8 +3,9 @@
 Éditeur de cartes pour Tabletop Simulator et pour l'impression (Python + PySide6). Le moteur ne connaît aucun jeu : un **pack** décrit le jeu. Le pack livré, `PACKS/warhammer_quest/`, reproduit les cartes de Warhammer Quest (1995).
 
 ## Lancer
+- Installer [Python 3](https://www.python.org/downloads/) (testé avec 3.13 ; sous Windows, cocher « Add python.exe to PATH »), puis `pip install -r requirements.txt`.
 - Windows : double-cliquer sur `LANCER.bat` (au premier lancement, l'application demande la langue).
-- Ailleurs : `pip install -r requirements.txt` puis `python APP.py`.
+- Ailleurs : `python APP.py`.
 - Test d'installation : `TESTER_INSTALLATION.bat`. Journal de débogage : `LANCER_DEBUG.bat`.
 
 Vos données sont dans `USERDATA/` (projets, exports, styles, configuration).
