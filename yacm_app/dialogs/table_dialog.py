@@ -287,6 +287,15 @@ class BibliothequeDialog(QDialog):
         self.form.addWidget(w)
         return w
 
+    def _q_collection(self, q: dict):
+        w = QComboBox()
+        for cid, nom in self.contexte.get("collections", []):
+            w.addItem(nom, cid)
+        if not w.count():
+            self.form.addWidget(QLabel(tr("Ce pack ne déclare aucune collection (dossier « collections » du pack).")))
+        self.form.addWidget(w)
+        return w
+
     def _q_images(self, q: dict):
         return self._champ_images()
 
@@ -350,7 +359,7 @@ class BibliothequeDialog(QDialog):
                 rep[cle] = w.nom()
             elif genre == "liste":
                 rep[cle] = w.reponse_creation()
-            elif genre in ("element", "choix"):
+            elif genre in ("element", "choix", "collection"):
                 rep[cle] = w.currentData()
             elif genre == "colonne":
                 rep[cle] = w.currentText()

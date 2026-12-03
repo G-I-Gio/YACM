@@ -75,6 +75,30 @@ def _nom_texte_libre(options: list) -> str | None:
     return next((str(o.get("libelle") or o.get("valeur")) for o in options if o.get("libre")), None)
 
 
+def _choix_collection(pack, cible: str, jeton: str, genre: str) -> dict:
+    """Liste dont les choix viennent d'une collection du pack : ils ne se modifient pas ici (fenêtre de la collection) ; `collection` décrit la source."""
+    cid = jeton.partition(".")[2]
+    col = pack.collection(cid)
+    if col is None:
+        return {"cible": cible, "genre": genre, "options": [], "libre": None, "collection": {"id": cid, "nom": cid, "droits": {}, "manquante": True, "peut_gerer": False}}
+    opts = [dict(o) for o in col["entrees"] if not o.get("libre") and not o.get("masque")]
+    for o in opts:
+        chemin = pack.abspath(o["image"]) if o.get("image") else None
+        o["apercu"] = str(chemin) if chemin is not None and Path(chemin).is_file() else None
+    return {"cible": cible, "genre": genre, "options": opts, "libre": col["autre"] or None,
+            "collection": {"id": cid, "nom": col["nom"], "droits": col["droits"], "manquante": False, "peut_gerer": bool(pack.user)}}
+
+
+def choix_de(pack, type_id: str, iid: str) -> dict | None:
+    """Les choix d'une liste, qu'ils soient écrits dans l'élément (`_choix_de`) ou fournis par une collection du pack (clé `collection`)."""
+    g = pack.types[type_id]["graphe"]
+    cible = _aide(g, iid, "_sel", "texte_choix") or (iid if g[iid].get("noeud") in ("image_choix", "texte_choix") else None)
+    brut = ((g.get(cible) or {}).get("entrees") or {}).get("options")
+    if isinstance(brut, str) and brut.startswith("$collections."):
+        return _choix_collection(pack, cible, brut, "image" if g[cible]["noeud"] == "image_choix" else "texte")
+    return _choix_de(pack, type_id, iid)
+
+
 def _choix_de(pack, type_id: str, iid: str) -> dict | None:
     """Les choix d'une liste (texte prédéfini : l'élément de service ; image au choix : l'élément lui-même) : {cible, genre, options}."""
     g = pack.types[type_id]["graphe"]
@@ -107,7 +131,7 @@ def lire_element(pack, type_id: str, iid: str, variante: str | None = None) -> d
         table = {"cible": tab, "table": (ti.get("entrees") or {}).get("table") or {}, "colonne": (ti.get("entrees") or {}).get("colonne") or "",
                  "saisie": ti.get("saisie") or "libre", "selecteur": (g.get(sel) or {}).get("nom") or sel, "selecteur_id": sel,
                  "candidats": selecteurs_possibles(pack, type_id, iid)}
-    return {"id": iid, "nom": inst.get("nom") or iid, "table": table, "choix": _choix_de(pack, type_id, iid), "categories": categories_element(pack, type_id, iid), "libelles": libelles_element(pack, type_id, iid),
+    return {"id": iid, "nom": inst.get("nom") or iid, "table": table, "choix": choix_de(pack, type_id, iid), "categories": categories_element(pack, type_id, iid), "libelles": libelles_element(pack, type_id, iid),
             "case_actif": bool(node and node.spec.get("actif_ui")),
             "etat": inst.get("etat") if inst.get("etat") in ("oui", "option", "non") else (node.etat_defaut() if node else "oui"),
             "emplacement_actif": "contenu" if (inst.get("emplacement") or {}).get("actif") == "contenu" else "style",

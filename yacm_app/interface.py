@@ -19,13 +19,12 @@ from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QHBoxLayout, QToolButt
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QPixmap
 
-from yacm_engine.i18n import tr
+from yacm_engine.i18n import N_, tr
 from . import widgets as _widgets
 from .widgets import FontCombo, PeintureButton, RichEdit, Section, _row, _spin
 from .marge_carte import MargeCarte
 from .ligne_element import ligne_element, texte_resume
-
-from yacm_engine.i18n import N_
+from .choix_collection import ChoixMasqueesMixin, bouton_gerer
 
 STYLE_SECTIONS = {"fond": N_("Fond"), "case_actif": N_("Fond"), "case_image": N_("Fond"), "peinture": N_("Couleurs et dégradés"), "contour": N_("Couleurs et dégradés"), "police": N_("Polices"),
                   "taille_auto": N_("Tailles du texte")}
@@ -233,13 +232,14 @@ class Decimal(FW):
         _put_ou_retirer(self, card, round(self.spin.value(), 1), round(float(d), 1) if d is not None else None)
 
 
-class Choix(FW):
+class Choix(ChoixMasqueesMixin, FW):
     """Liste déroulante : options = params.options (valeur + libelle), ou spec.options. Valeur stockée = `valeur`."""
 
     def __init__(self, ctx):
         super().__init__(ctx)
         self.combo = QComboBox()
-        opts = ctx.spec.get("options") or ctx.params.get("options") or []
+        self._tous = ctx.spec.get("options") or ctx.params.get("options") or []
+        opts = [o for o in self._tous if not o.get("masque")]          # une entrée masquée d'une collection n'est plus proposée (la carte qui l'a déjà choisie la garde)
         for o in opts:
             self.combo.addItem(tr(str(o.get("libelle", o["valeur"]))), o["valeur"])
         self._defaut = ctx.spec.get("defaut", ctx.params.get("defaut", opts[0]["valeur"] if opts else None))
@@ -257,7 +257,7 @@ class Choix(FW):
             self._apercu.setAlignment(Qt.AlignCenter)
             self._apercu.setStyleSheet("border:1px solid #555;border-radius:4px;")
             self.combo.currentIndexChanged.connect(lambda *_: self._maj_apercu())
-        self.widget = _row(QLabel(ctx.libelle()), None, self.combo, self._apercu) if self._apercu is not None else _row(QLabel(ctx.libelle()), None, self.combo)
+        self.widget = _row(*[QLabel(ctx.libelle()), None, self.combo] + [w for w in (self._apercu, bouton_gerer(self, self._tous)) if w is not None])          # + un bouton si la liste vient d'une collection
 
     def _pixmap(self, rel, cote):
         img = self.ctx.data.image(rel) if rel else None
@@ -273,8 +273,7 @@ class Choix(FW):
             self._apercu.setPixmap(pm)
 
     def load(self, card):
-        v = self.get(card, self._defaut)
-        i = max(0, self.combo.findData(v))
+        i = self._indice_valeur(self.get(card, self._defaut))
         self.combo.blockSignals(True)
         self.combo.setCurrentIndex(i)
         self.combo.blockSignals(False)

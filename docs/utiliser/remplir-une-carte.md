@@ -17,6 +17,7 @@ version_logiciel: 20261128-1834
 2. Tapez dans un champ : l'aperçu se met à jour. Pour les titres, **Entrée** force un retour à la ligne ; sinon la coupure est automatique.
 3. Mettez en forme avec **G** (gras), **I** (italique) et **S** (souligné). La case **Sans accents** (sur les champs de titre et de texte du haut) affiche le texte sans ses accents.
 4. Le bouton **¶** affiche les tabulations (→), espaces (·) et fins de paragraphe.
+5. À côté d'une liste de choix, un bouton **…** signale une **collection** : il ouvre la liste complète pour ajouter vos propres entrées, les modifier ou les masquer (voir [Collections](../creer/collections.md)).
 
 ## La tabulation dans le texte des règles
 - **Tab** décale le texte : en début de paragraphe, retrait du paragraphe entier ; au milieu d'une ligne, saut au taquet suivant.

@@ -6,7 +6,7 @@
 Une recette : {id, famille, nom, description, questions: [...], instances: {"{id}": instance, "{id}_sel": instance…}}.
   - `questions` : ce que l'éditeur demande (« nom » toujours en premier). Types : `texte`, `lignes` (une par ligne ; `sortie` : `options_texte` pour une liste
     déroulante de textes), `image` (un fichier ; `facultatif`, `generer: "disque"`), `images` (plusieurs fichiers ; `sortie: "options_image"` pour une image au choix),
-    `autre` (nom du choix « Autre… » ajouté en fin de la liste `ajoute_a`, vide = pas de choix « Autre » ; `genre`: `texte` ou `image` ; `valeur` : valeur du choix).
+    `collection` (une collection du pack : l'élément lit alors la liste partagée `$collections.<id>`), `autre` (nom du choix « Autre… » ajouté en fin de la liste `ajoute_a`, vide = pas de choix « Autre » ; `genre`: `texte` ou `image` ; `valeur` : valeur du choix).
   - `instances` : les éléments créés, tels qu'ils seront écrits dans le graphe du type. Dans les chaînes, `{id}` est l'identifiant choisi pour l'élément, `{nom}` son nom,
     `{ordre}` sa place dans l'onglet Contenu, `{<clé d'une question>}` la réponse (une chaîne qui est SEULEMENT `{clé}` est remplacée par la valeur, quel que soit son type).
 La recette n'est qu'une fabrique : l'élément créé est copié dans le type, qui ne dépend plus d'elle."""
@@ -129,6 +129,24 @@ def preparer(rec: dict, reponses: dict, dossier: Path, iid: str, graphe: dict | 
         elif genre == "images":
             _preparer_images(q, val, dossier, iid, out)
     _ajouter_autres(rec, out)
+    return out
+
+
+def preparer_collections(rec: dict, reponses: dict, pack) -> dict:
+    """Questions `collection` : la réponse (l'identifiant) devient le jeton « $collections.<id> » ; `{cle}_l` / `{cle}_h` : taille de départ d'une image de liste d'images
+    (celle de la première entrée). ValueError si la collection n'existe pas dans le pack."""
+    out = dict(reponses)
+    for q in rec.get("questions", []):
+        if q.get("type") != "collection":
+            continue
+        cle = q["cle"]
+        col = pack.collection(out.get(cle)) if out.get(cle) else None
+        if col is None:
+            raise ValueError("choisissez une collection du pack")
+        out[cle] = f"$collections.{col['id']}"
+        premiere = next((o["image"] for o in col["entrees"] if o.get("image")), None)
+        chemin = pack.abspath(premiere) if premiere else None
+        out[f"{cle}_l"], out[f"{cle}_h"] = _taille(chemin) if chemin is not None and chemin.is_file() else (200, 200)
     return out
 
 

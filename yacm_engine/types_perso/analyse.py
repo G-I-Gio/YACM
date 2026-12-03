@@ -21,9 +21,15 @@ def styles_du_type(pack, type_id: str, variantes: list[str] | None = None) -> di
 
 
 # --------------------------------------------------------------------------- dépendances
+def _collections(pack, contenu: list) -> dict:
+    """Les collections que le type (et ses styles) lit par « $collections.<id> », et celles qui manquent à ce pack."""
+    colls = sorted({s.partition(".")[2] for c in contenu for s in _chaines(nettoyer(c)) if s.startswith("$collections.")})
+    return {"collections": colls, "collections_absentes": [c for c in colls if c not in pack.collections_def]}
+
+
 def dependances(pack, type_obj: dict, styles: list[dict] | None = None) -> dict:
     """Ce dont un type a besoin : `noeuds` (tous), `noeuds_pack` (propres au pack), `noeuds_absents`, `images`, `images_absentes`,
-    `images_du_pack`, `polices`, `polices_absentes`."""
+    `images_du_pack`, `polices`, `polices_absentes`, `collections` (listes partagées du pack qu'il lit) et `collections_absentes`."""
     noeuds = sorted({inst.get("noeud") for inst in (type_obj.get("graphe") or {}).values() if isinstance(inst, dict) and inst.get("noeud")})
     propres = [n for n in noeuds if n in pack.nodes and pack.nodes[n].dir.resolve().parent != BUILTIN.resolve()]
     contenu = [type_obj, *(styles or [])]
@@ -33,14 +39,14 @@ def dependances(pack, type_obj: dict, styles: list[dict] | None = None) -> dict:
     du_pack = [i for i in images if i not in absentes and pack.abspath(i) and pack.dir.resolve() in pack.abspath(i).resolve().parents]
     polices = sorted(set(p for c in contenu for p in _polices(nettoyer(c))))
     famille = draw.families()
-    return {"noeuds": noeuds, "noeuds_pack": propres, "noeuds_absents": [n for n in noeuds if n not in pack.nodes],
+    return {"noeuds": noeuds, "noeuds_pack": propres, "noeuds_absents": [n for n in noeuds if n not in pack.nodes], **_collections(pack, contenu),
             "images": images, "images_absentes": absentes, "images_du_pack": du_pack,
             "polices": polices, "polices_absentes": [p for p in polices if p not in famille]}
 
 
 def compatibilite_auto(pack, dep: dict) -> dict:
     """« tous » si le type n'utilise que des nœuds du moteur et aucune ressource du pack ; sinon « pack » (réservé à ce pack)."""
-    if dep["noeuds_pack"] or dep["images_du_pack"]:
+    if dep["noeuds_pack"] or dep["images_du_pack"] or dep["collections"]:
         return {"mode": "pack", "packs": [pack.id]}
     return {"mode": "tous", "packs": []}
 
@@ -65,6 +71,8 @@ def verifier(pack, type_obj: dict, styles: list[dict]) -> tuple[list[str], list[
     dep = dependances(pack, type_obj, styles)
     if dep["noeuds_absents"]:
         raisons.append("nœuds absents de ce pack : " + ", ".join(dep["noeuds_absents"]))
+    if dep["collections_absentes"]:
+        raisons.append("collections absentes de ce pack : " + ", ".join(dep["collections_absentes"]))
     for iid in type_obj.get("pile") or []:
         if iid not in g:
             raisons.append(f"« pile » cite l'instance inconnue {iid!r}")

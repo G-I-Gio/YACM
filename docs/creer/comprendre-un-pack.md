@@ -23,6 +23,7 @@ PACKS/<id>/
   polices/       polices (.ttf, .otf)
   noeuds/        éléments de dessin propres au pack (facultatif)
   tables/        données du jeu (facultatif)
+  collections/   listes de choix partagées, enrichissables par l'utilisateur (facultatif)
   recettes/      éléments prêts à ajouter dans l'éditeur de type (facultatif)
   LANG/          traductions (facultatif)
   extensions/    outils Python, comme l'importeur XCF (facultatif)

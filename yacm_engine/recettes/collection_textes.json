@@ -1,0 +1,61 @@
+{
+  "id": "collection_textes",
+  "famille": "Texte",
+  "nom": "Liste de textes d'une collection",
+  "description": "Un texte choisi dans une collection du pack : la même liste peut servir à plusieurs éléments, et l'utilisateur peut y ajouter ses propres entrées. Le choix « Autre… » est celui que la collection déclare.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Texte d'une collection"
+    },
+    {
+      "cle": "collection",
+      "type": "collection",
+      "libelle": "Collection (liste partagée) qui fournit les choix"
+    }
+  ],
+  "instances": {
+    "{id}_sel": {
+      "noeud": "texte_choix",
+      "nom": "{nom}",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "entrees": {
+        "options": "{collection}"
+      }
+    },
+    "{id}": {
+      "noeud": "texte_ajuste",
+      "nom": "{nom} (affichage)",
+      "etat": "oui",
+      "expose": {
+        "texte": ""
+      },
+      "entrees": {
+        "texte": {
+          "lien": [
+            "{id}_sel",
+            "texte"
+          ]
+        },
+        "zone": [
+          40,
+          500,
+          688,
+          120
+        ],
+        "taille_max": 60,
+        "taille_min": 20,
+        "interligne": 0.9,
+        "pad": [
+          4,
+          2
+        ]
+      }
+    }
+  }
+}

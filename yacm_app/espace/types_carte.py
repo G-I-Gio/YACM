@@ -35,7 +35,7 @@ class TypesMixin:
         """Empreinte de la structure d'un type (ses blocs) : l'interface se reconstruit quand elle change, même sans changement d'identifiant."""
         import json as _j
         t = self.types.get(type_id) if self.pack else None
-        return hash((_j.dumps((t or {}).get("graphe"), sort_keys=True, default=str), tuple((t or {}).get("pile") or ()), type_id in self.pack.edition)) if t else 0
+        return hash((_j.dumps((t or {}).get("graphe"), sort_keys=True, default=str), tuple((t or {}).get("pile") or ()), type_id in self.pack.edition, self.pack.collections_version)) if t else 0
 
 
     def est_type_perso(self, card: dict) -> bool:
@@ -117,7 +117,7 @@ class TypesMixin:
             if node is None or iid in aux or "texte" not in (node.spec.get("sorties") or {}) or node.id == "table_valeur":
                 continue
             sel.append((iid, f"{inst.get('nom') or node.nom}  ({iid})"))
-        return {"selecteurs": sel, "tables": self.tables_du_pack()}
+        return {"selecteurs": sel, "tables": self.tables_du_pack(), "collections": [(cid, c["nom"]) for cid, c in self.pack.collections_def.items()]}
 
 
     def tables_du_pack(self) -> list[tuple[str, dict]]:

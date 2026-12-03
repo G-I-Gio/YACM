@@ -17,7 +17,8 @@ from pathlib import Path
 
 from PySide6.QtGui import QFontDatabase, QImage
 
-from . import draw
+from . import collections_pack, draw
+from .collections_pack import CollectionsMixin
 from .heritage import deep_merge, resoudre_styles
 from .langues import LanguesPack
 from .i18n import tr
@@ -35,7 +36,7 @@ def read_json(path: Path):
         return json.load(fh)
 
 
-class Pack(LanguesPack):
+class Pack(LanguesPack, CollectionsMixin):
     def __init__(self, folder, user=None, allow_code: bool = True):
         self.allow_code = allow_code          # False : les scripts Python de ce pack ne sont jamais exécutés (voir nodes.CodeNotAllowed)
         self.dir = Path(folder)
@@ -52,6 +53,7 @@ class Pack(LanguesPack):
         self.styles: dict[str, dict] = {}
         self.degrades: dict[str, dict] = {}
         self.tables: dict[str, dict] = {}
+        self._init_collections()                          # listes de choix partagées (collections_pack.py)
         self.nodes: dict = {}
         self._images: dict[tuple, QImage] = {}
         self._derives: dict = {}
@@ -92,6 +94,8 @@ class Pack(LanguesPack):
         self._ajouter_styles_perso(perso)
         self.degrades = self._load_dir("degrades", "Dégradé", with_user=True, distinct=True)
         self.tables = dict(self._load_dir("tables", "Table"))
+        self.collections_def = collections_pack.charger(self)
+        self.oublier_collections()
         self.nodes = load_nodes([self.dir / "noeuds"], self.errors)
         for n in self.nodes.values():
             if n.dir.resolve().parent != BUILTIN.resolve():        # nœud propre au pack : soumis à l'autorisation
@@ -349,6 +353,9 @@ class Pack(LanguesPack):
             return (self.manifest.get("ressources", {}).get("images") or {}).get(name)
         if kind == "tables":
             return self.tables.get(name)
+        if kind == "collections":
+            col = self.collection(name)
+            return col["entrees"] if col else None
         return None
 
     # ------------------------------------------------------------------ fichiers

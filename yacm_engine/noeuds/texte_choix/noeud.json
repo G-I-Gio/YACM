@@ -11,5 +11,5 @@
     "nombre": {"type": "NOMBRE", "defaut": 0},
     "bornes": {"type": "LISTE", "defaut": []}
   },
-  "sorties": {"texte": "TEXTE"}
+  "sorties": {"texte": "TEXTE", "valeur": "ANY"}
 }

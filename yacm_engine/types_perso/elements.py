@@ -79,7 +79,7 @@ def ajouter_element(pack, type_id: str, recette_id: str, reponses: dict | None =
         while any(k == iid or k.startswith(iid + "_") for k in g):
             iid, n = f"{base}_{n}", n + 1
         ordre = 1 + max([int(((i.get("ui") or {}).get("ordre")) or 0) for i in g.values() if isinstance(i, dict)] + [0])
-        reponses = rc.preparer(rec, reponses, m.dossier, iid, g)                  # copie les images choisies dans le dossier du type (avant tout changement)
+        reponses = rc.preparer_collections(rec, rc.preparer(rec, reponses, m.dossier, iid, g), m.pack)                  # copie les images choisies dans le dossier du type (avant tout changement)
         neuves = rc.instancier(rec, iid, reponses, ordre)
         manque = [i["noeud"] for i in neuves.values() if i["noeud"] not in pack.nodes]
         if manque:

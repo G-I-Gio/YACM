@@ -1,0 +1,42 @@
+{
+  "id": "collection_images",
+  "famille": "Image",
+  "nom": "Liste d'images d'une collection",
+  "description": "Une image choisie dans une collection du pack : la même liste peut servir à plusieurs éléments, et l'utilisateur peut y ajouter ses propres entrées. Le choix « Autre… » est celui que la collection déclare.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Image d'une collection"
+    },
+    {
+      "cle": "collection",
+      "type": "collection",
+      "libelle": "Collection (liste partagée) qui fournit les choix"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "image_choix",
+      "nom": "{nom}",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "entrees": {
+        "options": "{collection}",
+        "zone": [
+          0,
+          0,
+          "{collection_l}",
+          "{collection_h}"
+        ]
+      },
+      "expose": {
+        "zone": "calque"
+      }
+    }
+  }
+}

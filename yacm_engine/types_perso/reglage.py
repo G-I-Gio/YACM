@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .fichiers import _nom_image_libre
 from .modification import modifier_type
-from .lecture import _aide, _choix_de, libelles_element, selecteurs_possibles
+from .lecture import _aide, _choix_de, choix_de, libelles_element, selecteurs_possibles
 from .ordre import auxiliaires_de, placer_avant
 
 
@@ -65,10 +65,18 @@ def _table(m, r):
             m.g[tab]["saisie"] = saisie
 
 
-def _choix(m, r):
-    info = _choix_de(m.pack, m.type_id, r["iid"])
+def _choix_modifiable(m, r) -> dict:
+    """Les choix de l'élément ; refus si l'élément n'en a pas, ou si sa liste vient d'une collection (on modifie alors la collection, pas l'élément)."""
+    info = choix_de(m.pack, m.type_id, r["iid"])
     if info is None:
         raise ValueError("cet élément n'a pas de liste de choix")
+    if info.get("collection"):
+        raise ValueError("cette liste vient d'une collection : modifiez la collection")
+    return info
+
+
+def _choix(m, r):
+    info = _choix_modifiable(m, r)
     for o in m.g[info["cible"]]["entrees"]["options"]:
         if o.get("valeur") in r["choix"]:
             nouveau = r["choix"][o["valeur"]]
@@ -79,13 +87,14 @@ def _choix(m, r):
 
 
 def _choix_liste(m, r):
+    _choix_modifiable(m, r)
     _regler_liste(m.pack, m.type_id, m.g, r["iid"], m.dossier, r["choix_liste"])
 
 
 def _choix_libre(m, r, cle: str, genre: str, defaut: str):
     """Un choix « libre » (le champ de saisie de l'élément sert alors : texte à écrire, ou image à choisir) : un nom l'ajoute ou le renomme, une chaîne vide le retire."""
-    info = _choix_de(m.pack, m.type_id, r["iid"])
-    if info is None or info["genre"] != genre:
+    info = _choix_modifiable(m, r)
+    if info["genre"] != genre:
         raise ValueError("seule une liste de textes peut proposer un texte libre" if genre == "texte" else "seule une liste d'images peut proposer une image personnalisée")
     ent = m.g[info["cible"]]["entrees"]
     sans = [o for o in ent["options"] if not (isinstance(o, dict) and o.get("libre"))]

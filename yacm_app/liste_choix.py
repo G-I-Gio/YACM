@@ -1,5 +1,5 @@
 """Choix d'un élément du type (texte prédéfini, image au choix) dans la fenêtre de réglage : l'éditeur de la liste (`editeur_choix.py`) et le choix « Autre… »."""
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QWidget
+from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QWidget
 
 from .editeur_choix import EditeurChoix
 from yacm_engine.i18n import tr
@@ -35,12 +35,35 @@ class ListeChoixMixin:
         """La liste des choix (éditeur partagé avec la fenêtre d'ajout), puis le choix « Autre… »."""
         self._genre = (info.get("choix") or {}).get("genre")
         self.editeur_choix = self.texte_libre = None
-        if info.get("choix"):
+        if (info.get("choix") or {}).get("collection"):
+            self._section_collection(lay, info["choix"])
+        elif info.get("choix"):
             lay.addWidget(QLabel(tr("Choix de la liste (nom affiché dans la liste) :")))
             self.editeur_choix = EditeurChoix(self._genre, info["choix"]["options"], hauteur_max=340)
             lay.addWidget(self.editeur_choix)
             self.texte_libre = ChoixTexteLibre(info["choix"].get("libre"), image=self._genre == "image")
             lay.addWidget(self.texte_libre)
+
+    def _section_collection(self, lay, choix) -> None:
+        """Liste fournie par une collection : on dit d'où elle vient, avec un bouton pour la gérer (ses choix ne se modifient pas ici)."""
+        col = choix["collection"]
+        if col.get("manquante"):
+            texte = tr("Liste fournie par la collection « {c} », absente de ce pack.", c=col["nom"])
+        else:
+            texte = tr("Liste fournie par la collection « {c} » ({n} choix proposés). Ses choix se gèrent dans la collection, partagée avec les autres éléments qui l'utilisent.", c=col["nom"], n=len(choix["options"]))
+        info = QLabel(texte)
+        info.setWordWrap(True)
+        lay.addWidget(info)
+        if col.get("peut_gerer"):
+            b = QPushButton(tr("Gérer la collection…"))
+            b.clicked.connect(lambda: self._gerer_collection(col["id"]))
+            lay.addWidget(b)
+
+    def _gerer_collection(self, cid: str) -> None:
+        from .dialogs.collection_dialog import CollectionDialog
+        data = getattr(self.parent(), "data", None)                          # la fenêtre principale
+        if data is not None:
+            CollectionDialog(data.pack, cid, self).exec()
 
     def _lire_choix(self) -> bool:
         """Range dans `reglages` la liste des choix et le choix « Autre… » ; faux (avec un message) si un choix n'a pas de nom."""

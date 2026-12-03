@@ -148,7 +148,7 @@
  "fichiers": {
   "PACKS/warhammer_quest/extensions/importeur_xcf/xcf_extraction.py": 1136,
   "yacm_app/dialog_impression.py": 587,
-  "yacm_app/interface.py": 828,
+  "yacm_app/interface.py": 827,
   "yacm_app/widgets.py": 1065,
   "yacm_engine/draw.py": 971
  },
