@@ -999,3 +999,6 @@ Premier lot du chantier « le logiciel et le pack en plusieurs langues » (angla
 - Documentation d'installation corrigée (Python à installer soi-même ; le dossier `PYTHON` n'est plus supposé fourni) dans le `README` et `docs/demarrer/installer-et-lancer.md`.
 
 - Transparence sur l'usage de l'IA dans le développement : section dans le `README` et dans `MENTIONS.md`.
+
+## Anciens fichiers et packs mis à jour (03/12)
+- Correctif : à l'ouverture d'un fichier dont le pack embarqué diffère du pack installé, ses images remplaçaient celles du pack installé même avec « Utiliser la version installée » (cas : pack « conseillers » 0.3.2 qui corrige `cadre_argent.png`, deck créé avec la 0.3.1 qui gardait l'ancien cadre, coins du bas arrondis). Une image du fichier n'est désormais copiée dans sa couche que si le pack actif ne l'a pas : « version installée » montre les images installées, « pack du fichier » celles du fichier ; les images personnalisées du fichier restent servies par le fichier. Test : `test_choix_pack_images`.

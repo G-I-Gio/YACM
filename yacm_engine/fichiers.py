@@ -329,8 +329,10 @@ def extract_pack(path, dest) -> Path:
 
 
 def extract_assets(path, dest, pack) -> list[str]:
-    """Ressources du pack embarqué (images, polices, dégradés) que le pack actif n'a pas, ou qu'il a avec un autre contenu :
-    copiées dans `dest` (couche du fichier). Ne touche à rien d'autre. Renvoie les chemins relatifs copiés."""
+    """Ressources du pack embarqué que le pack actif n'a pas (images, polices, dégradés), ou qu'il a avec un autre contenu (polices, dégradés seulement) :
+    copiées dans `dest` (couche du fichier, prioritaire). Une image que le pack actif possède déjà n'est jamais copiée, même si son contenu diffère :
+    « utiliser la version installée » montre les images installées, « utiliser le pack du fichier » (pack actif = pack embarqué) les images du fichier.
+    Renvoie les chemins relatifs copiés."""
     dest = Path(dest)
     added: list[str] = []
     if not est_conteneur(path):
@@ -345,8 +347,8 @@ def extract_assets(path, dest, pack) -> list[str]:
             if parts[0] not in ("images", "polices", "degrades") or ".." in parts:
                 continue
             data = zf.read(info)
-            if any((b / rel).is_file() and (b / rel).read_bytes() == data for b in bases):
-                continue                                   # déjà là, identique
+            if any((b / rel).is_file() and (parts[0] == "images" or (b / rel).read_bytes() == data) for b in bases):
+                continue                                   # déjà là (images : quel que soit le contenu ; le reste : s'il est identique)
             target = (dest / rel).resolve()
             if dest.resolve() not in target.parents:
                 continue
