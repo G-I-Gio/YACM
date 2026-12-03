@@ -246,6 +246,20 @@ class PacksMixin:
                 shutil.rmtree(tmpdir, ignore_errors=True)
 
 
+    def export_pack(self, pack_id: str, chemin) -> Path:
+        """Archive d'un pack (livré ou installé) que « Importer un pack » sait relire."""
+        from yacm_engine import gestion_packs
+        packs = self.available_packs()
+        if pack_id not in packs:
+            raise ValueError(tr("Pack inconnu : {p}", p=pack_id))
+        return gestion_packs.exporter(packs[pack_id], chemin)
+
+    def delete_pack(self, pack_id: str, avec_donnees: bool = False) -> dict:
+        """Supprime un pack installé par l'utilisateur (voir `gestion_packs.supprimer`) ; `avec_donnees` : ses types, styles et collections aussi."""
+        from yacm_engine import gestion_packs
+        return gestion_packs.supprimer(self.root, self.user, pack_id, self.pack.id if self.pack else None, avec_donnees)
+
+
     # ------------------------------------------------------------------ pack d'un fichier ouvert
     def check_file(self, path) -> dict:
         """Lit un .yacmcard / .yacmdeck et décrit la situation du pack : {contenu, statut, installe, embarque, code}.

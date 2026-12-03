@@ -71,7 +71,9 @@ class EntreeDialog(QDialog):
 
 
 class CollectionDialog(QDialog):
-    """`pack` : le pack actif ; `cid` : l'identifiant de la collection. `choisie` : la valeur de la dernière entrée ajoutée ou dupliquée (None sinon)."""
+    """`pack` : le pack actif ; `cid` : l'identifiant de la collection. `choisie` : la valeur de la dernière entrée ajoutée ou dupliquée (None sinon).
+    `ops` : les opérations sur les entrées (celles de l'utilisateur ; la fenêtre de l'auteur du pack met les siennes)."""
+    ops = ce
 
     def __init__(self, pack, cid: str, parent=None, utilisees: Callable[[], set] | None = None):
         super().__init__(parent)
@@ -87,7 +89,7 @@ class CollectionDialog(QDialog):
             d.setWordWrap(True)
             d.setObjectName("muted")
             lay.addWidget(d)
-        self.droits = QLabel(self._ligne_droits(col["droits"]))
+        self.droits = QLabel(self._texte_droits())
         self.droits.setWordWrap(True)
         self.droits.setToolTip(tr("Ce que le créateur du pack autorise sur cette collection. Il peut le changer dans le fichier de la collection."))
         lay.addWidget(self.droits)
@@ -133,6 +135,16 @@ class CollectionDialog(QDialog):
                 self.boutons[cle] = b
         return col
 
+    def _entrees(self) -> list[dict]:
+        """Les entrées présentées : la collection telle que l'utilisateur la voit."""
+        return self.pack.collection(self.cid)["entrees"]
+
+    def _droits(self) -> dict:
+        return self.pack.collection(self.cid)["droits"]
+
+    def _texte_droits(self) -> str:
+        return self._ligne_droits(self._droits())
+
     @staticmethod
     def _ligne_droits(droits: dict) -> str:
         """Les droits de l'utilisateur, en clair : « Autorisé : … — Interdit : … »."""
@@ -146,7 +158,7 @@ class CollectionDialog(QDialog):
         garde = self._valeur()
         self.liste.clear()
         motif = self.filtre.text().strip().lower()
-        for o in self.pack.collection(self.cid)["entrees"]:
+        for o in self._entrees():
             if o.get("libre") or (motif and motif not in o["libelle"].lower()):
                 continue
             it = QListWidgetItem(self._texte(o))
@@ -173,10 +185,10 @@ class CollectionDialog(QDialog):
 
     def _entree(self) -> dict | None:
         v = self._valeur()
-        return next((o for o in self.pack.collection(self.cid)["entrees"] if o["valeur"] == v), None)
+        return next((o for o in self._entrees() if o["valeur"] == v), None)
 
     def _etat_boutons(self) -> None:
-        droits = self.pack.collection(self.cid)["droits"]
+        droits = self._droits()
         o = self._entree()
         b = self.boutons
         b["ajouter"].setEnabled(droits["ajouter"])
@@ -195,7 +207,7 @@ class CollectionDialog(QDialog):
 
     def _etat_adoption(self, o: dict | None, droits: dict) -> None:
         """Les boutons d'import n'existent que si le fichier ouvert apporte des entrées ; « Importer » vaut pour l'entrée choisie, « Tout importer » pour toutes."""
-        n = sum(e.get("origine") == "fichier" for e in self.pack.collection(self.cid)["entrees"])
+        n = sum(e.get("origine") == "fichier" for e in self._entrees())
         b = self.boutons
         b["adopter"].setVisible(n > 0)
         b["adopter_tout"].setVisible(n > 1)
@@ -242,7 +254,7 @@ class CollectionDialog(QDialog):
         dlg = EntreeDialog(None, self.pack, self)
         if dlg.exec() == QDialog.Accepted:
             def agir():
-                self.choisie = ce.ajouter(self.pack, self.cid, dlg.libelle.text(), dlg.texte.text() or None, dlg.image)
+                self.choisie = self.ops.ajouter(self.pack, self.cid, dlg.libelle.text(), dlg.texte.text() or None, dlg.image)
             if self._faire(agir):
                 self._selectionner(self.choisie)
 
@@ -252,19 +264,19 @@ class CollectionDialog(QDialog):
             return
         dlg = EntreeDialog(o, self.pack, self)
         if dlg.exec() == QDialog.Accepted:
-            self._faire(lambda: ce.modifier(self.pack, self.cid, o["valeur"], dlg.libelle.text(), dlg.texte.text(), dlg.image))
+            self._faire(lambda: self.ops.modifier(self.pack, self.cid, o["valeur"], dlg.libelle.text(), dlg.texte.text(), dlg.image))
 
     def _dupliquer(self) -> None:
         v = self._valeur()
         def agir():
-            self.choisie = ce.dupliquer(self.pack, self.cid, v)
+            self.choisie = self.ops.dupliquer(self.pack, self.cid, v)
         if v and self._faire(agir):
             self._selectionner(self.choisie)
 
     def _deplacer(self, sens: int) -> None:
         v = self._valeur()
         if v:
-            self._faire(lambda: ce.deplacer(self.pack, self.cid, v, sens))
+            self._faire(lambda: self.ops.deplacer(self.pack, self.cid, v, sens))
 
     def _masquer(self) -> None:
         o = self._entree()
@@ -282,7 +294,7 @@ class CollectionDialog(QDialog):
             return
         rep = QMessageBox.question(self, self.windowTitle(), tr("Supprimer « {n} » ? Les cartes qui l'utilisent afficheront la première entrée de la liste.", n=o["libelle"]))
         if rep == QMessageBox.Yes:
-            self._faire(lambda: ce.supprimer(self.pack, self.cid, o["valeur"], self._utilisees() if self._utilisees else ()))
+            self._faire(lambda: self.ops.supprimer(self.pack, self.cid, o["valeur"], self._utilisees() if self._utilisees else ()))
 
     def _adopter(self, tout: bool = False) -> None:
         v = self._valeur()

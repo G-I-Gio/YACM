@@ -62,6 +62,9 @@ class ListeChoixMixin:
             self.gestion.setChecked(col.get("gestion", True))
             self.gestion.setToolTip(tr("Décoché : le bouton « … » n'apparaît pas sur la carte. Les droits de la collection (ajouter, modifier…) se règlent dans le pack."))
             lay.addWidget(self.gestion)
+        if not col.get("manquante"):
+            self.texte_libre = ChoixTexteLibre(choix["libre"], image=self._genre == "image")             # « Autre… » de cet élément (celui de la collection par défaut)
+            lay.addWidget(self.texte_libre)
 
     def _gerer_collection(self, cid: str) -> None:
         from .dialogs.collection_dialog import CollectionDialog
@@ -74,6 +77,8 @@ class ListeChoixMixin:
         if self.gestion is not None and self.gestion.isChecked() != self._info["choix"]["collection"].get("gestion", True):
             self.reglages["gestion_collection"] = self.gestion.isChecked()
         if self.editeur_choix is None:
+            if self.texte_libre is not None and self.texte_libre.change():
+                self.reglages["autre_collection"] = self.texte_libre.nom()
             return True
         if not self.editeur_choix.noms_valides():
             QMessageBox.warning(self, tr("Réglages de l'élément"), tr("Chaque choix doit avoir un nom."))

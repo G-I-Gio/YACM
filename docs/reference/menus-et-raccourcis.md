@@ -23,7 +23,7 @@ version_logiciel: 20261128-2018
 | Enregistrer sous… | Ctrl+Maj+S |
 | Avancé | |
 
-*Fichier › Avancé* : Changer de pack… · Types personnels… · Passer en mode édition du type de carte · Réinitialiser les autorisations de code des packs… · Installer le pack de ce fichier · À propos de YACM…
+*Fichier › Avancé* : Changer de pack… · Types personnels… · Collections… · Passer en mode édition du type de carte · Réinitialiser les autorisations de code des packs… · Installer le pack de ce fichier · À propos de YACM…
 
 ## Autres raccourcis
 | Geste | Effet |

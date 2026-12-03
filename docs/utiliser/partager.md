@@ -22,6 +22,9 @@ Quand le fichier contient une autre version du pack que celle installée, le cho
 ## Partager un type de carte
 *Fichier › Avancé › Types personnels…* : **Exporter…** écrit un type en `.yacmtype` ; **Importer un type…** l'ajoute à vos types. Rien n'est remplacé : l'import ajoute.
 
+## Partager ou retirer un pack
+*Fichier › Avancé › Changer de pack…* : **Exporter…** écrit le pack choisi dans une archive `.zip` que **Importer un pack…** sait relire (un pack livré avec YACM peut aussi s'exporter). **Supprimer…** retire un pack que vous avez installé : un pack livré ne se supprime pas, ni le pack ouvert. Vos données du pack (types, styles, collections, images) sont gardées, sauf si vous cochez la case pour les supprimer aussi ; si un pack livré porte le même nom, il reprend sa place.
+
 ## Si ça ne marche pas
 - « Ce deck est d'un autre pack que le pack actif » : changez de pack (*Fichier › Avancé › Changer de pack…*) pour l'ouvrir.
 - Les fichiers `.wqcard` et `.wqdeck` de la version 3 ne sont plus lus.

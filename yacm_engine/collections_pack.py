@@ -235,6 +235,32 @@ def fusionner(cid: str, base: dict, delta: dict, instantanes: tuple = ([], [])) 
     return entrees
 
 
+def lire_jeton(jeton: str) -> tuple[str, str | None]:
+    """« $collections.<id> » (+ « #sans_autre » ou « #autre=<nom> » : réglage de l'élément) -> (identifiant, `autre`) ; `autre` : None = celui de la collection, "" = aucun, sinon son nom."""
+    nom, _, option = jeton.partition(".")[2].partition("#")
+    if option == "sans_autre":
+        return nom, ""
+    return nom, (option[len("autre="):] if option.startswith("autre=") else None)
+
+
+def ecrire_jeton(cid: str, autre: str | None) -> str:
+    """Le jeton d'une liste qui lit la collection `cid`, avec le choix « Autre… » réglé par l'élément (voir `lire_jeton`)."""
+    return f"$collections.{cid}" + ("" if autre is None else "#sans_autre" if not autre else f"#autre={autre}")
+
+
+def avec_autre(entrees: list[dict], autre: str | None) -> list[dict]:
+    """La liste telle que l'élément la voit : son choix « Autre… » retiré (""), renommé (un nom) ou celui de la collection (None). Ne modifie pas `entrees`."""
+    if autre is None:
+        return entrees
+    libres = [o for o in entrees if o.get("libre")]
+    reste = [o for o in entrees if not o.get("libre")]
+    if autre and libres:
+        reste.append({**libres[0], "libelle": autre})
+    elif autre:
+        reste.append({"valeur": VALEUR_AUTRE, "libelle": autre, "libre": True, "origine": "pack", "modifie": False, "masque": False})
+    return reste
+
+
 def resoudre(pack, cid: str) -> dict | None:
     """La collection fusionnée : {id, nom, description, droits, autre, entrees} (None si le pack n'en a pas de ce nom). Gardée en mémoire jusqu'au prochain `oublier_collections`."""
     cache = pack._coll_cache

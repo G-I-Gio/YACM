@@ -13,6 +13,13 @@ class ConstructionMixin:
     """Construction de la barre d'outils, des menus et des raccourcis."""
 
     # ================================================================== construction
+    def _entrees_avance(self, menu, entree) -> None:
+        """Les entrées du sous-menu Fichier › Avancé qui ouvrent une fenêtre de gestion."""
+        for nom, action, aide in ((tr("Changer de pack…"), self.action_change_pack, tr("Choisir un autre jeu (pack)")),
+                (tr("Types personnels…"), self.action_types_perso, tr("Copier un type de carte pour en faire un autre (copie indépendante, dans vos fichiers), voir ou supprimer vos types")),
+                (tr("Collections…"), self.action_collections, tr("Les listes de choix partagées du pack : vos entrées, celles du fichier ouvert, et pour l'auteur d'un pack installé leurs réglages et leurs droits"))):
+            entree(menu, nom, action, None, aide)
+
     def _build_toolbar(self):
         tb = QToolBar()
         tb.setMovable(False)
@@ -76,11 +83,8 @@ class ConstructionMixin:
         self.act_save_as = entree(fmenu, tr("Enregistrer sous…"), self.action_save_as, "Ctrl+Shift+S",
                                   tr("Écrit la carte seule (.yacmcard) ou tout le projet (.yacmdeck) dans un fichier à part, sans toucher au projet"))
         fmenu.addSeparator()
-        # 3. rare
-        avance = fmenu.addMenu(tr("Avancé"))
-        entree(avance, tr("Changer de pack…"), self.action_change_pack, None, tr("Choisir un autre jeu (pack)"))
-        entree(avance, tr("Types personnels…"), self.action_types_perso, None,
-               tr("Copier un type de carte pour en faire un autre (copie indépendante, dans vos fichiers), voir ou supprimer vos types"))
+        avance = fmenu.addMenu(tr("Avancé"))                                      # 3. rare
+        self._entrees_avance(avance, entree)
         avance.addSeparator()
         self.act_ed_toggle = entree(avance, tr("Passer en mode édition du type de carte"), self.action_editeur_basculer, None,
                                     tr("Ouvre le modèle de cette carte pour modifier son type (éléments, tables, réglages) : ce que vous changez devient la valeur par défaut du type"))

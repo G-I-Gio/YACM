@@ -48,6 +48,12 @@ class PackDialog(QDialog):
         b_imp = QPushButton(tr("Importer un pack…"))
         b_imp.clicked.connect(self._import)
         bar.addWidget(b_imp)
+        self.b_exp = QPushButton(tr("Exporter…"))
+        self.b_exp.clicked.connect(self._exporter)
+        bar.addWidget(self.b_exp)
+        self.b_sup = QPushButton(tr("Supprimer…"))
+        self.b_sup.clicked.connect(self._supprimer)
+        bar.addWidget(self.b_sup)
         bar.addStretch(1)
         self.bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.bb.button(QDialogButtonBox.Ok).setText(tr("Ouvrir ce pack"))
@@ -78,6 +84,11 @@ class PackDialog(QDialog):
     def _show(self, i):
         ok = 0 <= i < len(self.infos)
         self.bb.button(QDialogButtonBox.Ok).setEnabled(ok and not self.infos[i]["erreurs"])
+        self.b_exp.setEnabled(ok)
+        self.b_sup.setEnabled(ok and self.infos[i]["installe_par_utilisateur"] and self.infos[i]["id"] != (self.ws.pack.id if self.ws.pack else None))
+        self.b_sup.setToolTip("" if ok and self.infos[i]["installe_par_utilisateur"] else tr("Un pack fourni avec YACM ne se supprime pas."))
+        if ok and self.infos[i]["installe_par_utilisateur"] and not self.b_sup.isEnabled():
+            self.b_sup.setToolTip(tr("Ce pack est ouvert : ouvrez-en un autre avant de le supprimer."))
         if not ok:
             self.card.setText(tr("Aucun pack disponible. Importez-en un."))
             return
@@ -121,6 +132,44 @@ class PackDialog(QDialog):
                 afficher_erreur(self, tr("Import impossible"), exc)
                 return
         self._fill(select=pid)
+
+    def _exporter(self):
+        i = self.lst.currentRow()
+        if not 0 <= i < len(self.infos):
+            return
+        inf = self.infos[i]
+        f, _ = QFileDialog.getSaveFileName(self, tr("Exporter le pack"), f"{inf['id']}.zip", "Zip (*.zip)")
+        if not f:
+            return
+        try:
+            self.ws.export_pack(inf["id"], f)
+        except (ValueError, OSError) as exc:
+            afficher_erreur(self, tr("Export impossible"), exc)
+            return
+        QMessageBox.information(self, tr("Exporter le pack"), tr("Pack « {p} » exporté. « Importer un pack… » sait le relire.", p=inf["nom"]))
+
+    def _supprimer(self):
+        i = self.lst.currentRow()
+        if not 0 <= i < len(self.infos):
+            return
+        inf = self.infos[i]
+        from yacm_engine import gestion_packs
+        taille = gestion_packs.donnees(self.ws.user, inf["id"])
+        box = QMessageBox(QMessageBox.Warning, tr("Supprimer le pack"), tr("Supprimer le pack « {p} » ? Les cartes et les projets restent, mais ne s'ouvriront plus sans lui.", p=inf["nom"]), QMessageBox.Yes | QMessageBox.Cancel, self)
+        box.setDefaultButton(QMessageBox.Cancel)
+        case = QCheckBox(tr("Supprimer aussi mes données de ce pack (types, styles, collections, images : {k} Ko)", k=max(1, taille // 1024)))
+        if taille:
+            box.setCheckBox(case)
+        if box.exec() != QMessageBox.Yes:
+            return
+        try:
+            res = self.ws.delete_pack(inf["id"], case.isChecked() and taille > 0)
+        except (ValueError, OSError) as exc:
+            afficher_erreur(self, tr("Suppression impossible"), exc)
+            return
+        if res["livre"]:
+            QMessageBox.information(self, tr("Supprimer le pack"), tr("Le pack livré avec YACM du même nom reprend sa place."))
+        self._fill()
 
     def _ok(self):
         i = self.lst.currentRow()

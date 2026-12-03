@@ -35,7 +35,7 @@ for refus in ({"nom": "X", "collection": "absente"}, {"nom": "X"}):
 
 # --- lecture pour l'engrenage et le résumé
 info = tp.lire_element(pk, nid, i1)["choix"]
-assert info["collection"] == {"id": "couleurs", "nom": "Couleurs", "droits": {"ajouter": True, "modifier": True, "masquer": True, "supprimer": True}, "manquante": False, "peut_gerer": True, "gestion": True}
+assert info["collection"] == {"id": "couleurs", "nom": "Couleurs", "droits": {"ajouter": True, "modifier": True, "masquer": True, "supprimer": True}, "manquante": False, "peut_gerer": True, "gestion": True, "autre": "Autre…"}
 assert [o["valeur"] for o in info["options"]] == ["c", "p"] and info["genre"] == "image" and info["libre"] == "Autre…" and info["options"][0]["apercu"]
 assert tp.lire_element(pk, nid, i2)["choix"]["genre"] == "texte"
 r = tp.resume_element(pk, nid, i1)
@@ -48,6 +48,38 @@ for reglage in ({"choix_liste": [{"libelle": "Z", "fichier": str(ROOT / "exemple
     try: tp.regler_element(pk, nid, i1, **reglage); raise SystemExit("refus attendu")
     except ValueError as exc: assert "collection" in str(exc), exc
 tp.regler_element(pk, nid, i1, nom="Symbole 2")                                         # le reste se règle comme d'habitude
+
+# --- ⚙ « Autre… » propre à l'élément : retiré, renommé, ou celui de la collection
+cible1 = tp.lire_element(pk, nid, i1)["choix"]["cible"]
+jeton = lambda: pk.types[nid]["graphe"][cible1]["entrees"]["options"]
+valeurs = lambda: [o["valeur"] for o in pk.token(jeton())]
+assert jeton() == "$collections.couleurs" and valeurs()[-1] == "autre"
+tp.regler_element(pk, nid, i1, autre_collection="")
+assert jeton() == "$collections.couleurs#sans_autre" and "autre" not in valeurs() and tp.lire_element(pk, nid, i1)["choix"]["libre"] is None
+assert tp.resume_element(pk, nid, i1)["autre"] is False and not check_pack(pk), check_pack(pk)
+assert "autre" in [o["valeur"] for o in pk.token("$collections.couleurs")], "la collection garde son « Autre »"
+assert tp.dependances(pk, pk.types[nid])["collections"] == ["couleurs"] and not tp.dependances(pk, pk.types[nid])["collections_absentes"]
+tp.regler_element(pk, nid, i1, autre_collection="Mon autre")
+assert jeton().endswith("#autre=Mon autre") and tp.lire_element(pk, nid, i1)["choix"]["libre"] == "Mon autre" and [o["libelle"] for o in pk.token(jeton())][-1] == "Mon autre"
+tp.regler_element(pk, nid, i1, autre_collection="Autre…")
+assert jeton() == "$collections.couleurs" and tp.lire_element(pk, nid, i1)["choix"]["libre"] == "Autre…"
+carte = {"id": "k0", "type": nid, "valeurs": {}}
+tp.regler_element(pk, nid, i1, autre_collection="")
+rendu0, rep0 = render_card(carte, pk, 1.0, True); assert not rep0.warnings, rep0.warnings
+tp.regler_element(pk, nid, i1, autre_collection="Autre…")
+
+# la boîte de réglage : case « Autre » cochée par défaut ; décochée, elle règle l'élément ; rien de changé, rien de réglé
+from PySide6.QtWidgets import QApplication
+_app = QApplication.instance() or QApplication([])
+from yacm_app.dialogs.element_dialog import ElementDialog
+d = ElementDialog(tp.lire_element(pk, nid, i1), None)
+assert d.texte_libre is not None and d.texte_libre.case.isChecked() and d.texte_libre.champ.text() == "Autre…"
+d._ok(); assert "autre_collection" not in d.reglages, d.reglages
+d = ElementDialog(tp.lire_element(pk, nid, i1), None); d.texte_libre.case.setChecked(False); d._ok()
+assert d.reglages.get("autre_collection") == "", d.reglages
+tp.regler_element(pk, nid, i1, **d.reglages)
+d = ElementDialog(tp.lire_element(pk, nid, i1), None)
+assert not d.texte_libre.case.isChecked(); tp.regler_element(pk, nid, i1, autre_collection="Autre…")
 
 # --- ⚙ « autoriser la gestion depuis la carte » : réglage de l'élément, lu par la carte
 from yacm_engine.uimodel import instances as ui_model

@@ -148,6 +148,16 @@ class PacksUiMixin:
         if dlg.cree:
             self._flash(tr("Type « {t} » créé : il est dans le menu « Nouvelle carte »", t=dname(self.data.pack.types.get(dlg.cree, {"nom": dlg.cree}))))
 
+    def action_collections(self):
+        if not self.data.pack:
+            return
+        from ..choix_collection import _rafraichir
+        from ..dialogs.collections_dialog import CollectionsDialog
+        dlg = CollectionsDialog(self)
+        dlg.exec()
+        if dlg.modifiee():
+            _rafraichir(self)                                                    # les panneaux se reconstruisent d'après les listes modifiées
+
     def action_install_embedded(self):
         if self.data.embedded_from is None:
             return

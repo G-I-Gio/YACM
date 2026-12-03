@@ -354,8 +354,9 @@ class Pack(LanguesPack, CollectionsMixin):
         if kind == "tables":
             return self.tables.get(name)
         if kind == "collections":
-            col = self.collection(name)
-            return col["entrees"] if col else None
+            cid, autre = collections_pack.lire_jeton(ref)
+            col = self.collection(cid)
+            return collections_pack.avec_autre(col["entrees"], autre) if col else None
         return None
 
     # ------------------------------------------------------------------ fichiers

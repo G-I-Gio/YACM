@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ..collections_pack import ecrire_jeton
 from .fichiers import _nom_image_libre
 from .modification import modifier_type
 from .lecture import _aide, _choix_de, choix_de, libelles_element, selecteurs_possibles
@@ -117,6 +118,17 @@ def _image_libre(m, r):
     _choix_libre(m, r, "image_libre", "image", "perso")
 
 
+def _autre_collection(m, r):
+    """Le choix « Autre… » de CET élément : un nom l'ajoute ou le renomme, une chaîne vide le retire ; le nom de la collection remet le réglage par défaut (la collection n'est pas modifiée)."""
+    info = choix_de(m.pack, m.type_id, r["iid"])
+    if not info or not info.get("collection"):
+        raise ValueError("cet élément ne lit pas de collection")
+    nom = r["autre_collection"].strip()
+    col = info["collection"]
+    entrees = m.g[info["cible"]]["entrees"]
+    entrees["options"] = ecrire_jeton(col["id"], None if nom == col["autre"] else nom)
+
+
 def _gestion_collection(m, r):
     """Autorise (ou non) l'utilisateur à ouvrir la collection de la liste depuis la carte ; écrit sur l'élément et sur son élément de service."""
     info = choix_de(m.pack, m.type_id, r["iid"])
@@ -202,7 +214,7 @@ def _verrou(m, r):
 # réglage -> (clés qui le déclenchent, traitement) ; l'ordre est celui de l'application
 _REGLAGES = [
     (("nom",), _nom), (("fixe",), _fixe), (("selecteur",), _selecteur), (("table", "colonne", "saisie"), _table),
-    (("choix",), _choix), (("choix_liste",), _choix_liste), (("texte_libre",), _texte_libre), (("image_libre",), _image_libre), (("gestion_collection",), _gestion_collection), (("ordre_champs",), _ordre_champs), (("etat",), _etat),
+    (("choix",), _choix), (("choix_liste",), _choix_liste), (("texte_libre",), _texte_libre), (("image_libre",), _image_libre), (("gestion_collection",), _gestion_collection), (("autre_collection",), _autre_collection), (("ordre_champs",), _ordre_champs), (("etat",), _etat),
     (("libelles",), _libelles), (("emplacement_actif",), _emplacement), (("verrou",), _verrou),
 ]
 _CLES = {c for cles, _ in _REGLAGES for c in cles}
@@ -210,7 +222,7 @@ _CLES = {c for cles, _ in _REGLAGES for c in cles}
 
 def regler_element(pack, type_id: str, iid: str, **reglages) -> None:
     """Change les réglages d'un élément du type personnel. Réglages possibles : `nom`, `fixe` (ce qui est définitif, pour TOUTES les variantes), `verrou`
-    (verrou de calque par défaut, écrit dans chaque variante), `etat`, `emplacement_actif`, `libelles`, `ordre_champs`, `choix`, `choix_liste`, `image_libre`, `texte_libre` (nom du choix « texte libre », vide pour le retirer), `gestion_collection` (faux : pas de bouton « … » vers la collection sur la carte), `selecteur`,
+    (verrou de calque par défaut, écrit dans chaque variante), `etat`, `emplacement_actif`, `libelles`, `ordre_champs`, `choix`, `choix_liste`, `image_libre`, `texte_libre` (nom du choix « texte libre », vide pour le retirer), `autre_collection` (choix « Autre… » d'une liste de collection : un nom, vide pour le retirer), `gestion_collection` (faux : pas de bouton « … » vers la collection sur la carte), `selecteur`,
     `table` / `colonne` / `saisie`. Un réglage à None est ignoré. Une version de sécurité est faite d'abord ; une erreur n'écrit rien."""
     inconnus = set(reglages) - _CLES
     if inconnus:

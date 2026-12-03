@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ..collections_pack import lire_jeton
 from .ordre import auxiliaires, auxiliaires_de, depend_de
 
 
@@ -77,7 +78,7 @@ def _nom_texte_libre(options: list) -> str | None:
 
 def _choix_collection(pack, cible: str, jeton: str, genre: str) -> dict:
     """Liste dont les choix viennent d'une collection du pack : ils ne se modifient pas ici (fenêtre de la collection) ; `collection` décrit la source."""
-    cid = jeton.partition(".")[2]
+    cid, autre = lire_jeton(jeton)
     col = pack.collection(cid)
     if col is None:
         return {"cible": cible, "genre": genre, "options": [], "libre": None, "collection": {"id": cid, "nom": cid, "droits": {}, "manquante": True, "peut_gerer": False}}
@@ -85,8 +86,9 @@ def _choix_collection(pack, cible: str, jeton: str, genre: str) -> dict:
     for o in opts:
         chemin = pack.abspath(o["image"]) if o.get("image") else None
         o["apercu"] = str(chemin) if chemin is not None and Path(chemin).is_file() else None
-    return {"cible": cible, "genre": genre, "options": opts, "libre": col["autre"] or None,
-            "collection": {"id": cid, "nom": col["nom"], "droits": col["droits"], "manquante": False, "peut_gerer": bool(pack.user)}}
+    libre = (col["autre"] if autre is None else autre) or None                  # le choix « Autre… » de cet élément : celui de la collection, ou son propre réglage
+    return {"cible": cible, "genre": genre, "options": opts, "libre": libre,
+            "collection": {"id": cid, "nom": col["nom"], "droits": col["droits"], "manquante": False, "peut_gerer": bool(pack.user), "autre": col["autre"]}}
 
 
 def choix_de(pack, type_id: str, iid: str) -> dict | None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 
 from .. import draw
+from ..collections_pack import lire_jeton
 from ..nodes import BUILTIN
 from .fichiers import IMG_EXTS, _chaines, _polices, nettoyer
 
@@ -23,7 +24,7 @@ def styles_du_type(pack, type_id: str, variantes: list[str] | None = None) -> di
 # --------------------------------------------------------------------------- dépendances
 def _collections(pack, contenu: list) -> dict:
     """Les collections que le type (et ses styles) lit par « $collections.<id> », et celles qui manquent à ce pack."""
-    colls = sorted({s.partition(".")[2] for c in contenu for s in _chaines(nettoyer(c)) if s.startswith("$collections.")})
+    colls = sorted({lire_jeton(s)[0] for c in contenu for s in _chaines(nettoyer(c)) if s.startswith("$collections.")})
     return {"collections": colls, "collections_absentes": [c for c in colls if c not in pack.collections_def]}
 
 
