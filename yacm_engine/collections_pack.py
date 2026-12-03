@@ -1,8 +1,9 @@
 """Collections : des listes de choix NOMMÉES, partagées par plusieurs éléments (énergies, classes, raretés…), que l'utilisateur peut enrichir sans toucher au pack.
 
-    <pack>/collections/<id>.json                          la collection du pack (créateur du pack)
-    <dossier utilisateur du pack>/collections/<id>.json   les écarts de l'utilisateur : ajouts, surcharges, masques, ordre
-    <dossier utilisateur du pack>/images/COLLECTIONS/<id>/  les images ajoutées par l'utilisateur
+    <pack>/collections/<id>.json                                       la collection du pack (créateur du pack)
+    <dossier utilisateur du pack>/collections_utilisateur/<id>.json    les écarts de l'utilisateur : ajouts, surcharges, masques, ordre
+    <dossier utilisateur du pack>/images/COLLECTIONS/<id>/             les images ajoutées par l'utilisateur
+    collections_fichier/<id>.json                                      instantané voyageant dans un fichier .yacmcard / .yacmdeck (voir plus bas)
 
 Fichier du pack : {nom, description, autre, droits: {ajouter, modifier, masquer, supprimer}, entrees: [{valeur, libelle, image, texte}]}
   - `valeur` : identifiant stable (c'est ce que la carte garde) ; `libelle` : nom affiché ; `image` : chemin dans `images/` ; `texte` : texte affiché par une liste de
@@ -11,7 +12,12 @@ Fichier du pack : {nom, description, autre, droits: {ajouter, modifier, masquer,
 
 Un élément (liste d'images, liste de textes) s'y réfère par `options: "$collections.<id>"` : `Pack.token` renvoie alors la liste fusionnée (pack + écarts de l'utilisateur).
 Chaque option fusionnée porte `collection` (l'identifiant), `origine` (« pack » ou « perso »), `modifie` et `masque` : une entrée masquée disparaît des listes de choix
-mais reste dans la liste fusionnée, pour que les cartes qui l'utilisent gardent leur image."""
+mais reste dans la liste fusionnée, pour que les cartes qui l'utilisent gardent leur image.
+
+Un fichier enregistré avec le pack embarqué emporte, pour chaque collection lue par ses cartes, un **instantané** `collections_fichier/<id>.json` : les entrées de l'utilisateur
+(ajoutées ou modifiées) et celles venues d'un autre fichier. À l'ouverture : avec « Utiliser le pack du fichier », l'instantané du pack embarqué l'emporte (la carte est
+exactement celle de l'auteur : c'est la façon de « figer ») ; avec « Utiliser la version installée », l'instantané d'une couche du fichier ne fait que compléter
+(les entrées inconnues ici s'ajoutent, origine « fichier » ; ce qu'on a déjà gagne)."""
 from __future__ import annotations
 
 import json
@@ -21,6 +27,8 @@ from .i18n import tr
 
 DOSSIER = "collections"
 DOSSIER_IMAGES = "COLLECTIONS"
+DOSSIER_UTILISATEUR = "collections_utilisateur"
+DOSSIER_FICHIER = "collections_fichier"
 VALEUR_AUTRE = "autre"
 DROITS = ("ajouter", "modifier", "masquer", "supprimer")
 CHAMPS = ("libelle", "texte", "image")
@@ -63,6 +71,7 @@ def _valider(obj, cid: str) -> dict:
 
 def charger(pack) -> dict[str, dict]:
     """Les collections déclarées par le pack ({id: définition}). Un fichier invalide est ignoré, avec un message dans `pack.errors`."""
+    migrer_ecarts(pack)
     base = Path(pack.dir) / DOSSIER
     res: dict[str, dict] = {}
     for f in sorted(base.glob("*.json")) if base.is_dir() else []:
@@ -79,7 +88,19 @@ def charger(pack) -> dict[str, dict]:
 
 # ------------------------------------------------------------------ écarts de l'utilisateur
 def chemin_delta(pack, cid: str) -> Path | None:
-    return Path(pack.user) / DOSSIER / f"{cid}.json" if pack.user else None
+    return Path(pack.user) / DOSSIER_UTILISATEUR / f"{cid}.json" if pack.user else None
+
+
+def migrer_ecarts(pack) -> None:
+    """Les écarts d'abord rangés dans `collections/` (même nom que les collections du pack : ils s'y confondaient dans un fichier) passent dans `collections_utilisateur/`."""
+    ancien = Path(pack.user) / DOSSIER if pack.user else None
+    for f in sorted(ancien.glob("*.json")) if ancien is not None and ancien.is_dir() else []:
+        cible = Path(pack.user) / DOSSIER_UTILISATEUR / f.name
+        cible.parent.mkdir(parents=True, exist_ok=True)
+        if not cible.exists():
+            f.replace(cible)
+    if ancien is not None and ancien.is_dir() and not any(ancien.iterdir()):
+        ancien.rmdir()
 
 
 def delta_vide() -> dict:
@@ -121,30 +142,56 @@ def ecrire_delta(pack, cid: str, delta: dict) -> None:
     pack.oublier_collections()
 
 
+# ------------------------------------------------------------------ instantanés des fichiers
+def _entrees_fichier(brut) -> list[dict]:
+    """Entrées valides d'un instantané (liste de {valeur, libelle, image?, texte?}) ; ce qui est invalide est ignoré."""
+    vues: set = set()
+    out = []
+    for e in brut if isinstance(brut, list) else []:
+        try:
+            out.append(_entree(e, vues))
+        except ValueError:
+            continue
+    return out
+
+
+def _lire_instantane(chemin: Path) -> list[dict]:
+    try:
+        brut = _lire_json(chemin)
+    except (OSError, ValueError):
+        return []
+    return _entrees_fichier(brut.get("entrees") if isinstance(brut, dict) else None)
+
+
+def lire_instantanes(pack, cid: str) -> tuple[list[dict], list[dict]]:
+    """(entrées de l'instantané du pack embarqué : elles l'emportent, entrées des instantanés des couches du fichier : elles complètent, la couche la plus prioritaire d'abord)."""
+    nom = f"{cid}.json"
+    propres = _lire_instantane(Path(pack.dir) / DOSSIER_FICHIER / nom)
+    couches = [e for couche in pack.layers for e in _lire_instantane(Path(couche) / DOSSIER_FICHIER / nom)]
+    return propres, couches
+
+
 # ------------------------------------------------------------------ fusion
-def _option(cid: str, e: dict, origine: str, modifie: bool, masque: bool) -> dict:
+def _option(cid: str, e: dict, origine: str, modifie: bool) -> dict:
     o = {"valeur": e["valeur"], "libelle": e["libelle"], "texte": e.get("texte", e["libelle"]), "pos": [0, 0],
-         "collection": cid, "origine": origine, "modifie": modifie, "masque": masque}
+         "collection": cid, "origine": origine, "modifie": modifie, "masque": False}
     if e.get("image"):
         o["image"] = e["image"]
     return o
 
 
 def _entrees_pack(cid: str, base: dict, delta: dict) -> list[dict]:
-    droits = base["droits"]
-    sur = delta["surcharges"] if droits["modifier"] else {}
-    masques = set(delta["masques"]) if droits["masquer"] else set()
+    sur = delta["surcharges"] if base["droits"]["modifier"] else {}
     out = []
     for e in base["entrees"]:
         s = {k: str(v) for k, v in (sur.get(e["valeur"]) or {}).items() if k in CHAMPS and v}
-        out.append(_option(cid, {**e, **s}, "pack", bool(s), e["valeur"] in masques))
+        out.append(_option(cid, {**e, **s}, "pack", bool(s)))
     return out
 
 
 def _ajouts(cid: str, base: dict, delta: dict, pris: set) -> list[dict]:
     if not base["droits"]["ajouter"]:
         return []
-    masques = set(delta["masques"]) if base["droits"]["masquer"] else set()
     out = []
     for a in delta["ajouts"]:
         v = str(a["valeur"])
@@ -152,14 +199,35 @@ def _ajouts(cid: str, base: dict, delta: dict, pris: set) -> list[dict]:
             continue
         pris.add(v)
         e = {"valeur": v, "libelle": str(a.get("libelle") or v), **{k: str(a[k]) for k in ("image", "texte") if a.get(k)}}
-        out.append(_option(cid, e, "perso", False, v in masques))
+        out.append(_option(cid, e, "perso", False))
     return out
 
 
-def fusionner(cid: str, base: dict, delta: dict) -> list[dict]:
-    """La liste complète : entrées du pack (avec surcharges), ajouts de l'utilisateur, le tout dans l'ordre demandé, puis le choix « Autre… » s'il y en a un."""
+def _avec_fichier(cid: str, entrees: list[dict], propres: list[dict], couches: list[dict]) -> list[dict]:
+    """Entrées venues d'un fichier : celles du pack embarqué remplacent (ou ajoutent) ; celles des couches du fichier ne font que compléter."""
+    place = {o["valeur"]: i for i, o in enumerate(entrees)}
+    for e in propres:
+        o = _option(cid, e, "fichier", False)
+        if e["valeur"] in place:
+            entrees[place[e["valeur"]]] = o
+        else:
+            place[e["valeur"]] = len(entrees)
+            entrees.append(o)
+    for e in couches:
+        if e["valeur"] not in place:
+            place[e["valeur"]] = len(entrees)
+            entrees.append(_option(cid, e, "fichier", False))
+    return entrees
+
+
+def fusionner(cid: str, base: dict, delta: dict, instantanes: tuple = ([], [])) -> list[dict]:
+    """La liste complète : entrées du pack (avec surcharges), ajouts de l'utilisateur, entrées venues d'un fichier, le tout dans l'ordre demandé, puis le choix « Autre… » s'il y en a un."""
     entrees = _entrees_pack(cid, base, delta)
     entrees += _ajouts(cid, base, delta, {o["valeur"] for o in entrees})
+    entrees = _avec_fichier(cid, entrees, *instantanes)
+    masques = set(delta["masques"]) if base["droits"]["masquer"] else set()
+    for o in entrees:
+        o["masque"] = o["valeur"] in masques
     rang = {v: i for i, v in enumerate(delta["ordre"])}
     entrees.sort(key=lambda o: rang.get(o["valeur"], len(rang)))              # tri stable : ce qui n'est pas dans `ordre` garde sa place, à la suite
     if base["autre"]:
@@ -172,7 +240,7 @@ def resoudre(pack, cid: str) -> dict | None:
     cache = pack._coll_cache
     if cid not in cache:
         base = pack.collections_def.get(cid)
-        cache[cid] = None if base is None else {**{k: base[k] for k in ("id", "nom", "description", "droits", "autre")}, "entrees": fusionner(cid, base, lire_delta(pack, cid))}
+        cache[cid] = None if base is None else {**{k: base[k] for k in ("id", "nom", "description", "droits", "autre")}, "entrees": fusionner(cid, base, lire_delta(pack, cid), lire_instantanes(pack, cid))}
     return cache[cid]
 
 

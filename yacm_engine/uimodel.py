@@ -83,7 +83,7 @@ def instances(pack, type_id: str, tout: bool = False) -> list[dict]:
         res.append({"id": iid, "noeud": node.id, "nom": inst.get("nom") or node.nom, "node": node,
                     "section": ui.get("section"), "has_section": "section" in ui, "ordre": ui.get("ordre", 100 + idx),
                     "libelle": ui.get("libelle"), "champs": champs, "styles": styles, "calque": calque, "_i": idx})
-    _tables_et_saisies(res, graphe)
+    _finitions(res, graphe)
     res.sort(key=lambda r: (r["ordre"], r["_i"]))
     return res
 
@@ -99,6 +99,15 @@ def selecteur_de(inst: dict) -> str | None:
     lien = ((inst.get("entrees") or {}).get("cle") or {})
     lien = lien.get("lien") if isinstance(lien, dict) else None
     return lien[0] if lien else None
+
+
+def _finitions(res: list[dict], graphe: dict) -> None:
+    """Ce qui se règle après la construction des champs : les tables et saisies, et l'autorisation (⚙) de gérer la collection depuis la carte."""
+    _tables_et_saisies(res, graphe)
+    for r in res:
+        if (graphe[r["id"]].get("ui") or {}).get("gestion_collection") is False:
+            for c in r["champs"]:
+                c["gestion_collection"] = False
 
 
 def _tables_et_saisies(res: list[dict], graphe: dict) -> None:

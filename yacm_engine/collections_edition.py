@@ -5,6 +5,7 @@ Chaque opération respecte les `droits` de la collection et lève `ValueError` (
 from __future__ import annotations
 
 import re
+import secrets
 import shutil
 import unicodedata
 from pathlib import Path
@@ -43,11 +44,10 @@ def _slug(texte: str) -> str:
 
 def _valeur_libre(pack, cid: str, libelle: str) -> str:
     pris = {o["valeur"] for o in cp.resoudre(pack, cid)["entrees"]} | {cp.VALEUR_AUTRE}
-    base = f"perso_{_slug(libelle)}"
-    v, k = base, 2
-    while v in pris:
-        v, k = f"{base}_{k}", k + 1
-    return v
+    while True:
+        v = f"perso_{_slug(libelle)}_{secrets.token_hex(3)}"            # un suffixe au hasard : deux installations n'attribuent presque jamais la même valeur, ce qui compte quand un fichier voyage
+        if v not in pris:
+            return v
 
 
 def _copier_image(pack, cid: str, valeur: str, source) -> str:
@@ -127,7 +127,8 @@ def _modifier_surcharge(pack, cid: str, base: dict, delta: dict, valeur: str, ch
 def modifier(pack, cid: str, valeur: str, libelle: str | None = None, texte: str | None = None, image=None) -> None:
     """Change le nom, le texte ou l'image d'une entrée. Une entrée du pack reçoit une surcharge (qu'on peut retirer avec `restaurer`) ; une entrée de l'utilisateur est modifiée."""
     base, delta = _contexte(pack, cid)
-    _courante(pack, cid, valeur)
+    if _courante(pack, cid, valeur)["origine"] == "fichier":
+        raise ValueError(tr("entrée venue d'un fichier : dupliquez-la pour en faire la vôtre, puis modifiez-la"))
     champs = {}
     if libelle is not None:
         if not libelle.strip():

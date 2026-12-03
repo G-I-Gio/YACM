@@ -69,7 +69,7 @@ assert len(noms()) == 3 and "(masquée)" in noms()[1] and "(ajoutée)" in noms()
 def selection(valeur):
     for i in range(dlg.liste.count()):
         if dlg.liste.item(i).data(Qt.UserRole) == valeur: dlg.liste.setCurrentRow(i)
-def actifs(): return {k for k, b in dlg.boutons.items() if b.isEnabled()}
+def actifs(): return {k for k, b in dlg.boutons.items() if b.isEnabled() and k not in ("exporter", "importer")}
 selection("r")
 assert actifs() == {"ajouter", "modifier", "dupliquer", "monter", "descendre", "masquer"}, actifs()      # entrée du pack intacte : ni restaurer ni supprimer
 selection("v")
@@ -83,4 +83,42 @@ dlg._deplacer(-1)
 assert [o["valeur"] for o in pk.collection("symboles")["entrees"]][:3] == ["r", v, "v"]
 assert dlg.modifiee()
 assert dlg.windowTitle().startswith("Collection") and "Symboles" in dlg.windowTitle()
+# --- droits en clair, bouton grisé avec sa raison, export / import
+assert "Vous pouvez" in dlg.droits.text() and "Interdit" not in dlg.droits.text(), dlg.droits.text()
+assert "exporter" in dlg.boutons and "importer" in dlg.boutons
+sortie = tmp / "partage" / "s.yacmlib"
+from PySide6.QtWidgets import QFileDialog, QMessageBox
+QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (str(sortie), ""))
+QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (str(sortie), ""))
+infos = []
+QMessageBox.information = staticmethod(lambda *a, **k: infos.append(a[2]))
+dlg._exporter(); assert sortie.is_file() and infos, infos
+dlg._importer(); assert "ignorée" in infos[-1] and "0 entrée(s) ajoutée(s)" in infos[-1], infos
+
+pk.collection("symboles")["droits"].update(ajouter=False, supprimer=False)                    # le pack retire des droits : la fenêtre le dit et le dit sur le bouton
+dlg2 = CollectionDialog(pk, "symboles", w)
+assert "Interdit par le pack" in dlg2.droits.text() and "ajouter" in dlg2.droits.text().split("Interdit")[1], dlg2.droits.text()
+assert not dlg2.boutons["ajouter"].isEnabled() and dlg2.boutons["ajouter"].toolTip() == "Non autorisé par le pack."
+pk.collection("symboles")["droits"].update(ajouter=True, supprimer=True)
+
+# --- entrée « du fichier » : elle ne se modifie pas, mais se duplique
+pk.collection("symboles")["entrees"].append({"valeur": "f", "libelle": "Figée", "origine": "fichier", "modifie": False, "masque": False})
+dlg3 = CollectionDialog(pk, "symboles", w)
+for i in range(dlg3.liste.count()):
+    if dlg3.liste.item(i).data(Qt.UserRole) == "f": dlg3.liste.setCurrentRow(i)
+on = {k for k, b in dlg3.boutons.items() if b.isEnabled()}
+assert "(du fichier)" in dlg3.liste.currentItem().text() and {"dupliquer", "masquer"} <= on and not {"modifier", "supprimer", "monter", "descendre"} & on, on
+assert "dupliquez" in dlg3.boutons["modifier"].toolTip()
+pk.collection("symboles")["entrees"].pop()
+
+# --- ⚙ : la carte n'offre pas le bouton « … » quand l'élément ne l'autorise pas, ni quand le pack n'autorise rien
+def boutons_carte(): return [b.text() for b in choix_sym().widget.findChildren(QToolButton)]
+assert boutons_carte() == ["…"]
+ui_sym = pk.types["carte_jeu"]["graphe"]["sym"]["ui"]
+ui_sym["gestion_collection"] = False; pk.collections_version += 1                               # (le réglage lui-même est testé dans test_collections_types)
+w.sync_ui(); app.processEvents()
+assert boutons_carte() == [], boutons_carte()
+del ui_sym["gestion_collection"]; pk.collections_version += 1
+w.sync_ui(); app.processEvents()
+assert boutons_carte() == ["…"]
 print("OK")

@@ -117,6 +117,21 @@ def _image_libre(m, r):
     _choix_libre(m, r, "image_libre", "image", "perso")
 
 
+def _gestion_collection(m, r):
+    """Autorise (ou non) l'utilisateur à ouvrir la collection de la liste depuis la carte ; écrit sur l'élément et sur son élément de service."""
+    info = choix_de(m.pack, m.type_id, r["iid"])
+    if not info or not info.get("collection"):
+        raise ValueError("cet élément ne lit pas de collection")
+    for i in {r["iid"], info["cible"]}:
+        ui = m.g[i].setdefault("ui", {})
+        if r["gestion_collection"]:
+            ui.pop("gestion_collection", None)
+        else:
+            ui["gestion_collection"] = False
+        if not ui:
+            m.g[i].pop("ui")
+
+
 def _ordre_champs(m, r):
     iid = r["iid"]
     valides = {l["cle"] for l in libelles_element(m.pack, m.type_id, iid) if l["onglet"] == "contenu"}
@@ -187,7 +202,7 @@ def _verrou(m, r):
 # réglage -> (clés qui le déclenchent, traitement) ; l'ordre est celui de l'application
 _REGLAGES = [
     (("nom",), _nom), (("fixe",), _fixe), (("selecteur",), _selecteur), (("table", "colonne", "saisie"), _table),
-    (("choix",), _choix), (("choix_liste",), _choix_liste), (("texte_libre",), _texte_libre), (("image_libre",), _image_libre), (("ordre_champs",), _ordre_champs), (("etat",), _etat),
+    (("choix",), _choix), (("choix_liste",), _choix_liste), (("texte_libre",), _texte_libre), (("image_libre",), _image_libre), (("gestion_collection",), _gestion_collection), (("ordre_champs",), _ordre_champs), (("etat",), _etat),
     (("libelles",), _libelles), (("emplacement_actif",), _emplacement), (("verrou",), _verrou),
 ]
 _CLES = {c for cles, _ in _REGLAGES for c in cles}
@@ -195,7 +210,7 @@ _CLES = {c for cles, _ in _REGLAGES for c in cles}
 
 def regler_element(pack, type_id: str, iid: str, **reglages) -> None:
     """Change les réglages d'un élément du type personnel. Réglages possibles : `nom`, `fixe` (ce qui est définitif, pour TOUTES les variantes), `verrou`
-    (verrou de calque par défaut, écrit dans chaque variante), `etat`, `emplacement_actif`, `libelles`, `ordre_champs`, `choix`, `choix_liste`, `image_libre`, `texte_libre` (nom du choix « texte libre », vide pour le retirer), `selecteur`,
+    (verrou de calque par défaut, écrit dans chaque variante), `etat`, `emplacement_actif`, `libelles`, `ordre_champs`, `choix`, `choix_liste`, `image_libre`, `texte_libre` (nom du choix « texte libre », vide pour le retirer), `gestion_collection` (faux : pas de bouton « … » vers la collection sur la carte), `selecteur`,
     `table` / `colonne` / `saisie`. Un réglage à None est ignoré. Une version de sécurité est faite d'abord ; une erreur n'écrit rien."""
     inconnus = set(reglages) - _CLES
     if inconnus:

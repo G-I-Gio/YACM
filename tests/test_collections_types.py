@@ -35,7 +35,7 @@ for refus in ({"nom": "X", "collection": "absente"}, {"nom": "X"}):
 
 # --- lecture pour l'engrenage et le résumé
 info = tp.lire_element(pk, nid, i1)["choix"]
-assert info["collection"] == {"id": "couleurs", "nom": "Couleurs", "droits": {"ajouter": True, "modifier": True, "masquer": True, "supprimer": True}, "manquante": False, "peut_gerer": True}
+assert info["collection"] == {"id": "couleurs", "nom": "Couleurs", "droits": {"ajouter": True, "modifier": True, "masquer": True, "supprimer": True}, "manquante": False, "peut_gerer": True, "gestion": True}
 assert [o["valeur"] for o in info["options"]] == ["c", "p"] and info["genre"] == "image" and info["libre"] == "Autre…" and info["options"][0]["apercu"]
 assert tp.lire_element(pk, nid, i2)["choix"]["genre"] == "texte"
 r = tp.resume_element(pk, nid, i1)
@@ -48,6 +48,17 @@ for reglage in ({"choix_liste": [{"libelle": "Z", "fichier": str(ROOT / "exemple
     try: tp.regler_element(pk, nid, i1, **reglage); raise SystemExit("refus attendu")
     except ValueError as exc: assert "collection" in str(exc), exc
 tp.regler_element(pk, nid, i1, nom="Symbole 2")                                         # le reste se règle comme d'habitude
+
+# --- ⚙ « autoriser la gestion depuis la carte » : réglage de l'élément, lu par la carte
+from yacm_engine.uimodel import instances as ui_model
+def champs_i1(): return [c for el in ui_model(pk, nid) if el["id"] in (i1, i1 + "_sel") for c in el["champs"] if c["widget"] == "choix"]
+assert champs_i1() and all("gestion_collection" not in c for c in champs_i1())
+tp.regler_element(pk, nid, i1, gestion_collection=False)
+assert tp.lire_element(pk, nid, i1)["choix"]["collection"]["gestion"] is False and all(c.get("gestion_collection") is False for c in champs_i1()), champs_i1()
+tp.regler_element(pk, nid, i1, gestion_collection=True)
+assert tp.lire_element(pk, nid, i1)["choix"]["collection"]["gestion"] is True and "gestion_collection" not in (pk.types[nid]["graphe"][i1].get("ui") or {}) and all("gestion_collection" not in c for c in champs_i1())
+try: tp.regler_element(pk, nid, "fond", gestion_collection=False); raise SystemExit("refus attendu : élément sans collection")
+except (ValueError, KeyError): pass
 assert pk.types[nid]["graphe"][i1]["nom"] == "Symbole 2"
 
 # --- rendu : une entrée ajoutée par l'utilisateur est choisie sur une carte du type

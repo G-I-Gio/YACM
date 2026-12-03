@@ -224,7 +224,7 @@ class ElementDialog(ListeChoixMixin, QDialog):
             self.reglages["colonne"] = self.colonne.currentText()
         if self.saisie is not None and self.saisie.currentData() != self._info["table"]["saisie"]:
             self.reglages["saisie"] = self.saisie.currentData()
-        if self.editeur_choix is not None and not self._lire_choix():
+        if not self._lire_choix():
             return
         modifies = {cle: champ.text().strip() for cle, (champ, avant) in self.libelles.items() if champ.text().strip() != avant}
         if modifies:

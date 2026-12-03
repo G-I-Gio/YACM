@@ -18,7 +18,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from . import migrations
+from . import collections_fichiers, migrations
 
 SAFE_ID = re.compile(r"[A-Za-z0-9_\-]{1,64}")
 SAFE_VERSION = re.compile(r"[A-Za-z0-9_.+\-]{0,32}")
@@ -224,8 +224,12 @@ def _write(path, contenu: dict, pack, embarque: str, cards: list[dict]) -> None:
         with zipfile.ZipFile(fh, "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr(CONTENU, json.dumps(contenu, ensure_ascii=False, indent=2))
             if embarque != "aucun":
-                for arc, src in pack_files(pack, embarque, cards).items():
+                fichiers = pack_files(pack, embarque, cards)
+                instantanes = collections_fichiers.completer(pack, cards, embarque, fichiers)          # les collections que lisent les cartes voyagent avec elles
+                for arc, src in fichiers.items():
                     zf.write(src, "pack/" + arc)
+                for arc, texte in instantanes.items():
+                    zf.writestr("pack/" + arc, texte)
         fh.flush()
         try:
             os.fsync(fh.fileno())                              # coupure brutale : le fichier est sur le disque avant le remplacement
@@ -329,7 +333,7 @@ def extract_pack(path, dest) -> Path:
 
 
 def extract_assets(path, dest, pack) -> list[str]:
-    """Ressources du pack embarqué que le pack actif n'a pas (images, polices, dégradés), ou qu'il a avec un autre contenu (polices, dégradés seulement) :
+    """Ressources du pack embarqué que le pack actif n'a pas (images, polices, dégradés, instantanés de collections), ou qu'il a avec un autre contenu (polices, dégradés seulement) :
     copiées dans `dest` (couche du fichier, prioritaire). Une image que le pack actif possède déjà n'est jamais copiée, même si son contenu diffère :
     « utiliser la version installée » montre les images installées, « utiliser le pack du fichier » (pack actif = pack embarqué) les images du fichier.
     Renvoie les chemins relatifs copiés."""
@@ -344,7 +348,7 @@ def extract_assets(path, dest, pack) -> list[str]:
                 continue
             rel = info.filename[len("pack/"):]
             parts = rel.split("/")
-            if parts[0] not in ("images", "polices", "degrades") or ".." in parts:
+            if parts[0] not in ("images", "polices", "degrades", collections_fichiers.DOSSIER_FICHIER) or ".." in parts:
                 continue
             data = zf.read(info)
             if any((b / rel).is_file() and (parts[0] == "images" or (b / rel).read_bytes() == data) for b in bases):

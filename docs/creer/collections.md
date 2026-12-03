@@ -41,9 +41,25 @@ Pour qu'une seule valeur pilote une image et un texte, reliez l'entrée `choix` 
 
 ## Ce que fait l'utilisateur
 À côté d'une liste fournie par une collection, le bouton **…** ouvre la fenêtre de la collection : ajouter une entrée (nom, image, texte), la modifier, la dupliquer, la monter ou la descendre, la **masquer**, la supprimer, ou **restaurer** une entrée du pack. Une entrée qu'on vient d'ajouter est choisie sur la carte.
-- Les ajouts et les changements sont écrits dans le dossier de l'utilisateur (`USERDATA/DONNEES/<pack>/collections/<id>.json`, images dans `images/COLLECTIONS/`). Le pack n'est jamais modifié : une mise à jour du pack garde vos entrées.
+- Les ajouts et les changements sont écrits dans le dossier de l'utilisateur (`USERDATA/DONNEES/<pack>/collections_utilisateur/<id>.json`, images dans `images/COLLECTIONS/`). Le pack n'est jamais modifié : une mise à jour du pack garde vos entrées.
 - **Masquer** une entrée la retire des listes de choix, mais les cartes qui l'utilisent la gardent. **Supprimer** ne vaut que pour vos propres entrées, et il est refusé si une carte du projet l'utilise.
 - Une entrée retirée du pack par une mise à jour disparaît ; les cartes qui l'utilisaient affichent alors la première entrée.
 
+## Qui peut modifier quoi : les droits
+Le pack décide, collection par collection (clé `droits`). La fenêtre de la collection l'écrit en clair (« Vous pouvez : … Interdit par le pack : … »), et un bouton grisé dit pourquoi dans son infobulle.
+
+| Droit | Permet à l'utilisateur de… |
+|---|---|
+| `ajouter` | ajouter une entrée, dupliquer, importer des entrées |
+| `modifier` | changer le nom, l'image, le texte et l'ordre des entrées du pack |
+| `masquer` | masquer / afficher une entrée |
+| `supprimer` | supprimer ses propres entrées (celles du pack se masquent) |
+
+Si le pack n'autorise rien, la collection est en lecture seule et le bouton **…** n'apparaît plus sur la carte. Les droits valent aussi pour un fichier écrit à la main.
+
+Dans l'éditeur de type, le réglage ⚙ de l'élément a la case **Autoriser l'utilisateur à gérer la collection depuis la carte**. Décochée, la carte n'a pas de bouton **…** (la collection reste modifiable ailleurs, selon ses droits).
+
 ## Partage
-Un type qui lit une collection reste lié au pack qui la fournit : il ne s'importe pas dans un pack qui n'a pas cette collection. Les entrées ajoutées par l'utilisateur ne voyagent pas encore avec un deck : sur une autre installation, une carte qui choisit une entrée inconnue affiche la première.
+- Avec un deck ou une carte : l'enregistrement emporte les entrées de la collection qu'utilisent les cartes (nom, texte, image). Elles sont figées dans le fichier : « (du fichier) » dans la fenêtre, en lecture seule, qu'on peut dupliquer pour en faire les siennes. Si votre propre entrée porte la même `valeur`, la vôtre prime. Pour figer tout le pack, enregistrez-le « embarqué ».
+- Entre utilisateurs : **Exporter…** écrit vos ajouts, vos modifications et leurs images dans un fichier `.yacmlib` ; **Importer…** les reprend sur une autre installation du même pack. Rien n'est remplacé : une entrée déjà présente est ignorée, et les droits du pack s'appliquent.
+- Un type qui lit une collection reste lié au pack qui la fournit : il ne s'importe pas dans un pack qui n'a pas cette collection.

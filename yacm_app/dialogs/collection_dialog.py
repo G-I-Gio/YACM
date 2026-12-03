@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayo
                                QMessageBox, QPushButton, QVBoxLayout)
 
 from yacm_engine import collections_edition as ce
+from yacm_engine import collections_partage as cs
 from yacm_engine.i18n import tr
 
 
@@ -86,6 +87,10 @@ class CollectionDialog(QDialog):
             d.setWordWrap(True)
             d.setObjectName("muted")
             lay.addWidget(d)
+        self.droits = QLabel(self._ligne_droits(col["droits"]))
+        self.droits.setWordWrap(True)
+        self.droits.setToolTip(tr("Ce que le créateur du pack autorise sur cette collection. Il peut le changer dans le fichier de la collection."))
+        lay.addWidget(self.droits)
         self.filtre = QLineEdit()
         self.filtre.setPlaceholderText(tr("Rechercher…"))
         self.filtre.textChanged.connect(self._remplir)
@@ -119,7 +124,21 @@ class CollectionDialog(QDialog):
             col.addWidget(b)
             self.boutons[cle] = b
         col.addStretch(1)
+        if self.pack.user:
+            for cle, texte, action in (("exporter", tr("Exporter…"), self._exporter), ("importer", tr("Importer…"), self._importer)):
+                b = QPushButton(texte)
+                b.clicked.connect(lambda _=False, a=action: a())
+                col.addWidget(b)
+                self.boutons[cle] = b
         return col
+
+    @staticmethod
+    def _ligne_droits(droits: dict) -> str:
+        """Les droits de l'utilisateur, en clair : « Autorisé : … — Interdit : … »."""
+        noms = (("ajouter", tr("ajouter")), ("modifier", tr("modifier")), ("masquer", tr("masquer")), ("supprimer", tr("supprimer")))
+        oui = [n for k, n in noms if droits[k]]
+        non = [n for k, n in noms if not droits[k]]
+        return tr("Vous pouvez : {oui}.", oui=", ".join(oui)) if not non else (tr("Vous pouvez : {oui}. Interdit par le pack : {non}.", oui=", ".join(oui), non=", ".join(non)) if oui else tr("Collection en lecture seule : le pack n'autorise aucune modification."))
 
     def _remplir(self, *_) -> None:
         """Remplit la liste (filtrée par la recherche) en gardant la sélection."""
@@ -142,7 +161,7 @@ class CollectionDialog(QDialog):
 
     @staticmethod
     def _texte(o: dict) -> str:
-        marques = [tr("ajoutée")] if o["origine"] == "perso" else []
+        marques = [tr("ajoutée")] if o["origine"] == "perso" else [tr("du fichier")] if o["origine"] == "fichier" else []
         marques += [tr("modifiée")] if o["modifie"] else []
         marques += [tr("masquée")] if o["masque"] else []
         return o["libelle"] + (f"   ({', '.join(marques)})" if marques else "")
@@ -161,19 +180,38 @@ class CollectionDialog(QDialog):
         b = self.boutons
         b["ajouter"].setEnabled(droits["ajouter"])
         b["dupliquer"].setEnabled(o is not None and droits["ajouter"])
-        b["modifier"].setEnabled(o is not None and (o["origine"] == "perso" or droits["modifier"]))
-        b["monter"].setEnabled(o is not None and droits["modifier"] and not self.filtre.text().strip())
+        propre = o is not None and o["origine"] != "fichier"                      # une entrée du fichier de la carte ne se modifie pas : on la duplique
+        b["modifier"].setEnabled(propre and (o["origine"] == "perso" or droits["modifier"]))
+        b["monter"].setEnabled(propre and droits["modifier"] and not self.filtre.text().strip())
         b["descendre"].setEnabled(b["monter"].isEnabled())
         b["masquer"].setEnabled(o is not None and droits["masquer"])
         b["masquer"].setText(tr("Afficher") if o is not None and o["masque"] else tr("Masquer"))
         b["restaurer"].setEnabled(o is not None and o["origine"] == "pack" and (o["modifie"] or o["masque"]))
         b["supprimer"].setEnabled(o is not None and o["origine"] == "perso" and droits["supprimer"])
+        self._infobulles(droits, o)
         self.aide.setText(self._aide(o))
+
+    def _infobulles(self, droits: dict, o: dict | None) -> None:
+        """Un bouton grisé dit pourquoi : droit refusé par le pack, ou entrée du fichier."""
+        refus = tr("Non autorisé par le pack.")
+        for cle in ("ajouter", "dupliquer", "modifier", "monter", "descendre", "masquer", "supprimer"):
+            droit = {"dupliquer": "ajouter", "monter": "modifier", "descendre": "modifier"}.get(cle, cle)
+            if not droits[droit]:
+                tip = refus
+            elif o is not None and o["origine"] == "fichier" and cle in ("modifier", "monter", "descendre", "supprimer"):
+                tip = tr("Entrée du fichier de la carte : dupliquez-la pour la modifier.")
+            elif cle == "supprimer" and o is not None and o["origine"] == "pack":
+                tip = tr("Une entrée du pack se masque, elle ne se supprime pas.")
+            else:
+                tip = ""
+            self.boutons[cle].setToolTip(tip)
 
     @staticmethod
     def _aide(o: dict | None) -> str:
         if o is None:
             return tr("Les cartes gardent la valeur choisie : modifier une entrée met à jour toutes les cartes qui l'utilisent.")
+        if o["origine"] == "fichier":
+            return tr("Entrée enregistrée dans le fichier ouvert : elle y reste figée. « Dupliquer » en fait une entrée à vous.")
         if o["origine"] == "pack":
             return tr("Entrée du pack : vous pouvez la modifier ou la masquer ; « Restaurer » lui rend ses valeurs d'origine.")
         return tr("Entrée ajoutée par vous : elle reste dans vos données lors d'une mise à jour du pack.")
@@ -234,6 +272,29 @@ class CollectionDialog(QDialog):
         rep = QMessageBox.question(self, self.windowTitle(), tr("Supprimer « {n} » ? Les cartes qui l'utilisent afficheront la première entrée de la liste.", n=o["libelle"]))
         if rep == QMessageBox.Yes:
             self._faire(lambda: ce.supprimer(self.pack, self.cid, o["valeur"], self._utilisees() if self._utilisees else ()))
+
+    def _exporter(self) -> None:
+        f, _ = QFileDialog.getSaveFileName(self, tr("Exporter la collection"), self.cid + cs.EXT, tr("Collection YACM (*{e})", e=cs.EXT))
+        if not f:
+            return
+        try:
+            cs.exporter(self.pack, self.cid, f)
+        except (ValueError, OSError) as exc:
+            QMessageBox.warning(self, self.windowTitle(), str(exc))
+            return
+        QMessageBox.information(self, self.windowTitle(), tr("Collection exportée : vos entrées et vos modifications."))
+
+    def _importer(self) -> None:
+        f, _ = QFileDialog.getOpenFileName(self, tr("Importer une collection"), "", tr("Collection YACM (*{e})", e=cs.EXT))
+        if not f:
+            return
+        try:
+            r = cs.importer(self.pack, f)
+        except (ValueError, OSError) as exc:
+            QMessageBox.warning(self, self.windowTitle(), str(exc))
+            return
+        self._remplir()
+        QMessageBox.information(self, self.windowTitle(), tr("{a} entrée(s) ajoutée(s), {m} modifiée(s), {i} déjà présente(s) ignorée(s).", a=r["ajoutees"], m=r["modifiees"], i=r["ignorees"]))
 
     def _selectionner(self, valeur: str | None) -> None:
         for i in range(self.liste.count()):

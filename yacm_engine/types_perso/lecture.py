@@ -90,12 +90,14 @@ def _choix_collection(pack, cible: str, jeton: str, genre: str) -> dict:
 
 
 def choix_de(pack, type_id: str, iid: str) -> dict | None:
-    """Les choix d'une liste, qu'ils soient écrits dans l'élément (`_choix_de`) ou fournis par une collection du pack (clé `collection`)."""
+    """Les choix d'une liste, qu'ils soient écrits dans l'élément (`_choix_de`) ou fournis par une collection du pack (clé `collection`, avec `gestion` : la carte peut-elle l'ouvrir ?)."""
     g = pack.types[type_id]["graphe"]
     cible = _aide(g, iid, "_sel", "texte_choix") or (iid if g[iid].get("noeud") in ("image_choix", "texte_choix") else None)
     brut = ((g.get(cible) or {}).get("entrees") or {}).get("options")
     if isinstance(brut, str) and brut.startswith("$collections."):
-        return _choix_collection(pack, cible, brut, "image" if g[cible]["noeud"] == "image_choix" else "texte")
+        res = _choix_collection(pack, cible, brut, "image" if g[cible]["noeud"] == "image_choix" else "texte")
+        res["collection"]["gestion"] = (g[iid].get("ui") or {}).get("gestion_collection") is not False
+        return res
     return _choix_de(pack, type_id, iid)
 
 

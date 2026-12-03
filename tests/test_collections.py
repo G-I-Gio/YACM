@@ -60,18 +60,18 @@ assert pixel(rendu(pk, sym="r", txt="r"), 150, 50) == "#ff0000"
 
 # --- ajout de l'utilisateur
 v = ce.ajouter(pk, "symboles", "Étoile Bleue", image=png("etoile.png", "#0000ff"))
-assert v == "perso_etoile_bleue", v
+assert v.startswith("perso_etoile_bleue_") and len(v) == len("perso_etoile_bleue_") + 6, v
 o = pk.token("$collections.symboles")
 assert [x["valeur"] for x in o] == ["r", "v", v, "autre"] and o[2]["origine"] == "perso", o
 assert pixel(rendu(pk, sym=v, txt=v), 50, 50) == "#0000ff"                         # visible dans le rendu, sans recharger le pack
 assert pk.abspath(o[2]["image"]).is_file() and str(user) in str(pk.abspath(o[2]["image"]))
 assert not (dossier / "images" / "COLLECTIONS").exists()                          # le pack n'est jamais modifié
-assert (user / "collections" / "symboles.json").is_file()
+assert (user / "collections_utilisateur" / "symboles.json").is_file()
 assert pk.collections_version > 0
 pk2 = ouvre(dossier, user)                                                         # persistance : une autre ouverture retrouve l'ajout
 assert [x["valeur"] for x in pk2.token("$collections.symboles")] == ["r", "v", v, "autre"]
 double = ce.ajouter(pk, "symboles", "Étoile Bleue")
-assert double != v and double == "perso_etoile_bleue_2"                             # valeurs toujours uniques
+assert double != v and double.startswith("perso_etoile_bleue_")                   # valeurs toujours uniques
 ce.supprimer(pk, "symboles", double)
 
 # --- surcharge d'une entrée du pack, restauration
@@ -126,7 +126,7 @@ for refus in (lambda: ce.ajouter(p2, "symboles", "x"), lambda: ce.modifier(p2, "
               lambda: ce.deplacer(p2, "symboles", "r", 1), lambda: ce.dupliquer(p2, "symboles", "r")):
     try: refus(); raise SystemExit("droit refusé attendu")
     except ValueError: pass
-(u2 / "collections").mkdir(); (u2 / "collections" / "symboles.json").write_text(json.dumps({"ajouts": [{"valeur": "x", "libelle": "X"}], "masques": ["r"], "surcharges": {"r": {"libelle": "Z"}}}), encoding="utf-8")
+(u2 / "collections_utilisateur").mkdir(); (u2 / "collections_utilisateur" / "symboles.json").write_text(json.dumps({"ajouts": [{"valeur": "x", "libelle": "X"}], "masques": ["r"], "surcharges": {"r": {"libelle": "Z"}}}), encoding="utf-8")
 p2 = ouvre(d2, u2)                                                                   # un fichier écrit à la main ne contourne pas les droits
 assert [(x["valeur"], x["libelle"], x["masque"]) for x in p2.token("$collections.symboles")] == [("r", "Rouge", False), ("v", "Vert", False), ("autre", "Autre…", False)]
 # sans choix « Autre » et sans dossier utilisateur

@@ -27,7 +27,10 @@ def bouton_gerer(choix, options: list) -> QToolButton | None:
     """Le bouton qui ouvre la fenêtre de la collection (None si la liste n'en vient pas, ou si le pack n'a pas de dossier utilisateur pour les écarts)."""
     cid = collection_de(options)
     pack = choix.ctx.data.pack
-    if cid is None or not pack.user:
+    if cid is None or not pack.user or choix.ctx.spec.get("gestion_collection") is False:
+        return None
+    droits = pack.collection(cid)["droits"] if pack.collection(cid) else {}
+    if not any(droits.values()):                                              # le pack n'autorise rien : le bouton ne servirait qu'à lire
         return None
     b = QToolButton()
     b.setText("…")

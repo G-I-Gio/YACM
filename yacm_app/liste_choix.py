@@ -34,7 +34,7 @@ class ListeChoixMixin:
     def _section_liste(self, lay, info) -> None:
         """La liste des choix (éditeur partagé avec la fenêtre d'ajout), puis le choix « Autre… »."""
         self._genre = (info.get("choix") or {}).get("genre")
-        self.editeur_choix = self.texte_libre = None
+        self.editeur_choix = self.texte_libre = self.gestion = None
         if (info.get("choix") or {}).get("collection"):
             self._section_collection(lay, info["choix"])
         elif info.get("choix"):
@@ -58,6 +58,10 @@ class ListeChoixMixin:
             b = QPushButton(tr("Gérer la collection…"))
             b.clicked.connect(lambda: self._gerer_collection(col["id"]))
             lay.addWidget(b)
+            self.gestion = QCheckBox(tr("Autoriser l'utilisateur à gérer la collection depuis la carte (bouton « … »)"))
+            self.gestion.setChecked(col.get("gestion", True))
+            self.gestion.setToolTip(tr("Décoché : le bouton « … » n'apparaît pas sur la carte. Les droits de la collection (ajouter, modifier…) se règlent dans le pack."))
+            lay.addWidget(self.gestion)
 
     def _gerer_collection(self, cid: str) -> None:
         from .dialogs.collection_dialog import CollectionDialog
@@ -66,7 +70,11 @@ class ListeChoixMixin:
             CollectionDialog(data.pack, cid, self).exec()
 
     def _lire_choix(self) -> bool:
-        """Range dans `reglages` la liste des choix et le choix « Autre… » ; faux (avec un message) si un choix n'a pas de nom."""
+        """Range dans `reglages` la liste des choix, le choix « Autre… » et l'autorisation de gérer la collection ; faux (avec un message) si un choix n'a pas de nom."""
+        if self.gestion is not None and self.gestion.isChecked() != self._info["choix"]["collection"].get("gestion", True):
+            self.reglages["gestion_collection"] = self.gestion.isChecked()
+        if self.editeur_choix is None:
+            return True
         if not self.editeur_choix.noms_valides():
             QMessageBox.warning(self, tr("Réglages de l'élément"), tr("Chaque choix doit avoir un nom."))
             return False
