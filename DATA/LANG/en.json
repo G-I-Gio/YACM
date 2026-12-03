@@ -1321,8 +1321,6 @@
     "Collection en lecture seule : le pack n'autorise aucune modification.": "Read-only collection: the pack allows no changes.",
     "Collection exportée : vos entrées et vos modifications.": "Collection exported: your entries and your changes.",
     "Décoché : le bouton « … » n'apparaît pas sur la carte. Les droits de la collection (ajouter, modifier…) se règlent dans le pack.": "Unchecked: the \"…\" button does not appear on the card. The collection's rights (add, edit…) are set in the pack.",
-    "Entrée du fichier de la carte : dupliquez-la pour la modifier.": "Entry from the card file: duplicate it to edit it.",
-    "Entrée enregistrée dans le fichier ouvert : elle y reste figée. « Dupliquer » en fait une entrée à vous.": "Entry saved in the open file: it stays frozen there. \"Duplicate\" makes it your own entry.",
     "Exporter la collection": "Export the collection",
     "Importer une collection": "Import a collection",
     "Non autorisé par le pack.": "Not allowed by the pack.",
@@ -1340,7 +1338,12 @@
     "entrée venue d'un fichier : dupliquez-la pour en faire la vôtre, puis modifiez-la": "entry from a file: duplicate it to make it yours, then edit it",
     "format de collection non reconnu": "unrecognised collection format",
     "rien à exporter : vous n'avez rien ajouté ni modifié dans cette collection": "nothing to export: you have not added or changed anything in this collection",
-    "{a} entrée(s) ajoutée(s), {m} modifiée(s), {i} déjà présente(s) ignorée(s).": "{a} entry(ies) added, {m} modified, {i} already present and ignored."
+    "{a} entrée(s) ajoutée(s), {m} modifiée(s), {i} déjà présente(s) ignorée(s).": "{a} entry(ies) added, {m} modified, {i} already present and ignored.",
+    "Importer dans ma collection": "Import into my collection",
+    "Tout importer du fichier": "Import everything from the file",
+    "Entrée enregistrée dans le fichier ouvert : elle y reste figée. « Importer dans ma collection » en fait une entrée à vous, sous le même nom interne : les cartes ne changent pas.": "Entry saved in the open file: it stays frozen there. \"Import into my collection\" makes it your own entry under the same internal name: the cards do not change.",
+    "Entrée du fichier de la carte : importez-la dans votre collection (ou dupliquez-la) pour la modifier.": "Entry from the card file: import it into your collection (or duplicate it) to edit it.",
+    "{n} entrée(s) importée(s) dans votre collection : elles y restent quand le fichier est fermé.": "{n} entry(ies) imported into your collection: they stay there when the file is closed."
   },
   "Enregistrer le projet": "Save project",
   "Avancé": "Advanced",

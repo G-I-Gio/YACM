@@ -76,6 +76,12 @@ for mode in ("minimal", "complet"):
     except ValueError: pass
     copie = ce.dupliquer(dest.pack, "symboles", v)                                              # on l'adopte : elle devient la vôtre
     assert next(o for o in dest.pack.token("$collections.symboles") if o["valeur"] == copie)["origine"] == "perso" and pixel(rendu(dest.pack, copie)) == "#0000ff"
+    assert ce.adopter(dest.pack, "symboles", [v]) == 1                                          # « Importer dans ma collection » : même valeur, donc la carte du fichier ne change pas
+    o = next(o for o in dest.pack.token("$collections.symboles") if o["valeur"] == v)
+    assert o["origine"] == "perso" and o["libelle"] == "Étoile" and pixel(rendu(dest.pack, v)) == "#0000ff" and [x["valeur"] for x in dest.pack.token("$collections.symboles")].count(v) == 1
+    assert ce.adopter(dest.pack, "symboles") == 0                                               # rien d'autre à reprendre
+    ce.supprimer(dest.pack, "symboles", v)                                                      # reprise annulée : l'entrée du fichier réapparaît
+    assert next(o for o in dest.pack.token("$collections.symboles") if o["valeur"] == v)["origine"] == "fichier"
     ce.masquer(dest.pack, "symboles", v)
     assert next(o for o in dest.pack.token("$collections.symboles") if o["valeur"] == v)["masque"]
     ce.masquer(dest.pack, "symboles", v, False)

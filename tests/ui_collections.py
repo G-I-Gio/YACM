@@ -108,7 +108,11 @@ for i in range(dlg3.liste.count()):
     if dlg3.liste.item(i).data(Qt.UserRole) == "f": dlg3.liste.setCurrentRow(i)
 on = {k for k, b in dlg3.boutons.items() if b.isEnabled()}
 assert "(du fichier)" in dlg3.liste.currentItem().text() and {"dupliquer", "masquer"} <= on and not {"modifier", "supprimer", "monter", "descendre"} & on, on
-assert "dupliquez" in dlg3.boutons["modifier"].toolTip()
+assert "adopter" in on
+assert "importez" in dlg3.boutons["modifier"].toolTip()
+selection_r = [i for i in range(dlg3.liste.count()) if dlg3.liste.item(i).data(Qt.UserRole) == "r"][0]
+dlg3.liste.setCurrentRow(selection_r)
+assert not dlg3.boutons["adopter"].isEnabled(), "une entrée du pack ne s'importe pas"
 pk.collection("symboles")["entrees"].pop()
 
 # --- ⚙ : la carte n'offre pas le bouton « … » quand l'élément ne l'autorise pas, ni quand le pack n'autorise rien

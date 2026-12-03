@@ -118,7 +118,8 @@ class CollectionDialog(QDialog):
         self.boutons: dict[str, QPushButton] = {}
         for cle, texte, action in (("ajouter", tr("＋ Ajouter…"), self._ajouter), ("modifier", tr("Modifier…"), self._modifier), ("dupliquer", tr("Dupliquer"), self._dupliquer),
                                    ("monter", tr("▲ Monter"), lambda: self._deplacer(-1)), ("descendre", tr("▼ Descendre"), lambda: self._deplacer(1)),
-                                   ("masquer", tr("Masquer"), self._masquer), ("restaurer", tr("Restaurer"), self._restaurer), ("supprimer", tr("Supprimer"), self._supprimer)):
+                                   ("masquer", tr("Masquer"), self._masquer), ("restaurer", tr("Restaurer"), self._restaurer), ("supprimer", tr("Supprimer"), self._supprimer),
+                                   ("adopter", tr("Importer dans ma collection"), self._adopter), ("adopter_tout", tr("Tout importer du fichier"), lambda: self._adopter(True))):
             b = QPushButton(texte)
             b.clicked.connect(lambda _=False, a=action: a())
             col.addWidget(b)
@@ -188,18 +189,28 @@ class CollectionDialog(QDialog):
         b["masquer"].setText(tr("Afficher") if o is not None and o["masque"] else tr("Masquer"))
         b["restaurer"].setEnabled(o is not None and o["origine"] == "pack" and (o["modifie"] or o["masque"]))
         b["supprimer"].setEnabled(o is not None and o["origine"] == "perso" and droits["supprimer"])
+        self._etat_adoption(o, droits)
         self._infobulles(droits, o)
         self.aide.setText(self._aide(o))
+
+    def _etat_adoption(self, o: dict | None, droits: dict) -> None:
+        """Les boutons d'import n'existent que si le fichier ouvert apporte des entrées ; « Importer » vaut pour l'entrée choisie, « Tout importer » pour toutes."""
+        n = sum(e.get("origine") == "fichier" for e in self.pack.collection(self.cid)["entrees"])
+        b = self.boutons
+        b["adopter"].setVisible(n > 0)
+        b["adopter_tout"].setVisible(n > 1)
+        b["adopter"].setEnabled(o is not None and o["origine"] == "fichier" and droits["ajouter"])
+        b["adopter_tout"].setEnabled(n > 1 and droits["ajouter"])
 
     def _infobulles(self, droits: dict, o: dict | None) -> None:
         """Un bouton grisé dit pourquoi : droit refusé par le pack, ou entrée du fichier."""
         refus = tr("Non autorisé par le pack.")
-        for cle in ("ajouter", "dupliquer", "modifier", "monter", "descendre", "masquer", "supprimer"):
-            droit = {"dupliquer": "ajouter", "monter": "modifier", "descendre": "modifier"}.get(cle, cle)
+        for cle in ("ajouter", "adopter", "adopter_tout", "dupliquer", "modifier", "monter", "descendre", "masquer", "supprimer"):
+            droit = {"dupliquer": "ajouter", "adopter": "ajouter", "adopter_tout": "ajouter", "monter": "modifier", "descendre": "modifier"}.get(cle, cle)
             if not droits[droit]:
                 tip = refus
             elif o is not None and o["origine"] == "fichier" and cle in ("modifier", "monter", "descendre", "supprimer"):
-                tip = tr("Entrée du fichier de la carte : dupliquez-la pour la modifier.")
+                tip = tr("Entrée du fichier de la carte : importez-la dans votre collection (ou dupliquez-la) pour la modifier.")
             elif cle == "supprimer" and o is not None and o["origine"] == "pack":
                 tip = tr("Une entrée du pack se masque, elle ne se supprime pas.")
             else:
@@ -211,7 +222,7 @@ class CollectionDialog(QDialog):
         if o is None:
             return tr("Les cartes gardent la valeur choisie : modifier une entrée met à jour toutes les cartes qui l'utilisent.")
         if o["origine"] == "fichier":
-            return tr("Entrée enregistrée dans le fichier ouvert : elle y reste figée. « Dupliquer » en fait une entrée à vous.")
+            return tr("Entrée enregistrée dans le fichier ouvert : elle y reste figée. « Importer dans ma collection » en fait une entrée à vous, sous le même nom interne : les cartes ne changent pas.")
         if o["origine"] == "pack":
             return tr("Entrée du pack : vous pouvez la modifier ou la masquer ; « Restaurer » lui rend ses valeurs d'origine.")
         return tr("Entrée ajoutée par vous : elle reste dans vos données lors d'une mise à jour du pack.")
@@ -272,6 +283,14 @@ class CollectionDialog(QDialog):
         rep = QMessageBox.question(self, self.windowTitle(), tr("Supprimer « {n} » ? Les cartes qui l'utilisent afficheront la première entrée de la liste.", n=o["libelle"]))
         if rep == QMessageBox.Yes:
             self._faire(lambda: ce.supprimer(self.pack, self.cid, o["valeur"], self._utilisees() if self._utilisees else ()))
+
+    def _adopter(self, tout: bool = False) -> None:
+        v = self._valeur()
+        if not tout and not v:
+            return
+        n = []
+        if self._faire(lambda: n.append(ce.adopter(self.pack, self.cid, None if tout else [v]))):
+            QMessageBox.information(self, self.windowTitle(), tr("{n} entrée(s) importée(s) dans votre collection : elles y restent quand le fichier est fermé.", n=n[0]))
 
     def _exporter(self) -> None:
         f, _ = QFileDialog.getSaveFileName(self, tr("Exporter la collection"), self.cid + cs.EXT, tr("Collection YACM (*{e})", e=cs.EXT))

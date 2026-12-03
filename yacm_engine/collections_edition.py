@@ -199,6 +199,25 @@ def dupliquer(pack, cid: str, valeur: str) -> str:
     return nouveau
 
 
+def adopter(pack, cid: str, valeurs=None) -> int:
+    """Reprend dans les entrées de l'utilisateur celles que le fichier ouvert apporte (`valeurs` : lesquelles, toutes par défaut), sous la MÊME valeur : les cartes du fichier
+    gardent leur choix et l'entrée reste là quand le fichier est fermé. Renvoie le nombre d'entrées reprises (celles de l'utilisateur ne sont pas touchées)."""
+    base, delta = _contexte(pack, cid)
+    _droit(base, "ajouter", tr("cette collection n'accepte pas de nouvelle entrée"))
+    choisies = [o for o in pack.collection(cid)["entrees"] if o.get("origine") == "fichier" and (valeurs is None or o["valeur"] in valeurs)]
+    for o in choisies:
+        entree = {"valeur": o["valeur"], "libelle": o["libelle"]}
+        if o.get("texte") and o["texte"] != o["libelle"]:
+            entree["texte"] = o["texte"]
+        src = pack.abspath(o["image"]) if o.get("image") else None
+        if src is not None and src.is_file():
+            entree["image"] = _copier_image(pack, cid, o["valeur"], src)
+        delta["ajouts"].append(entree)
+    if choisies:
+        cp.ecrire_delta(pack, cid, delta)
+    return len(choisies)
+
+
 def deplacer(pack, cid: str, valeur: str, sens: int) -> None:
     """Monte (`sens` = -1) ou descend (+1) l'entrée d'un cran ; sans effet aux extrémités."""
     base, delta = _contexte(pack, cid)

@@ -1322,8 +1322,6 @@
     "Collection en lecture seule : le pack n'autorise aucune modification.": "Colección de solo lectura: el pack no permite ninguna modificación.",
     "Collection exportée : vos entrées et vos modifications.": "Colección exportada: tus entradas y tus modificaciones.",
     "Décoché : le bouton « … » n'apparaît pas sur la carte. Les droits de la collection (ajouter, modifier…) se règlent dans le pack.": "Sin marcar: el botón «…» no aparece en la carta. Los derechos de la colección (añadir, modificar…) se definen en el pack.",
-    "Entrée du fichier de la carte : dupliquez-la pour la modifier.": "Entrada del archivo de la carta: duplícala para modificarla.",
-    "Entrée enregistrée dans le fichier ouvert : elle y reste figée. « Dupliquer » en fait une entrée à vous.": "Entrada guardada en el archivo abierto: queda fija allí. «Duplicar» la convierte en una entrada tuya.",
     "Exporter la collection": "Exportar la colección",
     "Importer une collection": "Importar una colección",
     "Non autorisé par le pack.": "No permitido por el pack.",
@@ -1341,6 +1339,11 @@
     "entrée venue d'un fichier : dupliquez-la pour en faire la vôtre, puis modifiez-la": "entrada procedente de un archivo: duplícala para hacerla tuya y luego modifícala",
     "format de collection non reconnu": "formato de colección no reconocido",
     "rien à exporter : vous n'avez rien ajouté ni modifié dans cette collection": "nada que exportar: no has añadido ni modificado nada en esta colección",
-    "{a} entrée(s) ajoutée(s), {m} modifiée(s), {i} déjà présente(s) ignorée(s).": "{a} entrada(s) añadida(s), {m} modificada(s), {i} ya presente(s) ignorada(s)."
+    "{a} entrée(s) ajoutée(s), {m} modifiée(s), {i} déjà présente(s) ignorée(s).": "{a} entrada(s) añadida(s), {m} modificada(s), {i} ya presente(s) ignorada(s).",
+    "Importer dans ma collection": "Importar a mi colección",
+    "Tout importer du fichier": "Importar todo del archivo",
+    "Entrée enregistrée dans le fichier ouvert : elle y reste figée. « Importer dans ma collection » en fait une entrée à vous, sous le même nom interne : les cartes ne changent pas.": "Entrada guardada en el archivo abierto: queda fija allí. «Importar a mi colección» la convierte en una entrada tuya con el mismo nombre interno: las cartas no cambian.",
+    "Entrée du fichier de la carte : importez-la dans votre collection (ou dupliquez-la) pour la modifier.": "Entrada del archivo de la carta: impórtala a tu colección (o duplícala) para modificarla.",
+    "{n} entrée(s) importée(s) dans votre collection : elles y restent quand le fichier est fermé.": "{n} entrada(s) importada(s) a tu colección: se quedan allí cuando se cierra el archivo."
   }
 }
