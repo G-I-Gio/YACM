@@ -1023,3 +1023,14 @@ Premier lot du chantier « le logiciel et le pack en plusieurs langues » (angla
 
 ### Correctif : fichier avec un type personnel absent (05/12)
 - Un deck ou une carte faits avec un type personnel d'un autre ordinateur, ouverts avec le même pack installé, ne trouvaient pas leur type (le pack installé passait avant celui du fichier). L'ouverture le détecte et propose « Utiliser le pack du fichier » (lecture seule) ou « Importer le type dans mes types » : le type devient un de vos types personnels avec son identifiant d'origine (les cartes le retrouvent), et une collection qu'il lit et que le pack n'a pas est recréée si le pack est modifiable. Test : `tests/test_types_absents.py`.
+
+## Conteneur de blocs : liste homogène (05/12, branche bibliothèques dynamiques, lot 2)
+- Nouveau nœud `conteneur_blocs` : des blocs répétables (instances `{id, modele, actif, valeurs}` rangées dans une seule valeur de la carte), chacun décrit par un modèle JSON du type (lignes de champs : texte, texte riche, symboles d'une collection, séparateur). Mesure puis placement : taille de texte commune, modes compact / centré / réparti, avertissement de débordement, poignée de sélection par bloc.
+- Éditeur : cadre par bloc (actif, monter, descendre, dupliquer, supprimer), ajout, symboles à icônes, « Comme sur la carte » ; une étape d'historique par opération, une frappe continue = une étape.
+- Recettes « Liste de descriptions (blocs répétables) » et « Liste d'attaques (symboles d'une collection) ». Les collections lues par les modèles voyagent avec le fichier ; une entrée utilisée dans un bloc ne peut pas être supprimée.
+- `Ctx.resoudre` (API des nœuds) lit un jeton ou un lien. Test : `tests/ui_conteneur_blocs.py`.
+
+### Correctifs après essais (05/12)
+- Import d'un type embarqué : la collection recréée reçoit aussi les entrées et les images que le fichier emporte (elle restait vide).
+- Conteneur de blocs : une zone sans bloc reste sélectionnable et réglable sur la carte ; l'éditeur porte le nom de l'élément et dit qu'il n'y a pas de bloc.
+- Recette « Rangée de symboles d'une collection » : la zone de départ ne dépasse plus 80 px de haut (elle reprenait la taille d'une grande image).

@@ -15,8 +15,19 @@ def valeurs_utilisees(data, carte_ouverte: dict) -> set:
             cartes.append(data.load_card(f))
         except (OSError, ValueError):
             continue
-    valeurs = [v for c in cartes for v in (c.get("valeurs") or {}).values()]
-    return {v for x in valeurs for v in (x if isinstance(x, list) else [x]) if isinstance(v, str)}      # une liste de symboles compte chacun de ses symboles
+    return {v for c in cartes for x in (c.get("valeurs") or {}).values() for v in _chaines(x)}
+
+
+def _chaines(x):
+    """Les textes d'une valeur de carte, même rangés dans une liste de symboles ou dans les blocs d'un conteneur (listes et dictionnaires imbriqués)."""
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, list):
+        for y in x:
+            yield from _chaines(y)
+    elif isinstance(x, dict):
+        for y in x.values():
+            yield from _chaines(y)
 
 
 def collection_de(options: list) -> str | None:

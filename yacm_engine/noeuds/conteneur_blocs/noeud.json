@@ -1,0 +1,65 @@
+{
+  "noeud": "conteneur_blocs",
+  "api": 1,
+  "nom": "Conteneur de blocs",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "blocs": {
+      "type": "LISTE",
+      "defaut": [],
+      "widget": "perso",
+      "perso": "blocs",
+      "expose": "contenu",
+      "libelle": "{nom}"
+    },
+    "modeles": {
+      "type": "ANY",
+      "defaut": {}
+    },
+    "contexte": {
+      "type": "ANY",
+      "defaut": {}
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": null,
+      "calque": {}
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "$defauts.police",
+      "expose": "style",
+      "widget": "police",
+      "libelle": "{nom}"
+    },
+    "mode": {
+      "type": "TEXTE",
+      "defaut": "reparti",
+      "widget": "choix",
+      "expose": "style",
+      "libelle": "Répartition des blocs",
+      "options": [
+        {"valeur": "compact", "libelle": "Les uns sous les autres"},
+        {"valeur": "centre", "libelle": "Centrés dans la zone"},
+        {"valeur": "reparti", "libelle": "Répartis dans la zone"}
+      ]
+    },
+    "espacement": {
+      "type": "NOMBRE",
+      "defaut": 12
+    },
+    "taille_max": {
+      "type": "NOMBRE",
+      "defaut": 40
+    },
+    "taille_min": {
+      "type": "NOMBRE",
+      "defaut": 24
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE"
+  }
+}

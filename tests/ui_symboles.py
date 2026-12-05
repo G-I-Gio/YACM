@@ -39,7 +39,7 @@ assert "collection_symboles" in rc.charger(pk)
 iid = tp.ajouter_element(pk, nid, "collection_symboles", {"nom": "Coûts", "collection": "couleurs"})
 inst = pk.types[nid]["graphe"][iid]
 assert inst["noeud"] == "symboles" and inst["entrees"]["options"] == "$collections.couleurs", inst
-assert inst["entrees"]["zone"][2] == 3 * inst["entrees"]["zone"][3] or inst["entrees"]["zone"][2] % 3 == 0     # trois symboles de large au départ
+z = inst["entrees"]["zone"]; assert z[2] == 3 * z[3] and 0 < z[3] <= 80, z                                    # trois symboles de large, de taille raisonnable
 assert not check_pack(pk), check_pack(pk)
 inst["entrees"]["zone"] = [100, 100, 300, 100]
 

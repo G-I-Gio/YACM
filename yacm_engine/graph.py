@@ -79,6 +79,10 @@ class Ctx:
             return (self.root.sorties.get(src) or {}).get(out)
         return v
 
+    def resoudre(self, v):
+        """Valeur d'un jeton (« $pack... ») ou d'un lien (`{"lien": [instance, sortie]}`) ; toute autre valeur telle quelle."""
+        return self._resolve(v)
+
     def v(self, name: str, defaut=None):
         """Valeur de l'entrée `name` : carte > graphe > défaut du nœud > `defaut`."""
         addr = f"{self.id}.{name}"

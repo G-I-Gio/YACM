@@ -1395,6 +1395,14 @@
   "Symbole introuvable : {v}": "Símbolo no encontrado: {v}",
   "{n} : {k} symboles, {m} au plus": "{n}: {k} símbolos, {m} como máximo",
   "Le pack « {p} » est installé, mais pas le type utilisé par ces cartes : {t}. Le fichier le contient.": "El pack «{p}» está instalado, pero no el tipo que usan estas cartas: {t}. El archivo lo contiene.",
-  "Importer le type dans mes types": "Importar el tipo en mis tipos"
+  "Importer le type dans mes types": "Importar el tipo en mis tipos",
+  "Ajouter un bloc": "Añadir un bloque",
+  "Comme sur la carte": "Como en la carta",
+  "Dupliquer ce bloc": "Duplicar este bloque",
+  "Décochez pour ne pas afficher ce bloc sur la carte": "Desmarque para no mostrar este bloque en la carta",
+  "Les blocs débordent de leur zone (taille minimale atteinte)": "Los bloques se salen de su zona (tamaño mínimo alcanzado)",
+  "Supprimer ce bloc": "Eliminar este bloque",
+  "Texte trop long : {v}": "Texto demasiado largo: {v}",
+  "Aucun bloc : « Ajouter un bloc » en crée un.": "Ningún bloque: «Añadir un bloque» crea uno."
  }
 }

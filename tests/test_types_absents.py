@@ -19,13 +19,16 @@ import json
 (tmp / "a" / "PACKS" / "cartes_classiques" / "collections").mkdir()                        # une collection que seul l'ordinateur de l'auteur possède
 (tmp / "a" / "PACKS" / "cartes_classiques" / "collections" / "couleurs.json").write_text(json.dumps({"nom": "Couleurs", "autre": "Autre…", "entrees": [
     {"valeur": "c", "libelle": "Coeur", "image": "coeur_grand.png"}]}), encoding="utf-8")
+from yacm_engine import collections_edition as ce
 ws = Workspace(user=tmp / "a")                                # l'ordinateur où le type personnel existe
 ws.open_pack("cartes_classiques")
 nid = tp.dupliquer(ws.pack, "carte_jeu", "Mon type", "mon_type")
-tp.ajouter_element(ws.pack, nid, "collection_images", {"nom": "Symbole", "collection": "couleurs"})
+iid = tp.ajouter_element(ws.pack, nid, "collection_images", {"nom": "Symbole", "collection": "couleurs"})
 ws.pack.reload()
+perso = ce.ajouter(ws.pack, "couleurs", "Mon pique", image=ROOT / "exemples" / "cartes_classiques" / "images" / "pique_grand.png")      # une entrée de l'utilisateur, que le fichier emporte
 ws.open_project(ws.create_project("D").name)
 carte = ws.new_card("carte_jeu")
+carte["valeurs"][f"{iid}.choix"] = perso
 carte["type"] = nid                                         # une carte de ce type personnel
 ws.write_copy(carte, tmp / "copie.yacmcard", "minimal")
 assert nid in types_embarques(tmp / "copie.yacmcard")
@@ -41,6 +44,9 @@ assert img.width() > 0
 # --- importer le type dans les types de l'utilisateur : il garde son identifiant, la collection absente est recréée, le fichier n'a plus rien à signaler
 ws_b.use_file_pack(tmp / "copie.yacmcard", "types")
 assert nid in ws_b.pack.types_perso and ws_b.pack.types_perso[nid]["etat"] == "ok" and "couleurs" in ws_b.pack.collections_def, list(ws_b.pack.types_perso)
+col = ws_b.pack.collection("couleurs")                                                      # recréée avec l'entrée et l'image que le fichier emporte
+mienne = next(o for o in col["entrees"] if o["valeur"] == perso)
+assert mienne["libelle"] == "Mon pique" and ws_b.pack.abspath(mienne["image"]).is_file(), col["entrees"]
 assert ws_b.check_file(tmp / "copie.yacmcard")["types_absents"] == []
 assert not ws_b.errors, ws_b.errors
 assert render_card(fichiers.read(tmp / "copie.yacmcard")["carte"], ws_b.pack).width() > 0

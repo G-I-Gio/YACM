@@ -2,7 +2,7 @@
 
 Le type est reconstitué en archive `.yacmtype` (type, variantes, images et polices que le pack installé n'a pas) puis importé comme n'importe quel type partagé :
 identifiant d'origine gardé s'il est libre (les cartes du fichier retrouvent leur type), jamais de remplacement. Une collection que le type lit et que le pack installé n'a pas
-est recréée depuis la définition du fichier quand le pack est modifiable (pack installé par l'utilisateur) ; sinon l'import est refusé avec la raison."""
+est recréée depuis le fichier (définition, entrées et images qu'il emporte) quand le pack est modifiable (pack installé par l'utilisateur) ; sinon l'import est refusé avec la raison."""
 from __future__ import annotations
 
 import json
@@ -25,12 +25,33 @@ def _collections_lues(type_json: dict) -> set[str]:
     return {j.partition(".")[2].partition("#")[0] for j in jetons if j.startswith("$collections.")}
 
 
+def _entrees_du_fichier(zf: zipfile.ZipFile, pack, cid: str) -> list[dict]:
+    """Les entrées que le fichier emporte pour la collection (instantané `collections_fichier/<id>.json`), avec leurs images copiées dans le pack."""
+    nom = f"pack/{cp.DOSSIER_FICHIER}/{cid}.json"
+    if nom not in zf.namelist():
+        return []
+    entrees = []
+    for e in json.loads(zf.read(nom).decode("utf-8")).get("entrees", []):
+        rel = e.get("image")
+        source = f"pack/images/{rel}" if rel else None
+        if source and source in zf.namelist():
+            cible = Path(pack.dir) / "images" / rel
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            cible.write_bytes(zf.read(source))
+        elif rel:
+            e = {k: v for k, v in e.items() if k != "image"}
+        entrees.append(e)
+    return entrees
+
+
 def _recreer_collections(zf: zipfile.ZipFile, pack, type_json: dict) -> None:
-    """Les définitions de collections que le type lit et que le pack n'a pas, copiées depuis le fichier dans le pack (si on peut y écrire)."""
+    """Les collections que le type lit et que le pack n'a pas, recréées depuis le fichier (définition, entrées et images emportées) si on peut écrire dans le pack."""
     for cid in sorted(_collections_lues(type_json) - set(pack.collections_def)):
         nom = f"pack/{cp.DOSSIER}/{cid}.json"
         if nom in zf.namelist() and ca.modifiable(pack):
-            ca._ecrire(pack, cid, json.loads(zf.read(nom).decode("utf-8")))
+            definition = json.loads(zf.read(nom).decode("utf-8"))
+            definition["entrees"] = list(definition.get("entrees") or []) + _entrees_du_fichier(zf, pack, cid)
+            ca._ecrire(pack, cid, definition)
 
 
 def _archive(zf: zipfile.ZipFile, pack, tid: str, dest: Path) -> Path:

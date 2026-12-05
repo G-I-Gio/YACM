@@ -32,6 +32,9 @@ Un « Texte fixe » est écrit une fois dans l'éditeur de type et reste défini
 ## Une liste fournie par une collection
 Si le pack déclare des **collections**, trois recettes (« Liste d'images d'une collection », « Liste de textes d'une collection » et « Rangée de symboles d'une collection ») créent une liste qui lit la collection : ses choix ne se règlent plus dans l'élément. Voir [Collections](collections.md).
 
+## Des blocs répétables
+Deux recettes, **Liste de descriptions (blocs répétables)** et **Liste d'attaques (symboles d'une collection)**, créent une zone où l'utilisateur de la carte **ajoute** (« Ajouter un bloc »), **retire**, **duplique**, **déplace** ou **désactive** des blocs (une description, une attaque…). Chaque bloc suit un modèle déclaré dans le type : des lignes de champs (texte, texte riche, symboles d'une collection, séparateur). Les blocs se placent dans la zone, avec une taille de texte commune, la plus grande pour laquelle tout tient (le rapport de rendu signale un débordement). L'onglet Style règle leur répartition (les uns sous les autres, centrés ou répartis). Cliquer un bloc sur la carte le met en évidence dans l'éditeur. Les symboles viennent d'une collection : on peut y ajouter « Comme sur la carte » (champ `carte`) pour suivre une valeur de la carte, par exemple l'énergie principale. Le nœud est décrit dans [Types, styles et éléments](../reference/types-styles-elements.md).
+
 ## Une table
 Deux éléments lisent une table : **Valeur d'après une table** (un seul résultat) et **Ligne de valeurs d'après une table** (une case par colonne). Ils sont pilotés par un autre élément : saisie libre, liste ou flèches. Une grille s'édite dans la fenêtre de la table ; elle accepte le collage depuis un tableur. Si la clé choisie n'a pas de ligne, l'élément n'affiche rien et le rapport de rendu l'indique.
 

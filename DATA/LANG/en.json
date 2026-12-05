@@ -1394,7 +1394,15 @@
   "Symbole introuvable : {v}": "Symbol not found: {v}",
   "{n} : {k} symboles, {m} au plus": "{n}: {k} symbols, {m} at most",
   "Le pack « {p} » est installé, mais pas le type utilisé par ces cartes : {t}. Le fichier le contient.": "The pack “{p}” is installed, but not the type these cards use: {t}. The file contains it.",
-  "Importer le type dans mes types": "Import the type into my types"
+  "Importer le type dans mes types": "Import the type into my types",
+  "Ajouter un bloc": "Add a block",
+  "Comme sur la carte": "Same as the card",
+  "Dupliquer ce bloc": "Duplicate this block",
+  "Décochez pour ne pas afficher ce bloc sur la carte": "Uncheck to hide this block on the card",
+  "Les blocs débordent de leur zone (taille minimale atteinte)": "The blocks overflow their area (minimum size reached)",
+  "Supprimer ce bloc": "Delete this block",
+  "Texte trop long : {v}": "Text too long: {v}",
+  "Aucun bloc : « Ajouter un bloc » en crée un.": "No block yet: “Add a block” creates one."
  },
  "Enregistrer le projet": "Save project",
  "Avancé": "Advanced",
