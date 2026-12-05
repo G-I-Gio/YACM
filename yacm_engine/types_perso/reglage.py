@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from ..collections_pack import ecrire_jeton
+from .blocs import regler_blocs
 from .fichiers import _nom_image_libre
 from .modification import modifier_type
 from .lecture import _aide, _choix_de, choix_de, libelles_element, selecteurs_possibles
@@ -215,14 +216,14 @@ def _verrou(m, r):
 _REGLAGES = [
     (("nom",), _nom), (("fixe",), _fixe), (("selecteur",), _selecteur), (("table", "colonne", "saisie"), _table),
     (("choix",), _choix), (("choix_liste",), _choix_liste), (("texte_libre",), _texte_libre), (("image_libre",), _image_libre), (("gestion_collection",), _gestion_collection), (("autre_collection",), _autre_collection), (("ordre_champs",), _ordre_champs), (("etat",), _etat),
-    (("libelles",), _libelles), (("emplacement_actif",), _emplacement), (("verrou",), _verrou),
+    (("libelles",), _libelles), (("blocs",), regler_blocs), (("emplacement_actif",), _emplacement), (("verrou",), _verrou),
 ]
 _CLES = {c for cles, _ in _REGLAGES for c in cles}
 
 
 def regler_element(pack, type_id: str, iid: str, **reglages) -> None:
     """Change les réglages d'un élément du type personnel. Réglages possibles : `nom`, `fixe` (ce qui est définitif, pour TOUTES les variantes), `verrou`
-    (verrou de calque par défaut, écrit dans chaque variante), `etat`, `emplacement_actif`, `libelles`, `ordre_champs`, `choix`, `choix_liste`, `image_libre`, `texte_libre` (nom du choix « texte libre », vide pour le retirer), `autre_collection` (choix « Autre… » d'une liste de collection : un nom, vide pour le retirer), `gestion_collection` (faux : pas de bouton « … » vers la collection sur la carte), `selecteur`,
+    (verrou de calque par défaut, écrit dans chaque variante), `etat`, `emplacement_actif`, `libelles`, `ordre_champs`, `choix`, `choix_liste`, `image_libre`, `texte_libre` (nom du choix « texte libre », vide pour le retirer), `autre_collection` (choix « Autre… » d'une liste de collection : un nom, vide pour le retirer), `gestion_collection` (faux : pas de bouton « … » vers la collection sur la carte), `selecteur`, `blocs` (conteneur de blocs : `modeles` et `reglages`, voir `types_perso.blocs`),
     `table` / `colonne` / `saisie`. Un réglage à None est ignoré. Une version de sécurité est faite d'abord ; une erreur n'écrit rien."""
     inconnus = set(reglages) - _CLES
     if inconnus:

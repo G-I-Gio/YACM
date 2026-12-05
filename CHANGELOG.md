@@ -1014,3 +1014,44 @@ Premier lot du chantier « le logiciel et le pack en plusieurs langues » (angla
 - Partage : un type qui lit une collection reste lié au pack qui la fournit (import refusé sinon).
 - Lot 4 — partage et droits : les cartes / decks emportent les entrées des collections utilisées, figées dans le fichier (`collections_fichiers.py`, dossier `collections_fichier/` ; « (du fichier) », lecture seule, dupliquables ; la valeur de l'utilisateur prime) ; export / import `.yacmlib` (`collections_partage.py`, rien n'est remplacé, droits respectés, images contrôlées) ; droits affichés en clair avec infobulle sur les boutons grisés ; case ⚙ « Autoriser l'utilisateur à gérer la collection depuis la carte » (`ui.gestion_collection`). Les écarts de l'utilisateur sont maintenant dans `collections_utilisateur/` (migration automatique) ; une valeur ajoutée reçoit un suffixe aléatoire pour éviter les collisions entre utilisateurs. Reprise d'une entrée du fichier : boutons **Importer dans ma collection** / **Tout importer du fichier** (`collections_edition.adopter`, même valeur, les cartes ne changent pas). Tests : `test_collections_fichiers`, `test_collections_partage`.
 - Tests : `test_collections`, `test_collections_types`, `ui_collections`. Étude : `claude/etude_bibliotheques_dynamiques_2026-12-03.md` (nom retenu : « Collection », « Bibliothèque » désignant déjà la bibliothèque d'éléments de l'éditeur de type).
+
+## Rangée de symboles d'une collection (05/12, branche bibliothèques dynamiques)
+- Nouveau nœud `symboles` : une liste de valeurs d'une collection dessinées côte à côte dans une zone (taille commune, alignement, espacement, maximum). Recette « Rangée de symboles d'une collection » dans l'éditeur de type.
+- Interface : une icône par symbole (clic = changer ou retirer), « + » pour en ajouter, bouton « … » de la collection ; chaque ajout ou retrait est une étape d'historique.
+- Une entrée de collection utilisée dans une liste de symboles ne peut plus être supprimée ; les entrées de l'utilisateur voyagent dans le fichier comme pour les autres listes.
+- Test : `tests/ui_symboles.py`. Première brique des blocs dynamiques (étude du 05/12, lot 1).
+
+### Correctif : fichier avec un type personnel absent (05/12)
+- Un deck ou une carte faits avec un type personnel d'un autre ordinateur, ouverts avec le même pack installé, ne trouvaient pas leur type (le pack installé passait avant celui du fichier). L'ouverture le détecte et propose « Utiliser le pack du fichier » (lecture seule) ou « Importer le type dans mes types » : le type devient un de vos types personnels avec son identifiant d'origine (les cartes le retrouvent), et une collection qu'il lit et que le pack n'a pas est recréée si le pack est modifiable. Test : `tests/test_types_absents.py`.
+
+## Conteneur de blocs : liste homogène (05/12, branche bibliothèques dynamiques, lot 2)
+- Nouveau nœud `conteneur_blocs` : des blocs répétables (instances `{id, modele, actif, valeurs}` rangées dans une seule valeur de la carte), chacun décrit par un modèle JSON du type (lignes de champs : texte, texte riche, symboles d'une collection, séparateur). Mesure puis placement : taille de texte commune, modes compact / centré / réparti, avertissement de débordement, poignée de sélection par bloc.
+- Éditeur : cadre par bloc (actif, monter, descendre, dupliquer, supprimer), ajout, symboles à icônes, « Comme sur la carte » ; une étape d'historique par opération, une frappe continue = une étape.
+- Recettes « Liste de descriptions (blocs répétables) » et « Liste d'attaques (symboles d'une collection) ». Les collections lues par les modèles voyagent avec le fichier ; une entrée utilisée dans un bloc ne peut pas être supprimée.
+- `Ctx.resoudre` (API des nœuds) lit un jeton ou un lien. Test : `tests/ui_conteneur_blocs.py`.
+
+### Correctifs après essais (05/12)
+- Import d'un type embarqué : la collection recréée reçoit aussi les entrées et les images que le fichier emporte (elle restait vide).
+- Conteneur de blocs : une zone sans bloc reste sélectionnable et réglable sur la carte ; l'éditeur porte le nom de l'élément et dit qu'il n'y a pas de bloc.
+- Recette « Rangée de symboles d'une collection » : la zone de départ ne dépasse plus 80 px de haut (elle reprenait la taille d'une grande image).
+
+## Conteneur de blocs : déclarer les modèles dans l'éditeur de type (05/12, lots 3 et 4)
+- L'engrenage d'un conteneur de blocs ouvre « Modèles de blocs… » : modèles (nouveau, renommer, dupliquer, supprimer), lignes et champs (texte, texte riche, symboles d'une collection, séparateur ; libellé, place dans la ligne, taille, couleur, collection, « comme sur la carte »), et réglages du conteneur (espacement, tailles de texte). Plusieurs modèles par conteneur.
+- Moteur : `types_perso.blocs` (lecture, validation claire avant toute écriture, lien `contexte` et ordre d'évaluation posés automatiquement) ; réglage `blocs` de `regler_element`. Les valeurs saisies sur les cartes ne sont jamais touchées.
+- Nouvelle recette « Blocs répétables (modèles à définir) ». Test : `tests/ui_blocs_modeles.py`.
+
+### Correctifs — blocs : séparateurs et images de collection
+- Éditeur de blocs : ajouter un bloc dont le modèle contient un séparateur ne plante plus (`KeyError: 'id'`).
+- Rendu : un séparateur placé dans une ligne avec d'autres champs est ignoré au lieu de faire échouer le rendu.
+- Une image d'entrée de collection introuvable dans le pack n'est plus une erreur bloquante (« Ce pack contient des erreurs » empêchait d'ouvrir le pack) : elle est notée dans le journal.
+- Blocs : une ligne de modèle qui mêle un texte riche, un séparateur et d'autres champs se dessine correctement (le texte riche devient un texte d'une ligne, le séparateur disparaît) ; avant, le nœud « blocs » échouait (`'police'`) et seul le premier bloc apparaissait.
+- Blocs : un texte riche placé à côté d'autres champs occupe le reste de la ligne et passe à la ligne automatiquement (il n'était qu'une ligne tronquée).
+- Blocs : les textes riches de l'éditeur ont les boutons Gras / Italique / Souligné (Ctrl+B / I / U), comme les autres textes riches.
+- Blocs : chaque champ de texte ou de texte riche peut avoir sa police (et le texte riche sa taille et sa couleur) dans « Modèles de blocs… » ; la police de l'ensemble des blocs s'intitule désormais « Police des blocs » dans l'onglet Style.
+- Blocs : « Couleur du texte » dans l'onglet Style (couleur de l'ensemble des blocs, comme les autres éléments) ; dans « Modèles de blocs… », la couleur d'un champ se choisit avec le sélecteur des autres éléments (« × » : la couleur des blocs).
+
+## Audit avant validation de la branche (05/12)
+- **Sécurité** : un fichier `.yacmcard` / `.yacmdeck` piégé ne peut plus écrire hors du pack à l'import d'un type personnel : l'image d'une entrée de collection doit être `COLLECTIONS/<collection>/<nom>` (sinon elle est ignorée), l'identifiant d'une collection ne peut plus servir de chemin, et l'archive est bornée (`check_zip_limits`). Test : `tests/test_types_absents.py`.
+- **Blocs** : un bloc dont le modèle a été retiré reste dans la carte (masqué) au lieu d'être effacé à la prochaine modification ; les identifiants de blocs sont toujours uniques ; valeurs de symboles, champs sans identifiant et modèles mal formés ne font plus échouer le rendu ni les réglages (refus avec un message).
+- **Divers** : titre de `LibraryDialog` sans traduction figée à l'import, doublon retiré dans `tools/langues.py`, typage de `types_absents`.
+- Documentation : page « Remplir une carte » (blocs et symboles), glossaire, référence des éléments.

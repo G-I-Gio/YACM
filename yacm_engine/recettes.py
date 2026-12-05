@@ -134,7 +134,7 @@ def preparer(rec: dict, reponses: dict, dossier: Path, iid: str, graphe: dict | 
 
 def preparer_collections(rec: dict, reponses: dict, pack) -> dict:
     """Questions `collection` : la réponse (l'identifiant) devient le jeton « $collections.<id> » ; `{cle}_l` / `{cle}_h` : taille de départ d'une image de liste d'images
-    (celle de la première entrée). ValueError si la collection n'existe pas dans le pack."""
+    (celle de la première entrée), `{cle}_hs` / `{cle}_l3` : hauteur et largeur de départ d'une rangée de trois symboles, `{cle}_id` : l'identifiant de la collection. ValueError si la collection n'existe pas dans le pack."""
     out = dict(reponses)
     for q in rec.get("questions", []):
         if q.get("type") != "collection":
@@ -147,6 +147,9 @@ def preparer_collections(rec: dict, reponses: dict, pack) -> dict:
         premiere = next((o["image"] for o in col["entrees"] if o.get("image")), None)
         chemin = pack.abspath(premiere) if premiere else None
         out[f"{cle}_l"], out[f"{cle}_h"] = _taille(chemin) if chemin is not None and chemin.is_file() else (200, 200)
+        out[f"{cle}_id"] = col["id"]                                                # l'identifiant seul (un modèle de bloc cite la collection par son identifiant)
+        out[f"{cle}_hs"] = min(out[f"{cle}_h"], 80)                               # taille de départ d'une rangée de symboles : raisonnable sur une carte (l'image d'origine peut être grande)
+        out[f"{cle}_l3"] = out[f"{cle}_hs"] * 3                                   # trois symboles de large
     return out
 
 

@@ -1,0 +1,53 @@
+{
+  "id": "blocs_libres",
+  "famille": "Texte",
+  "nom": "Blocs répétables (modèles à définir)",
+  "description": "Une zone où l'utilisateur de la carte ajoute, retire, déplace ou désactive des blocs. Vous décrivez ensuite les modèles de blocs (lignes de champs : texte, texte riche, symboles d'une collection, séparateur) et les réglages avec l'engrenage de l'élément : « Modèles de blocs… ».",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Blocs"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "conteneur_blocs",
+      "nom": "{nom}",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "entrees": {
+        "blocs": [],
+        "modeles": {
+          "bloc": {
+            "nom": "Bloc",
+            "lignes": [
+              {
+                "champs": [
+                  {
+                    "id": "texte",
+                    "type": "texte_riche",
+                    "libelle": "Texte"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "zone": [
+          60,
+          560,
+          630,
+          400
+        ]
+      },
+      "expose": {
+        "zone": "calque"
+      }
+    }
+  }
+}

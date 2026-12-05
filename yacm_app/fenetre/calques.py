@@ -12,6 +12,15 @@ class CalquesMixin:
 
     # ================================================================== sélection / calques
     def select(self, key, rebuild_layers=True):
+        if key and "#" in key:                                    # poignée d'un bloc d'un conteneur (« instance#bloc ») : on sélectionne le conteneur, le bloc est mis en évidence
+            instance, bloc = key.split("#", 1)
+            self.select(instance, rebuild_layers)
+            self.preview.sel = key
+            self.preview.update()
+            for fw in self.panels.fws:
+                if getattr(fw.ctx, "id", None) == instance and hasattr(fw, "focus_bloc"):
+                    fw.focus_bloc(bloc)
+            return
         self.sel = key
         self.preview.sel = key
         self.preview.update()

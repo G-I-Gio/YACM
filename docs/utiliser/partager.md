@@ -19,6 +19,8 @@ Les fichiers `.yacmcard` (une carte) et `.yacmdeck` (un deck) sont des archives.
 
 Quand le fichier contient une autre version du pack que celle installée, le choix de la fenêtre « Pack inclus dans le fichier » décide aussi des images : **Utiliser la version installée** affiche les images du pack installé (une image corrigée dans une mise à jour du pack profite donc aux anciens fichiers) ; **Utiliser le pack du fichier** affiche celles du fichier. Dans les deux cas, les images que le pack installé n'a pas (images personnalisées ajoutées au fichier) restent celles du fichier.
 
+Si le fichier utilise un type personnel venu d'un autre ordinateur, que votre pack installé n'a pas, la même fenêtre propose **Importer le type dans mes types** : le type rejoint vos types personnels (avec son identifiant d'origine) et le fichier s'ouvre avec votre pack installé ; **Utiliser le pack du fichier** l'ouvre sans rien importer.
+
 ## Partager un type de carte
 *Fichier › Avancé › Types personnels…* : **Exporter…** écrit un type en `.yacmtype` ; **Importer un type…** l'ajoute à vos types. Rien n'est remplacé : l'import ajoute.
 

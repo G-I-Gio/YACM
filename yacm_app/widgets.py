@@ -715,10 +715,10 @@ class PeintureButton(QPushButton):
 
     changed = Signal(dict)
 
-    def __init__(self, data, parent=None, with_text=False):
+    def __init__(self, data, parent=None, with_text=False, couleur_seule=False):
         super().__init__(parent)
         self.data = data
-        self.with_text = with_text          # propose « Dégradé du texte » (contours)
+        self.with_text, self.couleur_seule = with_text, couleur_seule      # « Dégradé du texte » (contours) ; une couleur unie seulement (sans dégradés)
         self.value: dict = {"type": "couleur", "couleur": "#000000"}
         self.setMinimumWidth(150)
         self.setStyleSheet("text-align:left; padding:4px 8px;")
@@ -744,6 +744,16 @@ class PeintureButton(QPushButton):
         self._refresh()
         self.changed.emit(v)
 
+    def _sections_degrades(self, m) -> None:
+        for origine, titre in (() if self.couleur_seule else (("DATA", tr("Dégradés du pack")), ("USERDATA", tr("Mes dégradés")), ("FICHIER", tr("Dégradés de ce fichier")))):
+            liste = [(did, d) for did, d in self.data.degrades.items() if d.get("_origine") == origine]
+            if liste:
+                _titre_de_section(m, titre)
+            for did, d in liste:
+                a = m.addAction(QIcon(swatch_pixmap(pe := self.data.peinture_degrade(did), 44, 18)), dname(d))
+                a.setData(did if origine == "USERDATA" else None)
+                a.triggered.connect(lambda _=False, pe=pe, did=did, o=origine: self._choisir_degrade(pe, did, o))
+
     def _menu(self):
         from .dialogs import GradientDialog
         m = _MenuPeinture(self)
@@ -752,22 +762,12 @@ class PeintureButton(QPushButton):
         if self.with_text:
             a_txt = m.addAction(tr("Dégradé du texte"))
             a_txt.triggered.connect(lambda: self._emit({"type": "texte"}))
-        sections = (("DATA", tr("Dégradés du pack")), ("USERDATA", tr("Mes dégradés")), ("FICHIER", tr("Dégradés de ce fichier")))
-        for origine, titre in sections:
-            liste = [(did, d) for did, d in self.data.degrades.items() if d.get("_origine") == origine]
-            if not liste:
-                continue
-            _titre_de_section(m, titre)
-            for did, d in liste:
-                pe = self.data.peinture_degrade(did)
-                a = m.addAction(QIcon(swatch_pixmap(pe, 44, 18)), dname(d))
-                a.setData(did if origine == "USERDATA" else None)
-                a.triggered.connect(lambda _=False, pe=pe, did=did, o=origine: self._choisir_degrade(pe, did, o))
+        self._sections_degrades(m)
         m.addSeparator()
         a_col = m.addAction(tr("Couleur unie…"))
         courant = self.data.degrade_de(self.value) if self.value.get("type") == "degrade" else None
-        a_edit = m.addAction(tr("Modifier ce dégradé…")) if self.value.get("type") == "degrade" else None
-        a_new = m.addAction(tr("Nouveau dégradé…"))
+        a_edit = m.addAction(tr("Modifier ce dégradé…")) if self.value.get("type") == "degrade" and not self.couleur_seule else None
+        a_new = None if self.couleur_seule else m.addAction(tr("Nouveau dégradé…"))
         m.addSeparator()
         cols = {}
         for genre, titre in (("favorites", tr("Favoris")), ("recentes", tr("Récentes"))):

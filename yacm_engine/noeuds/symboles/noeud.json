@@ -1,0 +1,50 @@
+{
+  "noeud": "symboles",
+  "api": 1,
+  "nom": "Symboles d'une collection",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "choix": {
+      "type": "LISTE",
+      "defaut": [],
+      "widget": "perso",
+      "perso": "symboles",
+      "expose": "contenu",
+      "libelle": "{nom}"
+    },
+    "options": {
+      "type": "LISTE",
+      "defaut": []
+    },
+    "zone": {
+      "type": "RECT",
+      "defaut": null,
+      "calque": {
+        "rotation": "rotation"
+      }
+    },
+    "rotation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "categorie": "placement"
+    },
+    "alignement": {
+      "type": "TEXTE",
+      "defaut": "gauche"
+    },
+    "espacement": {
+      "type": "NOMBRE",
+      "defaut": 6
+    },
+    "maximum": {
+      "type": "NOMBRE",
+      "defaut": 0
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE",
+    "valeur": "ANY"
+  }
+}

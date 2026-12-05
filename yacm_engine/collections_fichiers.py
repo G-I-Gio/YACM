@@ -17,9 +17,9 @@ def collections_lues(pack, cards: list[dict]) -> list[str]:
     ids: set[str] = set()
     for t in {c.get("type") for c in cards}:
         for inst in ((pack.types.get(t) or {}).get("graphe") or {}).values():
-            opts = ((inst.get("entrees") or {}).get("options")) if isinstance(inst, dict) else None
-            if isinstance(opts, str) and opts.startswith("$collections."):
-                ids.add(opts.partition(".")[2])
+            entrees = (inst.get("entrees") or {}) if isinstance(inst, dict) else {}
+            ids |= {j.partition(".")[2].partition("#")[0] for j in [entrees.get("options")] if isinstance(j, str) and j.startswith("$collections.")}
+            ids |= {ch["collection"] for m in (entrees.get("modeles") or {}).values() for li in m.get("lignes", []) for ch in li.get("champs", []) if ch.get("collection")}      # champs « symboles » d'un conteneur de blocs
     return sorted(i for i in ids if i in pack.collections_def)
 
 

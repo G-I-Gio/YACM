@@ -6,6 +6,7 @@ Les fonctions d'entrée (`ajouter`, `modifier`, `supprimer`, `dupliquer`, `depla
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -37,6 +38,8 @@ def lecteurs(pack, cid: str) -> list[tuple[str, str]]:
 def _fichier(pack, cid: str) -> Path:
     if not modifiable(pack):
         raise ValueError(tr("ce pack est livré avec YACM : ses collections ne se modifient pas"))
+    if not isinstance(cid, str) or not re.fullmatch(r"[A-Za-z0-9_\-]+", cid):          # l'identifiant devient un nom de fichier : jamais de chemin
+        raise ValueError(tr("identifiant de collection invalide : {c}", c=cid))
     return Path(pack.dir) / cp.DOSSIER / f"{cid}.json"
 
 

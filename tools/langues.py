@@ -22,7 +22,7 @@ PUITS = {"QLabel", "QPushButton", "QCheckBox", "QRadioButton", "QGroupBox", "QAc
          "setPlaceholderText", "setTitle", "addAction", "addMenu", "addItem", "addRow", "addTab", "setLabelText", "information", "warning", "critical",
          "question", "getText", "getItem", "_flash", "setButtonText", "QProgressDialog", "QTreeWidgetItem", "QTableWidgetItem", "setHeaderLabels",
          "setHorizontalHeaderLabels", "setVerticalHeaderLabels", "addButton", "setInformativeText", "setItemText", "insertItem", "setTabText", "setSuffix",
-         "setPrefix", "setSpecialValueText", "QToolButton", "QGroupBox"}
+         "setPrefix", "setSpecialValueText", "QToolButton"}
 CLES_JSON_PACK = {"nom", "libelle", "description", "groupe", "indice", "aide", "label"}
 CLES_IGNOREES = {"image", "images", "police", "peinture", "couleur", "couleurs", "fichier", "noeud", "type", "widget", "categorie", "expose", "cle", "lien",
                  "ui", "id", "api", "etat", "section", "menu", "champ_titre", "pile", "valeurs_style", "variante", "famille", "perso", "calque", "rotation",

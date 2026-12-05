@@ -209,7 +209,7 @@ from PySide6.QtWidgets import QToolButton
 lst = [b for b in w2.findChildren(QToolButton) if b.text() == "⚙"]
 assert len(lst) == len(ws2.blocs_du_type(nid)) >= 4, "l'onglet Contenu de l'éditeur liste les éléments avec leur engrenage"
 class FauxE:
-    def __init__(self, info, parent=None, tables_pack=None):
+    def __init__(self, info, parent=None, tables_pack=None, data=None):
         assert info["nom"] == "Titre bis" and set(info["categories"]) >= {"contenu", "calque"} and info["fixe"] == [] and info["verrou"] is True, info
         self.supprimer, self.reglages = False, {"nom": "Titre fixe", "fixe": ["contenu", "calque"], "verrou": False}
     def exec(self):

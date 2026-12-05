@@ -170,7 +170,7 @@ if not exist "%OUT%" mkdir "%OUT%"
 if exist "%STAGE%" rmdir /s /q "%STAGE%"
 mkdir "%STAGE%"
 echo Copie des fichiers de la release...
-robocopy "." "%STAGE%\YACM" /E /XD USERDATA PYTHON OLD RELEASES __pycache__ .pytest_cache .git docs_site .idea .vscode /XF *.pyc *.pyo *.zip *.log Thumbs.db .DS_Store /NFL /NDL /NJH /NJS /NP
+robocopy "." "%STAGE%\YACM" /E /XD USERDATA PYTHON OLD RELEASES __pycache__ .pytest_cache .git docs_site .idea .vscode /XF *.pyc *.pyo *.zip *.log Thumbs.db .git .DS_Store /NFL /NDL /NJH /NJS /NP
 if errorlevel 8 (
     echo ERREUR pendant la copie.
     if exist "%STAGE%" rmdir /s /q "%STAGE%"

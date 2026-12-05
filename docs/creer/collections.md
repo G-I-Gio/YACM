@@ -35,7 +35,7 @@ Un fichier `collections/<id>.json` dans le pack :
 Un élément s'y réfère par `"options": "$collections.energies"` dans le `type.json`. Plusieurs éléments, de plusieurs types, peuvent lire la même collection.
 
 ## Utiliser une collection dans l'éditeur de type
-**Ajouter un élément** propose deux recettes : « Liste d'images d'une collection » et « Liste de textes d'une collection ». Le réglage ⚙ de l'élément indique d'où vient la liste et ouvre la fenêtre de la collection : les choix ne se modifient pas dans l'élément, mais dans la collection.
+**Ajouter un élément** propose trois recettes : « Liste d'images d'une collection », « Liste de textes d'une collection » et « Rangée de symboles d'une collection » (plusieurs symboles côte à côte, par exemple le coût d'une attaque : l'utilisateur ajoute, change ou retire chaque symbole). Le réglage ⚙ de l'élément indique d'où vient la liste et ouvre la fenêtre de la collection : les choix ne se modifient pas dans l'élément, mais dans la collection.
 
 Le choix « Autre » se règle aussi dans le ⚙ de chaque élément : par défaut celui de la collection, mais on peut le retirer ou le renommer pour cet élément seulement (la collection ne change pas ; le jeton devient `$collections.<id>#sans_autre` ou `#autre=<nom>`).
 

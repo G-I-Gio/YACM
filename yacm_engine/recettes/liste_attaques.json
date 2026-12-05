@@ -1,0 +1,82 @@
+{
+  "id": "liste_attaques",
+  "famille": "Texte",
+  "nom": "Liste d'attaques (symboles d'une collection)",
+  "description": "Des attaques que l'utilisateur ajoute, retire, déplace ou désactive sur la carte : chacune a un coût en symboles d'une collection (par exemple des énergies), un nom, des dégâts et un texte.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Attaques"
+    },
+    {
+      "cle": "collection",
+      "type": "collection",
+      "libelle": "Collection (liste partagée) qui fournit les symboles"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "conteneur_blocs",
+      "nom": "{nom}",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "entrees": {
+        "blocs": [],
+        "modeles": {
+          "attaque": {
+            "nom": "Attaque",
+            "lignes": [
+              {
+                "champs": [
+                  {
+                    "id": "cout",
+                    "type": "symboles",
+                    "collection": "{collection_id}",
+                    "libelle": "Coût"
+                  },
+                  {
+                    "id": "nom",
+                    "type": "texte",
+                    "gras": true,
+                    "souple": true,
+                    "libelle": "Nom"
+                  },
+                  {
+                    "id": "degats",
+                    "type": "texte",
+                    "gras": true,
+                    "aligne": "droite",
+                    "libelle": "Dégâts"
+                  }
+                ]
+              },
+              {
+                "champs": [
+                  {
+                    "id": "texte",
+                    "type": "texte_riche",
+                    "libelle": "Texte"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "zone": [
+          60,
+          560,
+          630,
+          400
+        ]
+      },
+      "expose": {
+        "zone": "calque"
+      }
+    }
+  }
+}

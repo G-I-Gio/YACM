@@ -19,7 +19,7 @@ class LibraryDialog(QDialog):
 
     THUMB = 256
 
-    def __init__(self, data, sub=None, title=tr("Bibliothèque d'images"), parent=None, with_color_option=False):
+    def __init__(self, data, sub=None, title="", parent=None, with_color_option=False):
         super().__init__(parent)
         self.data, self.sub = data, sub or data.dossier_images()
         self.setWindowTitle(title)

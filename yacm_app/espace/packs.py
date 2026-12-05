@@ -8,6 +8,8 @@ from pathlib import Path
 
 from yacm_engine import Pack, fichiers, styles as sty
 from yacm_engine import i18n
+from yacm_engine.fichiers_types import types_absents
+from yacm_engine.types_du_fichier import importer_types
 from yacm_engine.confiance import Registre
 from yacm_engine.extensions import Gestionnaire
 from yacm_engine.check import check_pack
@@ -287,18 +289,23 @@ class PacksMixin:
             st = "autre_version" if has_emb else "version_seule"
         else:
             st = "embarque" if has_emb else "absent"
-        return {"contenu": data, "statut": st, "pack_id": pid, "pack_version": ver, "pack_nom": want.get("nom", pid),
+        absents = types_absents(path, data, packs.get(pid), self.overlay_dir(pid) / "types_perso")
+        return {"contenu": data, "statut": st, "types_absents": absents, "pack_id": pid, "pack_version": ver, "pack_nom": want.get("nom", pid),
                 "version_installee": inst_ver, "embarque": has_emb, "code": fichiers.embedded_has_code(path) if has_emb else False,
                 "niveau": data.get("embarque", "aucun")}
 
 
     def use_file_pack(self, path, choice: str) -> None:
-        """Active le pack d'un fichier : choice « installe » ou « embarque » (pack extrait dans le cache, lecture seule)."""
+        """Active le pack d'un fichier : choice « installe », « types » (installe, et importe les types absents que le fichier embarque) ou « embarque » (pack extrait dans le cache, lecture seule)."""
         info = fichiers.read(path)["pack"]
         if not fichiers.safe_id(info.get("id")) or not fichiers.safe_version(info.get("version", "") or ""):
             raise ValueError(tr("Identifiant ou version de pack invalide dans ce fichier."))
-        if choice == "installe":
+        if choice in ("installe", "types"):
+            absents = self.check_file(path)["types_absents"] if choice == "types" else []
             self.open_pack(info["id"])
+            if absents:                                                           # le type personnel d'un autre ordinateur devient un de vos types
+                importer_types(path, self.pack, absents)
+                self.errors = list(self.pack.errors)
             return
         dest = self.user / ".cache" / "embarques" / f"{info['id']}-{info.get('version', '')}"
         fichiers.extract_pack(path, dest)

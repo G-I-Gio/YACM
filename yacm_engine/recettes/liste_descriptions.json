@@ -1,0 +1,64 @@
+{
+  "id": "liste_descriptions",
+  "famille": "Texte",
+  "nom": "Liste de descriptions (blocs répétables)",
+  "description": "Des blocs que l'utilisateur ajoute, retire, déplace ou désactive sur la carte : chacun a un titre et un texte. Les blocs se répartissent dans la zone et la taille du texte s'ajuste pour que tout tienne.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Descriptions"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "conteneur_blocs",
+      "nom": "{nom}",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "entrees": {
+        "blocs": [],
+        "modeles": {
+          "description": {
+            "nom": "Description",
+            "lignes": [
+              {
+                "champs": [
+                  {
+                    "id": "titre",
+                    "type": "texte",
+                    "gras": true,
+                    "souple": true,
+                    "libelle": "Titre"
+                  }
+                ]
+              },
+              {
+                "champs": [
+                  {
+                    "id": "texte",
+                    "type": "texte_riche",
+                    "libelle": "Texte"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "zone": [
+          60,
+          560,
+          630,
+          400
+        ]
+      },
+      "expose": {
+        "zone": "calque"
+      }
+    }
+  }
+}
