@@ -134,7 +134,7 @@ def preparer(rec: dict, reponses: dict, dossier: Path, iid: str, graphe: dict | 
 
 def preparer_collections(rec: dict, reponses: dict, pack) -> dict:
     """Questions `collection` : la réponse (l'identifiant) devient le jeton « $collections.<id> » ; `{cle}_l` / `{cle}_h` : taille de départ d'une image de liste d'images
-    (celle de la première entrée). ValueError si la collection n'existe pas dans le pack."""
+    (celle de la première entrée), `{cle}_l3` : trois fois sa largeur (rangée de symboles). ValueError si la collection n'existe pas dans le pack."""
     out = dict(reponses)
     for q in rec.get("questions", []):
         if q.get("type") != "collection":
@@ -147,6 +147,7 @@ def preparer_collections(rec: dict, reponses: dict, pack) -> dict:
         premiere = next((o["image"] for o in col["entrees"] if o.get("image")), None)
         chemin = pack.abspath(premiere) if premiere else None
         out[f"{cle}_l"], out[f"{cle}_h"] = _taille(chemin) if chemin is not None and chemin.is_file() else (200, 200)
+        out[f"{cle}_l3"] = out[f"{cle}_l"] * 3                                    # largeur de départ d'une rangée de trois symboles
     return out
 
 

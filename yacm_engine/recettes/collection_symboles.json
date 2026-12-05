@@ -1,0 +1,42 @@
+{
+  "id": "collection_symboles",
+  "famille": "Image",
+  "nom": "Rangée de symboles d'une collection",
+  "description": "Plusieurs symboles choisis dans une collection du pack, côte à côte (par exemple le coût d'une attaque en énergies). L'utilisateur ajoute, change ou retire les symboles ; la collection est la même que pour les listes d'images.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Symboles"
+    },
+    {
+      "cle": "collection",
+      "type": "collection",
+      "libelle": "Collection (liste partagée) qui fournit les symboles"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "symboles",
+      "nom": "{nom}",
+      "etat": "oui",
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "entrees": {
+        "options": "{collection}",
+        "zone": [
+          0,
+          0,
+          "{collection_l3}",
+          "{collection_h}"
+        ]
+      },
+      "expose": {
+        "zone": "calque"
+      }
+    }
+  }
+}

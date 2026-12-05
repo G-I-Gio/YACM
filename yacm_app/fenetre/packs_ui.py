@@ -34,28 +34,10 @@ class PacksUiMixin:
                     "Ce fichier demande la version {v} du pack « {p} », mais la version {i} est installée.\n\nL'ouvrir avec la version installée ?",
                     v=chk["pack_version"], p=nom, i=chk["version_installee"])) != QMessageBox.Yes:
                 return False
-        elif st in ("embarque", "autre_version"):
-            box = QMessageBox(self)
-            box.setWindowTitle(tr("Pack inclus dans le fichier"))
-            if st == "embarque":
-                box.setText(tr("Le pack « {p} » (version {v}) n'est pas installé, mais le fichier le contient.", p=nom, v=chk["pack_version"]))
-            else:
-                box.setText(tr("Le fichier contient le pack « {p} » version {v} ; la version {i} est installée.",
-                               p=nom, v=chk["pack_version"], i=chk["version_installee"]))
-            if chk["niveau"] == "minimal":
-                box.setInformativeText(tr("Pack minimal : suffisant pour afficher ces cartes, pas pour créer d'autres types."))
-            b_emb = box.addButton(tr("Utiliser le pack du fichier"), QMessageBox.AcceptRole)
-            b_inst = box.addButton(tr("L'installer"), QMessageBox.AcceptRole) if st == "embarque" else None
-            b_cur = box.addButton(tr("Utiliser la version installée"), QMessageBox.AcceptRole) if st == "autre_version" else None
-            box.addButton(tr("Annuler"), QMessageBox.RejectRole)
-            box.exec()
-            clicked = box.clickedButton()
-            if clicked not in (b_emb, b_inst, b_cur):
+        elif st in ("embarque", "autre_version") or chk.get("types_absents"):
+            choice = self._demander_choix_pack(chk, st, nom)
+            if choice is None:
                 return False
-            if clicked in (b_emb, b_inst):
-                choice = "embarque"
-            if clicked is b_inst:
-                choice = "installer"
         if choice == "installe" and cur_ok:
             return True
         prev = (self.data.pack.id if self.data.pack else None, self.data.embedded_from)
@@ -80,6 +62,33 @@ class PacksUiMixin:
             self._decide_code(tr("pack installé"), cancelable=False)
         self._reset_for_pack()
         return True
+
+    def _demander_choix_pack(self, chk: dict, st: str, nom: str) -> str | None:
+        """Fenêtre « Pack inclus dans le fichier » : « embarque », « installer », « installe » (version installée), « types » (importer les types absents) ; None = annulé."""
+        box = QMessageBox(self)
+        box.setWindowTitle(tr("Pack inclus dans le fichier"))
+        box.setText(self._texte_pack_fichier(chk, st, nom))
+        if chk["niveau"] == "minimal":
+            box.setInformativeText(tr("Pack minimal : suffisant pour afficher ces cartes, pas pour créer d'autres types."))
+        boutons = {box.addButton(tr("Utiliser le pack du fichier"), QMessageBox.AcceptRole): "embarque"}
+        if st == "embarque":
+            boutons[box.addButton(tr("L'installer"), QMessageBox.AcceptRole)] = "installer"
+        if st == "autre_version":
+            boutons[box.addButton(tr("Utiliser la version installée"), QMessageBox.AcceptRole)] = "installe"
+        if st == "installe":
+            boutons[box.addButton(tr("Importer le type dans mes types"), QMessageBox.AcceptRole)] = "types"
+        box.addButton(tr("Annuler"), QMessageBox.RejectRole)
+        box.exec()
+        return boutons.get(box.clickedButton())
+
+    @staticmethod
+    def _texte_pack_fichier(chk: dict, st: str, nom: str) -> str:
+        """Ce que dit la fenêtre « Pack inclus dans le fichier »."""
+        if st == "installe":
+            return tr("Le pack « {p} » est installé, mais pas le type utilisé par ces cartes : {t}. Le fichier le contient.", p=nom, t=", ".join(chk["types_absents"]))
+        if st == "embarque":
+            return tr("Le pack « {p} » (version {v}) n'est pas installé, mais le fichier le contient.", p=nom, v=chk["pack_version"])
+        return tr("Le fichier contient le pack « {p} » version {v} ; la version {i} est installée.", p=nom, v=chk["pack_version"], i=chk["version_installee"])
 
     def _restore_pack(self, prev):
         """Annulation après activation d'un pack : on revient au pack précédent."""

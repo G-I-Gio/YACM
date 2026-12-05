@@ -30,7 +30,7 @@ Pour laisser l'utilisateur écrire son propre texte ou choisir sa propre image, 
 Un « Texte fixe » est écrit une fois dans l'éditeur de type et reste définitif : il s'affiche sur toutes les cartes et ne peut pas être modifié sur une carte. Un « Champ de texte » se tape au contraire sur chaque carte. Une image fixe est définitive de la même façon.
 
 ## Une liste fournie par une collection
-Si le pack déclare des **collections**, deux recettes (« Liste d'images d'une collection » et « Liste de textes d'une collection ») créent une liste qui lit la collection : ses choix ne se règlent plus dans l'élément. Voir [Collections](collections.md).
+Si le pack déclare des **collections**, trois recettes (« Liste d'images d'une collection », « Liste de textes d'une collection » et « Rangée de symboles d'une collection ») créent une liste qui lit la collection : ses choix ne se règlent plus dans l'élément. Voir [Collections](collections.md).
 
 ## Une table
 Deux éléments lisent une table : **Valeur d'après une table** (un seul résultat) et **Ligne de valeurs d'après une table** (une case par colonne). Ils sont pilotés par un autre élément : saisie libre, liste ou flèches. Une grille s'édite dans la fenêtre de la table ; elle accepte le collage depuis un tableur. Si la clé choisie n'a pas de ligne, l'élément n'affiche rien et le rapport de rendu l'indique.

@@ -15,7 +15,8 @@ def valeurs_utilisees(data, carte_ouverte: dict) -> set:
             cartes.append(data.load_card(f))
         except (OSError, ValueError):
             continue
-    return {v for c in cartes for v in (c.get("valeurs") or {}).values() if isinstance(v, str)}
+    valeurs = [v for c in cartes for v in (c.get("valeurs") or {}).values()]
+    return {v for x in valeurs for v in (x if isinstance(x, list) else [x]) if isinstance(v, str)}      # une liste de symboles compte chacun de ses symboles
 
 
 def collection_de(options: list) -> str | None:
