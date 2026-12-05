@@ -9,6 +9,15 @@ INTERLIGNE = 1.08
 MARGE_TEXTE = 12           # air autour d'un texte d'une ligne (px)
 
 
+def couleur_unie(peinture) -> str | None:
+    """La couleur d'une peinture réglée dans l'onglet Style : la couleur unie, la première couleur d'un dégradé ; None sans réglage."""
+    if not isinstance(peinture, dict):
+        return None
+    if peinture.get("type") == "couleur":
+        return peinture.get("couleur")
+    return ((peinture.get("stops") or [{}])[0]).get("couleur") if peinture.get("type") == "degrade" else None
+
+
 class Contexte:
     """Ce que le rendu partage entre ses fonctions : le nœud, la zone, la police, les valeurs de la carte lisibles par les blocs (`@carte.<nom>`) et les symboles des collections."""
 
@@ -16,6 +25,7 @@ class Contexte:
         self.c = c
         self.x, self.y, self.w, self.h = c.v("zone")
         self.famille = c.v("police")
+        self.couleur = couleur_unie(c.v("peinture"))
         self.carte = {k: c.resoudre(v) for k, v in (c.v("contexte") or {}).items()}
         self._options: dict = {}
 
@@ -31,7 +41,8 @@ class Contexte:
 
 
 def _champ_symboles(ctx, champ, valeurs, px):
-    cles = valeurs.get(champ["id"]) or []
+    cles = valeurs.get(champ.get("id")) or []
+    cles = cles if isinstance(cles, list) else []
     hauteur = px * 1.16
     cote, xs = positions([0, 0, ctx.w * PART_SYMBOLES, hauteur], max(1, len(cles)), ECART_SYMBOLE, "gauche")
     largeur = (xs[len(cles) - 1] + cote + 10) if cles else 0
@@ -39,16 +50,19 @@ def _champ_symboles(ctx, champ, valeurs, px):
 
 
 def _champ_texte(ctx, champ, valeurs, px):
-    police = make_font(ctx.famille, int(px * champ.get("taille", 1.0)), bool(champ.get("gras")))
-    texte = str(valeurs.get(champ["id"], ""))
+    police = make_font(champ.get("police") or ctx.famille, int(px * champ.get("taille", 1.0)), bool(champ.get("gras")))
+    texte = str(valeurs.get(champ.get("id"), ""))
     return {"champ": champ, "texte": texte, "police": police, "largeur": QFontMetricsF(police).horizontalAdvance(texte) + MARGE_TEXTE if texte else 0, "hauteur": px * 1.45}
 
 
-def _champ_riche(ctx, champ, valeurs, px):
-    paras = parse_markup(str(valeurs.get(champ["id"], "")))
-    res = layout_flow([{"paras": paras, "px": px, "gap": 0, "family": ctx.famille}], ctx.famille, QRectF(ctx.x, 0, ctx.w, 100000), None, 0, INTERLIGNE) if any(paras) else None
-    ok = res is None or (res.fits and res.max_right <= ctx.x + ctx.w + 0.5)
-    return {"champ": champ, "res": res, "largeur": ctx.w, "hauteur": res.bottom + 5 if res else 0, "ok": ok}
+def _champ_riche(ctx, champ, valeurs, px, x=None, largeur=None):
+    """Texte riche mis en page dans la largeur qu'on lui laisse (toute la zone seul sur sa ligne ; le reste de la ligne à côté d'autres champs)."""
+    x0, w = ctx.x if x is None else x, ctx.w if largeur is None else largeur
+    paras = parse_markup(str(valeurs.get(champ.get("id"), "")))
+    famille, px = champ.get("police") or ctx.famille, px * champ.get("taille", 1.0)
+    res = layout_flow([{"paras": paras, "px": px, "gap": 0, "family": famille}], famille, QRectF(x0, 0, w, 100000), None, 0, INTERLIGNE) if any(paras) else None
+    ok = res is None or (res.fits and res.max_right <= x0 + w + 0.5)
+    return {"champ": champ, "res": res, "largeur": w, "hauteur": res.bottom + 5 if res else 0, "ok": ok}
 
 
 def _champ(ctx, champ, valeurs, px):
@@ -58,12 +72,32 @@ def _champ(ctx, champ, valeurs, px):
     return {"symboles": _champ_symboles, "texte_riche": _champ_riche}.get(t, _champ_texte)(ctx, champ, valeurs, px)
 
 
+def _champs_de_ligne(ligne: dict) -> list[dict]:
+    """Les champs d'une ligne. Seuls un texte riche ou un séparateur peuvent occuper toute une ligne : mêlés à d'autres champs, le séparateur disparaît et le texte riche se lit comme un texte d'une ligne."""
+    champs = ligne.get("champs", [])
+    if len(champs) < 2:
+        return champs
+    return [ch for ch in champs if ch["type"] != "separateur"]
+
+
+def _mesurer_ligne(ctx, ligne: dict, valeurs: dict, px: int) -> list[dict]:
+    """Champs mesurés d'une ligne. À côté d'autres champs, un texte riche prend toute la place restante (après les champs de gauche) et passe à la ligne."""
+    champs = _champs_de_ligne(ligne)
+    autres = [_champ(ctx, ch, valeurs, px) for ch in champs if ch["type"] != "texte_riche" or len(champs) < 2]
+    if len(champs) < 2:
+        return autres
+    gauche = sum(m["largeur"] for m in autres if m["champ"].get("aligne") != "droite")
+    libre = max(40.0, ctx.w - sum(m["largeur"] for m in autres))
+    riches = [_champ_riche(ctx, ch, valeurs, px, ctx.x + gauche, libre) for ch in champs if ch["type"] == "texte_riche"]
+    return autres + riches
+
+
 def mesurer_bloc(ctx, modele: dict, bloc: dict, px: int) -> dict:
     """Le bloc à la taille de texte `px` : ses lignes (champs mesurés, hauteur), sa hauteur totale et s'il tient en largeur."""
     valeurs = bloc.get("valeurs") or {}
     lignes = []
     for ligne in modele.get("lignes", []):
-        champs = [_champ(ctx, ch, valeurs, px) for ch in ligne.get("champs", [])]
+        champs = _mesurer_ligne(ctx, ligne, valeurs, px)
         lignes.append({"champs": champs, "hauteur": max([m["hauteur"] for m in champs] + [0]), "ok": all(m.get("ok", True) for m in champs)})
     return {"bloc": bloc, "modele": modele, "lignes": lignes, "hauteur": max(sum(li["hauteur"] for li in lignes), px * 0.3), "ok": all(li["ok"] for li in lignes)}
 

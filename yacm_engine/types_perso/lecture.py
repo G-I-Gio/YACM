@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..collections_pack import lire_jeton
+from .blocs import lire_blocs
 from .ordre import auxiliaires, auxiliaires_de, depend_de
 
 
@@ -135,7 +136,7 @@ def lire_element(pack, type_id: str, iid: str, variante: str | None = None) -> d
         table = {"cible": tab, "table": (ti.get("entrees") or {}).get("table") or {}, "colonne": (ti.get("entrees") or {}).get("colonne") or "",
                  "saisie": ti.get("saisie") or "libre", "selecteur": (g.get(sel) or {}).get("nom") or sel, "selecteur_id": sel,
                  "candidats": selecteurs_possibles(pack, type_id, iid)}
-    return {"id": iid, "nom": inst.get("nom") or iid, "table": table, "choix": choix_de(pack, type_id, iid), "categories": categories_element(pack, type_id, iid), "libelles": libelles_element(pack, type_id, iid),
+    return {"id": iid, "nom": inst.get("nom") or iid, "blocs": lire_blocs(pack, type_id, iid), "table": table, "choix": choix_de(pack, type_id, iid), "categories": categories_element(pack, type_id, iid), "libelles": libelles_element(pack, type_id, iid),
             "case_actif": bool(node and node.spec.get("actif_ui")),
             "etat": inst.get("etat") if inst.get("etat") in ("oui", "option", "non") else (node.etat_defaut() if node else "oui"),
             "emplacement_actif": "contenu" if (inst.get("emplacement") or {}).get("actif") == "contenu" else "style",

@@ -19,19 +19,27 @@ def valeur_defaut(champ: dict):
     return champ.get("defaut", "")
 
 
-def nouveau(modeles: dict, modele: str) -> dict:
-    """Une instance neuve : identifiant stable (court, aléatoire) et valeurs par défaut du modèle."""
+def identifiant_neuf(blocs) -> str:
+    """Identifiant stable (court, aléatoire) qu'aucun des `blocs` n'a déjà."""
+    pris = {b.get("id") for b in blocs}
+    while (iid := secrets.token_hex(3)) in pris:
+        pass
+    return iid
+
+
+def nouveau(modeles: dict, modele: str, blocs=()) -> dict:
+    """Une instance neuve : identifiant stable (court, aléatoire, unique parmi `blocs`) et valeurs par défaut du modèle."""
     if modele not in modeles:
         raise ValueError(modele)
     valeurs = {c["id"]: valeur_defaut(c) for c in champs(modeles[modele]) if c.get("id") and c["type"] != "separateur"}
-    return {"id": secrets.token_hex(3), "modele": modele, "actif": True, "valeurs": valeurs}
+    return {"id": identifiant_neuf(blocs), "modele": modele, "actif": True, "valeurs": valeurs}
 
 
 def operer(blocs: list, action: str, bloc_id: str | None = None, modeles: dict | None = None, modele: str | None = None) -> list:
     """Renvoie la nouvelle liste après `action` : add, del, copy, up, down, toggle. Les autres blocs ne bougent pas, les identifiants restent stables."""
     res = deepcopy(blocs)
     if action == "add":
-        res.append(nouveau(modeles or {}, modele or ""))
+        res.append(nouveau(modeles or {}, modele or "", res))
         return res
     i = next((k for k, b in enumerate(res) if b.get("id") == bloc_id), None)
     if i is None:
@@ -39,7 +47,7 @@ def operer(blocs: list, action: str, bloc_id: str | None = None, modeles: dict |
     if action == "del":
         res.pop(i)
     elif action == "copy":
-        res.insert(i + 1, {**deepcopy(res[i]), "id": secrets.token_hex(3)})
+        res.insert(i + 1, {**deepcopy(res[i]), "id": identifiant_neuf(res)})
     elif action == "up" and i > 0:
         res[i - 1], res[i] = res[i], res[i - 1]
     elif action == "down" and i + 1 < len(res):
@@ -55,5 +63,6 @@ def references(blocs: list, modeles: dict, collection: str) -> set:
     for b in blocs or []:
         for c in champs(modeles.get(b.get("modele"), {})):
             if c["type"] == "symboles" and c.get("collection") == collection:
-                out |= {str(v) for v in (b.get("valeurs") or {}).get(c["id"], []) if not str(v).startswith("@")}
+                cles = (b.get("valeurs") or {}).get(c.get("id"), [])
+                out |= {str(v) for v in (cles if isinstance(cles, list) else []) if not str(v).startswith("@")}
     return out

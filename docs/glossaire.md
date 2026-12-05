@@ -20,6 +20,8 @@ Les mots de YACM, avec un seul sens chacun dans toute la documentation.
 - **Série** : des cartes liées qui partagent une suite de valeurs (par exemple les rangs d'un jeu de 52 cartes).
 - **Table** : des données du jeu (grille de valeurs) qui pilotent un élément.
 - **Collection** : une liste de choix nommée, partagée par plusieurs éléments et enrichissable par l'utilisateur (voir [Collections](creer/collections.md)).
+- **Bloc** : un élément répétable d'une carte (une attaque, une capacité…) que l'on ajoute, duplique, déplace ou désactive ; il suit un **modèle** défini par le type (voir [Éléments et tables](creer/elements-et-tables.md)).
+- **Symboles** : une rangée d'images choisies dans une collection (le coût d'une attaque, par exemple).
 - **Planche** : une image regroupant plusieurs cartes en grille, pour Tabletop Simulator.
 - **Fond perdu** : la bande ajoutée autour d'une carte pour l'imprimeur, qui sera coupée.
 - **Types personnels** : copies de types que vous modifiez, gardées dans vos données ; fichier d'échange `.yacmtype`.

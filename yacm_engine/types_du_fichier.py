@@ -9,11 +9,13 @@ import json
 import tempfile
 import time
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from . import collections_auteur as ca
 from . import collections_pack as cp
+from . import fichiers
 from . import types_perso as tp
+from .pack import IMG_EXTS
 from .types_perso.archive import FORMAT_TYPE
 
 ENTRANTS = ("images/", "polices/")                                   # ce que le fichier embarque et que le type peut avoir besoin d'emporter
@@ -25,6 +27,12 @@ def _collections_lues(type_json: dict) -> set[str]:
     return {j.partition(".")[2].partition("#")[0] for j in jetons if j.startswith("$collections.")}
 
 
+def _image_de_collection(rel, cid: str) -> bool:
+    """`rel` est bien `COLLECTIONS/<cid>/<nom>` (une image), sans « .. » ni chemin absolu."""
+    p = PurePosixPath(str(rel))
+    return len(p.parts) == 3 and p.parts[:2] == (cp.DOSSIER_IMAGES, cid) and ".." not in p.parts and not p.is_absolute() and p.suffix.lower() in IMG_EXTS
+
+
 def _entrees_du_fichier(zf: zipfile.ZipFile, pack, cid: str) -> list[dict]:
     """Les entrées que le fichier emporte pour la collection (instantané `collections_fichier/<id>.json`), avec leurs images copiées dans le pack."""
     nom = f"pack/{cp.DOSSIER_FICHIER}/{cid}.json"
@@ -33,6 +41,9 @@ def _entrees_du_fichier(zf: zipfile.ZipFile, pack, cid: str) -> list[dict]:
     entrees = []
     for e in json.loads(zf.read(nom).decode("utf-8")).get("entrees", []):
         rel = e.get("image")
+        if rel and not _image_de_collection(rel, cid):                  # un chemin qui sort du dossier de la collection n'est jamais suivi
+            e = {k: v for k, v in e.items() if k != "image"}
+            rel = None
         source = f"pack/images/{rel}" if rel else None
         if source and source in zf.namelist():
             cible = Path(pack.dir) / "images" / rel
@@ -74,6 +85,7 @@ def _archive(zf: zipfile.ZipFile, pack, tid: str, dest: Path) -> Path:
 def importer_types(path, pack, ids: list[str]) -> list[str]:
     """Importe les types `ids` du fichier dans les types personnels de `pack` ; renvoie leurs identifiants (ValueError avec la raison si l'un ne peut pas servir ici)."""
     with zipfile.ZipFile(path) as zf, tempfile.TemporaryDirectory() as tmp:
+        fichiers.check_zip_limits(zf)                                   # archive démesurée refusée avant de rien lire
         for tid in ids:
             _recreer_collections(zf, pack, json.loads(zf.read(f"pack/types/{tid}.json").decode("utf-8")))
         return [tp.importer(pack, _archive(zf, pack, tid, Path(tmp))) for tid in ids]

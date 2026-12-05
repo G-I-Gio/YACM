@@ -21,9 +21,12 @@ exactement celle de l'auteur : c'est la façon de « figer ») ; avec « Utilise
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 from .i18n import tr
+
+_log = logging.getLogger("yacm")
 
 DOSSIER = "collections"
 DOSSIER_IMAGES = "COLLECTIONS"
@@ -82,7 +85,7 @@ def charger(pack) -> dict[str, dict]:
             continue
         for e in res[f.stem]["entrees"]:
             if e.get("image") and not (pack.abspath(e["image"]) or Path("?")).is_file():
-                pack.errors.append(tr("Collection {c} : image introuvable {i!r}", c=f.stem, i=e["image"]))
+                _log.warning("collection %s : image introuvable %r (entrée %s)", f.stem, e["image"], e["valeur"])      # un avertissement : une image absente ne bloque pas l'ouverture du pack
     return res
 
 

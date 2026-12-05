@@ -1034,3 +1034,24 @@ Premier lot du chantier « le logiciel et le pack en plusieurs langues » (angla
 - Import d'un type embarqué : la collection recréée reçoit aussi les entrées et les images que le fichier emporte (elle restait vide).
 - Conteneur de blocs : une zone sans bloc reste sélectionnable et réglable sur la carte ; l'éditeur porte le nom de l'élément et dit qu'il n'y a pas de bloc.
 - Recette « Rangée de symboles d'une collection » : la zone de départ ne dépasse plus 80 px de haut (elle reprenait la taille d'une grande image).
+
+## Conteneur de blocs : déclarer les modèles dans l'éditeur de type (05/12, lots 3 et 4)
+- L'engrenage d'un conteneur de blocs ouvre « Modèles de blocs… » : modèles (nouveau, renommer, dupliquer, supprimer), lignes et champs (texte, texte riche, symboles d'une collection, séparateur ; libellé, place dans la ligne, taille, couleur, collection, « comme sur la carte »), et réglages du conteneur (espacement, tailles de texte). Plusieurs modèles par conteneur.
+- Moteur : `types_perso.blocs` (lecture, validation claire avant toute écriture, lien `contexte` et ordre d'évaluation posés automatiquement) ; réglage `blocs` de `regler_element`. Les valeurs saisies sur les cartes ne sont jamais touchées.
+- Nouvelle recette « Blocs répétables (modèles à définir) ». Test : `tests/ui_blocs_modeles.py`.
+
+### Correctifs — blocs : séparateurs et images de collection
+- Éditeur de blocs : ajouter un bloc dont le modèle contient un séparateur ne plante plus (`KeyError: 'id'`).
+- Rendu : un séparateur placé dans une ligne avec d'autres champs est ignoré au lieu de faire échouer le rendu.
+- Une image d'entrée de collection introuvable dans le pack n'est plus une erreur bloquante (« Ce pack contient des erreurs » empêchait d'ouvrir le pack) : elle est notée dans le journal.
+- Blocs : une ligne de modèle qui mêle un texte riche, un séparateur et d'autres champs se dessine correctement (le texte riche devient un texte d'une ligne, le séparateur disparaît) ; avant, le nœud « blocs » échouait (`'police'`) et seul le premier bloc apparaissait.
+- Blocs : un texte riche placé à côté d'autres champs occupe le reste de la ligne et passe à la ligne automatiquement (il n'était qu'une ligne tronquée).
+- Blocs : les textes riches de l'éditeur ont les boutons Gras / Italique / Souligné (Ctrl+B / I / U), comme les autres textes riches.
+- Blocs : chaque champ de texte ou de texte riche peut avoir sa police (et le texte riche sa taille et sa couleur) dans « Modèles de blocs… » ; la police de l'ensemble des blocs s'intitule désormais « Police des blocs » dans l'onglet Style.
+- Blocs : « Couleur du texte » dans l'onglet Style (couleur de l'ensemble des blocs, comme les autres éléments) ; dans « Modèles de blocs… », la couleur d'un champ se choisit avec le sélecteur des autres éléments (« × » : la couleur des blocs).
+
+## Audit avant validation de la branche (05/12)
+- **Sécurité** : un fichier `.yacmcard` / `.yacmdeck` piégé ne peut plus écrire hors du pack à l'import d'un type personnel : l'image d'une entrée de collection doit être `COLLECTIONS/<collection>/<nom>` (sinon elle est ignorée), l'identifiant d'une collection ne peut plus servir de chemin, et l'archive est bornée (`check_zip_limits`). Test : `tests/test_types_absents.py`.
+- **Blocs** : un bloc dont le modèle a été retiré reste dans la carte (masqué) au lieu d'être effacé à la prochaine modification ; les identifiants de blocs sont toujours uniques ; valeurs de symboles, champs sans identifiant et modèles mal formés ne font plus échouer le rendu ni les réglages (refus avec un message).
+- **Divers** : titre de `LibraryDialog` sans traduction figée à l'import, doublon retiré dans `tools/langues.py`, typage de `types_absents`.
+- Documentation : page « Remplir une carte » (blocs et symboles), glossaire, référence des éléments.

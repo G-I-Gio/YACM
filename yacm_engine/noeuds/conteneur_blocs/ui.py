@@ -4,9 +4,10 @@ from copy import deepcopy
 
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QIcon, QPixmap
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QToolButton, QVBoxLayout, QWidget
 
 from yacm_app.interface import FW
+from yacm_app.widgets import RichEdit
 from yacm_engine.i18n import N_, tr
 from yacm_engine.noeuds.conteneur_blocs import lib
 
@@ -45,7 +46,7 @@ class Blocs(FW):
     # -- carte <-> widget
     def load(self, card):
         valeur = self.get(card, []) or []
-        self.blocs = deepcopy([b for b in valeur if isinstance(b, dict) and b.get("modele") in self.modeles])
+        self.blocs = deepcopy([b for b in valeur if isinstance(b, dict) and b.get("id")])             # un bloc d'un modèle retiré reste dans la carte (masqué, rien n'est perdu)
         self._remplir()
 
     def apply(self, card):
@@ -58,7 +59,9 @@ class Blocs(FW):
         self.ctx.edited(self, None)
 
     def _modifier(self, bloc_id, champ_id, valeur):
-        next(b for b in self.blocs if b["id"] == bloc_id)["valeurs"][champ_id] = valeur
+        bloc = next((b for b in self.blocs if b["id"] == bloc_id), None)
+        if bloc is not None:
+            bloc.setdefault("valeurs", {})[champ_id] = valeur
         self.ctx.edited(self, f"bloc:{bloc_id}:{champ_id}")                       # une frappe continue = une étape
 
     # -- affichage
@@ -67,7 +70,7 @@ class Blocs(FW):
             w = self.liste.takeAt(0).widget()
             if w is not None:
                 w.deleteLater()
-        self.cadres = {b["id"]: self._cadre(b) for b in self.blocs}
+        self.cadres = {b["id"]: self._cadre(b) for b in self.blocs if b.get("modele") in self.modeles}
         for cadre in self.cadres.values():
             self.liste.addWidget(cadre)
         self.vide.setVisible(not self.cadres)
@@ -104,17 +107,20 @@ class Blocs(FW):
         return h
 
     def _champ(self, b, champ) -> QWidget | None:
-        t, valeur = champ["type"], (b.get("valeurs") or {}).get(champ["id"], "")
-        if t == "separateur":
+        t = champ["type"]
+        if t == "separateur" or not champ.get("id"):
             return None
+        valeur = (b.get("valeurs") or {}).get(champ["id"], "")
         if t == "symboles":
             return self._symboles(b, champ, valeur or [])
-        e = QPlainTextEdit(str(valeur)) if t == "texte_riche" else QLineEdit(str(valeur))
-        if t == "texte_riche":
-            e.setFixedHeight(64)
-            e.textChanged.connect(lambda: self._modifier(b["id"], champ["id"], e.toPlainText()))
-        else:
-            e.textChanged.connect(lambda txt: self._modifier(b["id"], champ["id"], txt))
+        if t == "texte_riche":                            # avec les boutons Gras / Italique / Souligné de tous les textes riches
+            e = RichEdit(False, False, 64)
+            e.set_markup(str(valeur))
+            e.changed.connect(lambda: self._modifier(b["id"], champ["id"], e.markup()))
+            e.edit.setPlaceholderText(champ.get("libelle", ""))
+            return e
+        e = QLineEdit(str(valeur))
+        e.textChanged.connect(lambda txt: self._modifier(b["id"], champ["id"], txt))
         e.setPlaceholderText(champ.get("libelle", ""))
         return e
 
@@ -171,14 +177,17 @@ class Blocs(FW):
 
     def changer_symbole(self, bloc_id, champ, i, cle):
         """Ajoute (i = None), remplace ou retire (cle = None) un symbole du champ `champ` du bloc, puis enregistre (une étape d'historique)."""
-        cles = list(next(b for b in self.blocs if b["id"] == bloc_id)["valeurs"].get(champ["id"], []))
+        bloc = next((b for b in self.blocs if b["id"] == bloc_id), None)
+        if bloc is None:
+            return
+        cles = list(bloc.setdefault("valeurs", {}).get(champ["id"]) or [])
         if i is None:
             cles.append(cle)
         elif cle is None:
             cles.pop(i)
         else:
             cles[i] = cle
-        next(b for b in self.blocs if b["id"] == bloc_id)["valeurs"][champ["id"]] = cles
+        bloc["valeurs"][champ["id"]] = cles
         self._remplir()
         self.ctx.edited(self, None)
 

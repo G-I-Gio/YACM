@@ -23,7 +23,7 @@ def dessiner_symboles(ctx, m, x, y):
 def dessiner_texte(ctx, m, x, largeur, y, hauteur):
     c, ch = ctx.c, m["champ"]
     c.p.setFont(m["police"])
-    c.p.setPen(QColor(ch.get("couleur", "#151515")))
+    c.p.setPen(QColor(ch.get("couleur") or ctx.couleur or "#151515"))
     court = QFontMetricsF(m["police"]).elidedText(m["texte"], Qt.ElideRight, int(max(1, largeur)))
     if court != m["texte"]:
         c.rep.warnings.append(tr("Texte trop long : {v}", v=m["texte"]))
@@ -41,19 +41,34 @@ def dessiner_champ(ctx, m, x, largeur, y, hauteur):
 def dessiner_ligne(ctx, li, y):
     """Une ligne : un texte riche ou un séparateur occupe toute la ligne, sinon les champs se rangent de gauche à droite."""
     c, ms = ctx.c, li["champs"]
+    if not ms:
+        return
     seul = ms[0]["champ"]["type"] if len(ms) == 1 else None
     if seul == "separateur":
         c.p.setPen(QColor("#777777"))
         c.p.drawLine(int(ctx.x), int(y + li["hauteur"] / 2), int(ctx.x + ctx.w), int(y + li["hauteur"] / 2))
     elif seul == "texte_riche":
-        for it in (ms[0]["res"].items if ms[0]["res"] else []):
-            draw_placed(c.p, it, ctx.famille, dy=y)
+        dessiner_riche(ctx, ms[0], y)
     else:
         dessiner_champs(ctx, ms, y, li["hauteur"])
 
 
+def dessiner_riches(ctx, riches, y):
+    for m in riches:
+        dessiner_riche(ctx, m, y)
+
+
+def dessiner_riche(ctx, m, y):
+    ch = m["champ"]
+    couleur = QColor(ch.get("couleur") or ctx.couleur) if (ch.get("couleur") or ctx.couleur) else None
+    for it in (m["res"].items if m["res"] else []):
+        draw_placed(ctx.c.p, it, ch.get("police") or ctx.famille, brush=couleur, dy=y)
+
+
 def dessiner_champs(ctx, ms, y, hauteur):
-    """Champs de gauche, champ souple qui prend la place restante, champs de droite."""
+    """Champs de gauche, champ souple qui prend la place restante, champs de droite ; un texte riche (à côté d'autres champs) occupe le reste de la ligne."""
+    dessiner_riches(ctx, [m for m in ms if m["champ"]["type"] == "texte_riche"], y)
+    ms = [m for m in ms if m["champ"]["type"] != "texte_riche"]
     droite = [m for m in ms if m["champ"].get("aligne") == "droite"]
     souple = next((m for m in ms if m["champ"].get("souple") and m not in droite), None)
     gauche = [m for m in ms if m not in droite and m is not souple]

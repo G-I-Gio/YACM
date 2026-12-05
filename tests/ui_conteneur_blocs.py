@@ -68,7 +68,8 @@ for mode in ("compact", "centre", "reparti"):
     assert rendre(**{f"{att}__blocs": [a1]})[0] != vide
 g[att]["entrees"]["mode"] = "reparti"
 
-# --- éditeur
+# --- éditeur (un modèle avec un séparateur, qui n'a pas d'identifiant)
+g[att]["entrees"]["modeles"]["attaque"]["lignes"][0]["champs"].insert(1, {"type": "separateur", "libelle": ""})
 ui.apply_theme(app, tmp / "cache")
 w = ui.MainWindow(ws); w.show()
 ws.create_project("T"); ws.open_project("t")
@@ -111,3 +112,53 @@ assert cf.collections_lues(pk, [w.card]) == ["couleurs"]
 w.card["valeurs"][f"{att}.blocs"] = [bloc("k", "attaque", cout=["c"], nom="x", degats="1", texte="")]
 assert "c" in valeurs_utilisees(w.data, w.card) and "x" in valeurs_utilisees(w.data, w.card)
 print("OK")
+
+# --- une ligne qui mêle texte riche, séparateur et autres champs se dessine (le texte riche devient un texte d'une ligne, le séparateur disparaît)
+g[att]["entrees"]["modeles"]["attaque"]["lignes"].append({"champs": [{"id": "n", "type": "texte"}, {"id": "r", "type": "texte_riche"}, {"type": "separateur"}]})
+img_m, rep_m = rendre(**{f"{att}__blocs": [bloc("m1", "attaque", n="12", r="Un texte", nom="X")]})
+assert not any("erreur" in str(w).lower() for w in rep_m.warnings), rep_m.warnings
+print("OK mixte")
+
+# --- texte riche à côté d'autres champs : passe à la ligne ; éditeur : boutons Gras / Italique / Souligné
+long = "mot " * 40
+assert rendre(**{f"{att}__blocs": [bloc("m2", "attaque", n="12", r=long, nom="X")]})[0] != img_m
+from yacm_app.widgets import RichEdit
+fw()._operer("add", None, "attaque"); app.processEvents()
+dernier = blocs()[-1]
+ri = fw().cadres[dernier["id"]].findChildren(RichEdit)
+assert ri and ri[0].btn_b and ri[0].btn_i and ri[0].btn_u
+ri[0].edit.setPlainText("gras"); ri[0].edit.selectAll(); ri[0].btn_b.click(); app.processEvents()
+assert any("<b>gras</b>" in str(v) for v in blocs()[-1]["valeurs"].values()), blocs()[-1]["valeurs"]
+print("OK riche")
+
+# --- police, taille et couleur propres à un champ (texte et texte riche)
+for ch in g[att]["entrees"]["modeles"]["attaque"]["lignes"][-1]["champs"]:
+    if ch["type"] in ("texte", "texte_riche"):
+        ch.update(police="Police inconnue", taille=1.5, couleur="#aa0000")
+img_p, rep_p = rendre(**{f"{att}__blocs": [bloc("m3", "attaque", n="12", r="Un texte", nom="X")]})
+assert img_p != img_m and not any("erreur" in str(w).lower() for w in rep_p.warnings), rep_p.warnings
+print("OK police")
+
+# --- couleur du texte de l'ensemble des blocs (onglet Style), puis couleur propre à un champ
+from yacm_engine import uimodel
+assert "peinture" in [s["cle"] for i in uimodel.instances(pk, nid) if i["id"] == att for s in i["styles"]]
+for ch in g[att]["entrees"]["modeles"]["attaque"]["lignes"][-1]["champs"]:
+    ch.pop("couleur", None)
+blocs_m = {f"{att}__blocs": [bloc("m4", "attaque", n="12", r="Un texte", nom="X")]}
+avant = rendre(**blocs_m)[0]
+g[att]["entrees"]["peinture"] = {"type": "couleur", "couleur": "#00aa00"}
+assert rendre(**blocs_m)[0] != avant
+print("OK couleur")
+
+# --- robustesse : un bloc d'un modèle retiré reste dans la carte (masqué) ; identifiants toujours uniques
+f = fw(); f.blocs.append({"id": "zz", "modele": "disparu", "actif": True, "valeurs": {}}); f._remplir()
+assert "zz" not in f.cadres
+f._operer("add", None, "attaque"); assert any(b["id"] == "zz" for b in f.blocs) and "zz" not in f.cadres
+import secrets
+suite = iter(["aaaaaa", "aaaaaa", "bbbbbb"]); vrai = secrets.token_hex; secrets.token_hex = lambda n: next(suite)
+try:
+    ajoute = lib.operer([{"id": "aaaaaa", "modele": "m", "valeurs": {}}], "add", None, {"m": {"lignes": [{"champs": [{"id": "t", "type": "texte"}]}]}}, "m")
+finally:
+    secrets.token_hex = vrai
+assert [x["id"] for x in ajoute] == ["aaaaaa", "bbbbbb"], ajoute                      # « aaaaaa » existait : tirage suivant
+print("OK robustesse blocs")

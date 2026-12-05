@@ -55,4 +55,31 @@ assert ws.check_file(tmp / "copie.yacmcard")["types_absents"] == []        # che
 carte2 = ws.new_card("carte_jeu")                                           # type du pack : rien à signaler
 ws.write_copy(carte2, tmp / "pack.yacmcard", "minimal")
 assert ws_b.check_file(tmp / "pack.yacmcard")["types_absents"] == []
+
+# --- un fichier piégé n'écrit jamais hors du pack : image hors du dossier de la collection, identifiant de collection en chemin
+import zipfile
+def piege(dest, modif):
+    with zipfile.ZipFile(tmp / "copie.yacmcard") as src, zipfile.ZipFile(dest, "w") as out:
+        for n in src.namelist():
+            out.writestr(n, modif(n, src.read(n)))
+        out.writestr("pack/images/../../../evil.png", b"x")
+def image_hors(n, data):
+    if n == "pack/collections_fichier/couleurs.json":
+        o = json.loads(data); o["entrees"][0]["image"] = "../../../evil.png"; return json.dumps(o)
+    return data
+def cid_chemin(n, data):
+    if n.startswith("pack/types/"):
+        return data.replace(b"$collections.couleurs", b"$collections.../../../evil")
+    return data
+for nom, modif in (("image_hors", image_hors), ("cid_chemin", cid_chemin)):
+    shutil.copytree(ROOT / "exemples" / "cartes_classiques", tmp / nom / "PACKS" / "cartes_classiques")
+    ws_c = Workspace(user=tmp / nom); ws_c.open_pack("cartes_classiques")
+    piege(tmp / f"{nom}.yacmcard", modif)
+    try:
+        importer = __import__("yacm_engine.types_du_fichier", fromlist=["importer_types"]).importer_types
+        importer(tmp / f"{nom}.yacmcard", ws_c.pack, [nid])
+    except ValueError:
+        pass
+    sorties = [p for p in tmp.rglob("evil*")]
+    assert not sorties, (nom, sorties)
 print("OK")

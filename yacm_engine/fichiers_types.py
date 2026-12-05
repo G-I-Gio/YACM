@@ -21,5 +21,5 @@ def types_absents(path, contenu: dict, dossier_pack: Path | None, dossier_perso:
     if dossier_pack is None:                                                          # pack non installé : le fichier l'embarque en entier
         return []
     cartes = [contenu["carte"]] if isinstance(contenu.get("carte"), dict) else list((contenu.get("cartes") or {}).values())
-    utilises = {c.get("type") for c in cartes if isinstance(c, dict) and c.get("type")}
+    utilises = {str(c["type"]) for c in cartes if isinstance(c, dict) and c.get("type")}
     return sorted(t for t in utilises & types_embarques(path) if not (dossier_pack / "types" / f"{t}.json").is_file() and not (dossier_perso / t / "type.json").is_file())

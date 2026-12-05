@@ -163,7 +163,7 @@ class EditeurTypeMixin:
         e = getattr(self, "editeur", None)
         if not e:
             return
-        dlg = ElementDialog(self.data.lire_element(e["type"], iid, e["variante"]), self, self.data.tables_du_pack())
+        dlg = ElementDialog(self.data.lire_element(e["type"], iid, e["variante"]), self, self.data.tables_du_pack(), self.data)
         if dlg.exec() != QDialog.Accepted:
             return
         if dlg.supprimer:

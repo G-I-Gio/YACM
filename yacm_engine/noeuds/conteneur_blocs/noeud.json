@@ -32,7 +32,14 @@
       "defaut": "$defauts.police",
       "expose": "style",
       "widget": "police",
-      "libelle": "{nom}"
+      "libelle": "Police des blocs – {nom}"
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "Couleur du texte – {nom}"
     },
     "mode": {
       "type": "TEXTE",
