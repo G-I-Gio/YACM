@@ -4,9 +4,9 @@ import json, os, sys, tempfile, zipfile
 from pathlib import Path
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QInputDialog
 app = QApplication([])
-from yacm_app import ui, dialogs, widgets
+from yacm_app import ui, dialogs, widgets_peinture
 from yacm_app.workspace import Workspace
 from yacm_engine import fichiers
 tmp = Path(tempfile.mkdtemp())
@@ -88,7 +88,10 @@ assert ws.basculer_favorite("#FF0000") is True and ws.couleurs("favorites") == [
 assert ws.basculer_favorite("#ff0000") is False and ws.couleurs("favorites") == []
 for i in range(35):
     ws.basculer_favorite(f"#0000{i:02x}")
-assert len(ws.couleurs("favorites")) == 30 and ws.couleurs("favorites")[-1] == "#000022"
+assert len(ws.couleurs("favorites")) == 35, "mes couleurs ne sont plus limitées à 30 (seules les récentes le sont)"
+for i in range(35):
+    ws.basculer_favorite(f"#0000{i:02x}")
+assert ws.couleurs("favorites") == []
 assert Workspace(user=tmp).couleurs("recentes") == r, "mémorisées d'une session à l'autre"
 
 # 8. le projet garde une copie de mes dégradés ; le fichier exporté les emporte (sous-ensemble utilisé en minimal, tout en complet)
@@ -118,9 +121,9 @@ def faux_exec(self, *a):
     vus["textes"] = [(x.isSeparator(), x.text()) for x in self.actions()]
     if "agir" in vus: vus["agir"](self)
     return None
-widgets._MenuPeinture.exec = faux_exec
+widgets_peinture._MenuPeinture.exec = faux_exec
 ws.save_degrade({"stops": [{"pos": 0, "couleur": "#aa0000"}, {"pos": 1, "couleur": "#00aa00"}]}, "Perso A")
-b = widgets.PeintureButton(ws); keep.append(b)
+b = widgets_peinture.PeintureButton(ws); keep.append(b)
 changes = []
 b.changed.connect(changes.append)
 b.set_value(ws.peinture_degrade("or_vif"))
@@ -129,18 +132,18 @@ t = [x for sep, x in vus["textes"]]
 assert t.index("Dégradés du pack") < t.index("Or vif") < t.index("Mes dégradés") < t.index("Perso A") < t.index("Couleur unie…") < t.index("Favoris") < t.index("Récentes")
 assert "Modifier ce dégradé…" in t and "Nouveau dégradé…" in t and "Dégradés de ce fichier" not in t
 mon = next(x for x in vus["menu"].actions() if x.text() == "Perso A")
-assert mon.data() and not next(x for x in vus["menu"].actions() if x.text() == "Or vif").data(), "seuls mes dégradés ont un clic droit"
+assert mon.data() == ("degrade", mon.data()[1]) and not next(x for x in vus["menu"].actions() if x.text() == "Or vif").data(), "seuls mes dégradés ont un clic droit"
 # clic sur une couleur de la grille
 vus["agir"] = lambda m: m.choisir_couleur("#abcdef")
 b._menu(); assert changes[-1] == {"type": "couleur", "couleur": "#abcdef"} and ws.couleurs("recentes")[0] == "#abcdef"
 # clic droit sur mon dégradé : renommer
-vus["agir"] = lambda m: setattr(m, "demande", ("renommer", mon.data()))
-QInputDialog_orig = widgets.QInputDialog.getText
-widgets.QInputDialog.getText = staticmethod(lambda *a, **k: ("Nom changé", True))
-b._menu(); assert ws.degrades[mon.data()]["nom"] == "Nom changé"
-widgets.QInputDialog.getText = QInputDialog_orig
+vus["agir"] = lambda m: setattr(m, "demande", ("degrade", "renommer", mon.data()[1]))
+QInputDialog_orig = QInputDialog.getText
+QInputDialog.getText = staticmethod(lambda *a, **k: ("Nom changé", True))
+b._menu(); assert ws.degrades[mon.data()[1]]["nom"] == "Nom changé"
+QInputDialog.getText = QInputDialog_orig
 # choisir un de mes dégradés : le projet ouvert en garde une copie
 vus["agir"] = None
-b._choisir_degrade(ws.peinture_degrade(mon.data()), mon.data(), "USERDATA")
-assert (p / "ressources" / "degrades" / f"{mon.data()}.json").exists() and changes[-1]["type"] == "degrade"
+b._choisir_degrade(ws.peinture_degrade(mon.data()[1]), mon.data()[1], "USERDATA")
+assert (p / "ressources" / "degrades" / f"{mon.data()[1]}.json").exists() and changes[-1]["type"] == "degrade"
 print("OK")

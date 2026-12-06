@@ -10,14 +10,12 @@
 """
 from __future__ import annotations
 
-import copy
-import time
-import json
+import copy, json, time
 from pathlib import Path
 
 from PySide6.QtGui import QFontDatabase, QImage
 
-from . import collections_pack, draw
+from . import collections_pack, couleurs_nommees, draw, entrees_palette
 from .collections_pack import CollectionsMixin
 from .heritage import deep_merge, resoudre_styles
 from .langues import LanguesPack
@@ -32,8 +30,7 @@ _loaded_fonts: dict[str, list[str]] = {}
 
 
 def read_json(path: Path):
-    with open(path, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 class Pack(LanguesPack, CollectionsMixin):
@@ -52,6 +49,7 @@ class Pack(LanguesPack, CollectionsMixin):
         self.edition: set[str] = set()                    # types ouverts dans l'éditeur de type : tout y est modifiable, même ce que le type déclare « définitif »
         self.styles: dict[str, dict] = {}
         self.degrades: dict[str, dict] = {}
+        self.couleurs_nommees: dict[str, dict] = {}     # couleurs unies nommées (pack, utilisateur), même principe que les dégradés
         self.tables: dict[str, dict] = {}
         self._init_collections()                          # listes de choix partagées (collections_pack.py)
         self.nodes: dict = {}
@@ -92,7 +90,8 @@ class Pack(LanguesPack, CollectionsMixin):
         self.types = self._resolve_types({**brut, **{k: v["obj"] for k, v in perso.items() if v["obj"] is not None}})
         self.styles = resoudre_styles(self._load_dir("styles", "Style", with_user=True), self.errors)
         self._ajouter_styles_perso(perso)
-        self.degrades = self._load_dir("degrades", "Dégradé", with_user=True, distinct=True)
+        self.degrades = entrees_palette.degrades_valides(self._load_dir("degrades", "Dégradé", with_user=True, distinct=True), self.errors)
+        self.couleurs_nommees = couleurs_nommees.valides(self._load_dir("couleurs", "Couleur", with_user=True, distinct=True), self.errors)
         self.tables = dict(self._load_dir("tables", "Table"))
         self.collections_def = collections_pack.charger(self)
         self.oublier_collections()
@@ -140,7 +139,7 @@ class Pack(LanguesPack, CollectionsMixin):
             for p in sorted((Path(meta["dossier"]) / "styles").glob("*.json")):
                 try:
                     obj = read_json(p)
-                    obj.setdefault("id", p.stem)
+                    obj["id"] = entrees_palette.id_sur(obj.get("id"), p.stem)
                     if obj["id"] in self.styles or obj["id"] in ajoutes:
                         self.errors.append(tr("Style {s} du type personnel {t} ignoré : identifiant déjà pris", s=p.name, t=Path(meta["dossier"]).name))
                         continue
@@ -249,12 +248,12 @@ class Pack(LanguesPack, CollectionsMixin):
             for p in sorted((base / sub).glob("*.json")):
                 try:
                     obj = read_json(p)
-                    obj.setdefault("id", p.stem)
+                    obj["id"] = entrees_palette.id_sur(obj.get("id"), p.stem)
                     obj["_origine"] = origin
                     obj["_chemin"] = str(p)
                     if distinct and obj["id"] in res:
                         ancien = res[obj["id"]]
-                        if (ancien.get("nom"), ancien.get("stops")) == (obj.get("nom"), obj.get("stops")):
+                        if (ancien.get("nom"), ancien.get("stops"), ancien.get("couleur")) == (obj.get("nom"), obj.get("stops"), obj.get("couleur")):
                             continue                                  # identique : on garde la première origine
                         obj["id"] = f'{obj["id"]}~{origin.lower() if origin != "FICHIER" else "fichier"}'
                         if obj.get("nom") == ancien.get("nom"):
@@ -262,8 +261,7 @@ class Pack(LanguesPack, CollectionsMixin):
                     res[obj["id"]] = obj
                 except Exception as exc:
                     self.errors.append(tr("{l} invalide {f} : {e}", l=label, f=p.name, e=exc))
-        key = lambda kv: (kv[1].get("ordre", 999), kv[1].get("groupe", ""), kv[1].get("nom", ""))
-        return dict(sorted(res.items(), key=key))
+        return dict(sorted(res.items(), key=lambda kv: entrees_palette.cle_tri(kv[1])))
 
     def _load_fonts(self) -> None:
         for base in (self.dir, self.user, *self.dirs_perso, *self.layers):

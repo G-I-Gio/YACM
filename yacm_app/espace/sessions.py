@@ -72,6 +72,7 @@ class SessionsMixin:
         self.session = {"kind": "deck", "dir": folder, "source": Path(path), "fp": self._fingerprint(folder), "asked": False}
         _log.info("session deck ouverte : %s -> %s", path, folder)
         self.apply_layers()
+        self.notifier_ouverture()
         return folder
 
 
@@ -121,6 +122,7 @@ class SessionsMixin:
         self.project = folder
         self.session = {"kind": "deck", "dir": folder, "source": None, "fp": self._fingerprint(folder), "asked": False}
         self.apply_layers()
+        self.notifier_ouverture()
         return folder
 
 

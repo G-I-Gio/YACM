@@ -7,7 +7,8 @@ from yacm_engine.i18n import tr
 from ..interface import Panels
 from ..serie_box import SerieBox
 from ..historique import HistoryPanel
-from ..widgets import FontCombo, _row, _spin, PeintureButton, Preview, RichEdit, Section
+from ..widgets import FontCombo, _row, _spin, Preview, RichEdit, Section
+from ..widgets_peinture import PeintureButton
 from ..reorder_list import ReorderList
 
 

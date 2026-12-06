@@ -18,10 +18,10 @@ import copy, importlib
 from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QHBoxLayout, QToolButton, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QPixmap
-
 from yacm_engine.i18n import N_, tr
 from . import widgets as _widgets
-from .widgets import FontCombo, PeintureButton, RichEdit, Section, _row, _spin
+from .widgets import FontCombo, RichEdit, Section, _row, _spin
+from .widgets_peinture import PeintureButton
 from .marge_carte import MargeCarte
 from .ligne_element import ligne_element, texte_resume
 from .choix_collection import ChoixMasqueesMixin, bouton_gerer

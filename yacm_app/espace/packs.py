@@ -68,7 +68,7 @@ class PacksMixin:
 
     def overlay_dir(self, pack_id: str) -> Path:
         d = self.user / "DONNEES" / pack_id
-        for sub in ("images", "styles", "degrades", "mentions", "polices", "types"):
+        for sub in ("images", "styles", "degrades", "couleurs", "mentions", "polices", "types"):
             (d / sub).mkdir(parents=True, exist_ok=True)
         return d
 
@@ -310,7 +310,7 @@ class PacksMixin:
         dest = self.user / ".cache" / "embarques" / f"{info['id']}-{info.get('version', '')}"
         fichiers.extract_pack(path, dest)
         over = self.user / ".cache" / "embarques" / f"{info['id']}-{info.get('version', '')}-donnees"
-        for sub in ("images", "styles", "degrades", "mentions", "polices"):
+        for sub in ("images", "styles", "degrades", "couleurs", "mentions", "polices"):
             (over / sub).mkdir(parents=True, exist_ok=True)
         self.pack = Pack(dest, user=over, allow_code=self.code_trusted(dest, info["id"]))
         self.embedded_from = Path(path)
@@ -351,6 +351,11 @@ class PacksMixin:
     @property
     def degrades(self) -> dict:
         return self.pack.degrades if self.pack else {}
+
+
+    @property
+    def couleurs_nommees(self) -> dict:
+        return self.pack.couleurs_nommees if self.pack else {}
 
 
     @property

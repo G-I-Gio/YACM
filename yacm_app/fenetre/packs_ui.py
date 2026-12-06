@@ -119,6 +119,11 @@ class PacksUiMixin:
             self._flash(tr("Pack ouvert sans exécuter son code Python"))
         return True
 
+    def action_palettes(self):
+        """Fenêtre de gestion des dégradés et des couleurs nommées."""
+        from ..dialogs import PalettesDialog
+        PalettesDialog(self.data, self).exec()
+
     def action_revoke_code(self):
         r = QMessageBox.question(self, tr("Autorisations de code"), tr(
             "Oublier toutes les autorisations d'exécuter le code des packs externes (y compris « j'accepte les risques » ) ?\n"
