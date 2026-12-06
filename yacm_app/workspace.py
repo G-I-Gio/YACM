@@ -11,7 +11,7 @@ La classe `Workspace` est assemblée ici ; chaque responsabilité a son fichier 
     USERDATA/PROJETS/<projet>/      un projet = un deck (deck.json + cartes .yacmcard)
     USERDATA/EXPORTS/               planches exportées
     USERDATA/PACKS/<id>/            packs installés par l'utilisateur (importés, ou installés depuis un fichier)
-    USERDATA/DONNEES/<id>/          ajouts de l'utilisateur à un pack : images/, styles/, degrades/, mentions/, polices/
+    USERDATA/DONNEES/<id>/          ajouts de l'utilisateur à un pack : images/, styles/, degrades/, couleurs/, mentions/, polices/
     USERDATA/.cache/embarques/      packs extraits de fichiers .yacmcard / .yacmdeck
 """
 from __future__ import annotations
@@ -27,7 +27,9 @@ from .espace.commun import (CARD_EXT, CARD_EXTS, CATEGORIES, DECK_EXT, DECK_EXTS
                             slugify, write_json)
 from .espace.historique import HistoriqueMixin
 from .espace.packs import PacksMixin
+from .espace.palettes import PalettesMixin
 from .espace.projets import ProjetsMixin
+from .espace.references import ReferencesMixin
 from .espace.ressources import RessourcesMixin
 from .espace.series import SeriesMixin
 from .espace.sessions import SessionsMixin
@@ -38,7 +40,7 @@ __all__ = ["CARD_EXT", "CARD_EXTS", "CATEGORIES", "DECK_EXT", "DECK_EXTS", "DEC_
            "deep_merge", "read_json", "slugify", "write_json"]
 
 
-class Workspace(PacksMixin, RessourcesMixin, TypesMixin, CartesMixin, SessionsMixin, ProjetsMixin, SeriesMixin, HistoriqueMixin):
+class Workspace(PacksMixin, RessourcesMixin, ReferencesMixin, PalettesMixin, TypesMixin, CartesMixin, SessionsMixin, ProjetsMixin, SeriesMixin, HistoriqueMixin):
     """Accès centralisé : pack actif + dossier de l'utilisateur."""
 
     SCHEMA_CONFIG = 1                                  # version de config.json (absente = 1) ; ETAPES_CONFIG : {n: fonction n -> n+1}
@@ -49,6 +51,8 @@ class Workspace(PacksMixin, RessourcesMixin, TypesMixin, CartesMixin, SessionsMi
 
     def __init__(self, root=None, user=None, pack_id: str | None = None):
         self.serie_portee = None            # « ne plus me rappeler » (série) pour la session
+        self.sur_propagation = None          # rappel (la fenêtre) appelé avec l'identifiant d'un dégradé dont les cartes viennent d'être mises à jour
+        self.apres_ouverture_projet = None   # rappel (la fenêtre) appelé quand un projet vient d'être ouvert
         self.journal = Journal()
         self.root = Path(root or os.environ.get("YACM_ROOT") or ROOT)
         self.user = Path(user or os.environ.get("YACM_USERDATA") or (self.root / "USERDATA"))

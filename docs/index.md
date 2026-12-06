@@ -14,7 +14,7 @@ YACM (Yet Another Card Maker) est un éditeur de cartes pour Tabletop Simulator 
 [Créer, ouvrir, enregistrer](utiliser/creer-ouvrir-enregistrer.md) · [Gérer un deck](utiliser/gerer-un-deck.md) · [Remplir une carte](utiliser/remplir-une-carte.md) · [Changer l'apparence](utiliser/changer-apparence.md) · [Images et encarts](utiliser/images-et-encarts.md) · [Styles et séries](utiliser/styles-et-series.md) · [Annuler et historique](utiliser/annuler-historique.md) · [Importer depuis GIMP](utiliser/importer-gimp.md) · [Exporter pour Tabletop Simulator](utiliser/exporter-tts.md) · [Imprimer](utiliser/imprimer.md) · [Choisir la langue](utiliser/langue.md) · [Partager](utiliser/partager.md) · [Dépannage](utiliser/depannage.md)
 
 ## Créer pour un jeu
-[Comprendre un pack](creer/comprendre-un-pack.md) · [Copier et adapter un type](creer/adapter-un-type.md) · [Éléments, tables, listes](creer/elements-et-tables.md) · [Écrire un pack](creer/ecrire-un-pack.md) · [Ajouter une langue](creer/ajouter-une-langue.md) · [Extensions](creer/extensions.md)
+[Comprendre un pack](creer/comprendre-un-pack.md) · [Copier et adapter un type](creer/adapter-un-type.md) · [Éléments, tables, listes](creer/elements-et-tables.md) · [Écrire un pack](creer/ecrire-un-pack.md) · [Ajouter une langue](creer/ajouter-une-langue.md) · [Extensions](creer/extensions.md) · [Dégradés et couleurs](creer/degrades-et-couleurs.md)
 
 ## Contribuer
 [Architecture du code](contribuer/architecture.md) · [Règles du dépôt et tests](contribuer/regles-et-tests.md) · [Publier une version](contribuer/publier-une-version.md)

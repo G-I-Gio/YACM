@@ -2,11 +2,13 @@
 from .apercus import SamplePreview, GridPreview
 from .appliquer_style import ApplyStyleDialog
 from .bibliotheque_styles import LibraryDialog
+from .conflit_palettes import ConflitDegradeDialog
 from .degrade import StopBar, GradientDialog
 from .element_dialog import ElementDialog
 from .export import ExportDialog
 from .langue import LangueDialog
 from .fichier_pack import PackDialog, SaveOptionsDialog, CorbeilleDialog
+from .palettes_dialog import PalettesDialog
 from .projets import ProjectsDialog, CodeWarningDialog
 from .series import SerieDialog, SeriePorteeDialog
 from .table_dialog import TableDialog, BibliothequeDialog
@@ -18,6 +20,7 @@ __all__ = [
     "ApplyStyleDialog",
     "LibraryDialog",
     "StopBar",
+    "ConflitDegradeDialog",
     "GradientDialog",
     "ElementDialog",
     "ExportDialog",
@@ -25,6 +28,7 @@ __all__ = [
     "PackDialog",
     "SaveOptionsDialog",
     "CorbeilleDialog",
+    "PalettesDialog",
     "ProjectsDialog",
     "CodeWarningDialog",
     "SerieDialog",

@@ -16,6 +16,29 @@ _log = logging.getLogger("yacm")
 class ProjetsUiMixin:
     """Projets : menu, changement, exemples."""
 
+    def _conflits_palettes(self):
+        """À l'ouverture d'un projet : pour chaque dégradé qui existe chez moi et dans le fichier avec un contenu différent, on demande laquelle des versions garder."""
+        from ..dialogs import ConflitDegradeDialog
+        sur_tous = None
+        liste = self.data.conflits_degrades()
+        for i, c in enumerate(liste):
+            choix = sur_tous
+            if choix is None:
+                dlg = ConflitDegradeDialog(c, len(liste) - i - 1, self)
+                if not dlg.exec():
+                    continue                                   # « Plus tard » : rien n'est tranché, la question reviendra à la prochaine ouverture
+                choix = dlg.choix
+                sur_tous = choix if dlg.pour_tous() else None
+            self.data.resoudre_conflit_degrade(c["id"], choix)
+
+    def _propagation_palettes(self, did: str):
+        """Un de mes dégradés vient de changer pour les cartes du projet : la carte ouverte (en mémoire) et la galerie suivent aussitôt."""
+        from yacm_engine import references_palettes as refs
+        if refs.remplacer(self.card, did, self.data.peinture_degrade(did)):
+            self.sync_ui()
+            self.schedule_render()
+        self.refresh_gallery()
+
     def _project_chosen(self, i):
         slug = self.cb_project.itemData(i)
         if slug is None or slug == self._cur_slug() or not self.maybe_save() or not self._leave_session():

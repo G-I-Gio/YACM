@@ -3,6 +3,7 @@
 `check_pack` ne fait qu'enchaîner de petites règles, chacune dans sa fonction (`_manifeste`, `_noeuds`, `_type`, `_style`…) ; chaque règle renvoie une liste de messages."""
 from __future__ import annotations
 
+from . import droits_palettes
 from .graph import pile_of
 from .nodes import TYPES
 
@@ -13,6 +14,7 @@ def check_pack(pack) -> list[str]:
     """Liste de messages d'erreur (vide = pack correct). Reprend aussi les erreurs de chargement."""
     out = list(pack.errors)
     out += _manifeste(pack.manifest)
+    out += droits_palettes.erreurs(pack.manifest)
     out += _noeuds(pack)
     gens = pack.manifest.get("generateurs") or {}
     out += _generateurs(gens)

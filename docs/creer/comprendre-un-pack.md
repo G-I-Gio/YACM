@@ -23,12 +23,14 @@ PACKS/<id>/
   polices/       polices (.ttf, .otf)
   noeuds/        éléments de dessin propres au pack (facultatif)
   tables/        données du jeu (facultatif)
+  degrades/      dégradés nommés proposés à l'utilisateur (facultatif)
+  couleurs/      couleurs unies nommées proposées à l'utilisateur (facultatif)
   collections/   listes de choix partagées, enrichissables par l'utilisateur (facultatif)
   recettes/      éléments prêts à ajouter dans l'éditeur de type (facultatif)
   LANG/          traductions (facultatif)
   extensions/    outils Python, comme l'importeur XCF (facultatif)
 ```
-Le pack *Warhammer Quest* est dans `PACKS/warhammer_quest/`. Un pack d'exemple minimal, 52 cartes à jouer, est dans `exemples/cartes_classiques/`.
+Le pack *Warhammer Quest* est dans `PACKS/warhammer_quest/`. Un dégradé est un fichier `{nom, stops: [{pos, couleur}]}`, une couleur nommée un fichier `{nom, couleur}` (`#rrggbb`) ; `ordre` règle leur place dans le menu. Un pack d'exemple minimal, 52 cartes à jouer, est dans `exemples/cartes_classiques/`.
 
 ## Les notions
 - **Type** : un graphe d'éléments dessinés du fond vers le dessus. Il fixe quels champs la carte propose.

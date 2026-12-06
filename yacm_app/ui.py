@@ -190,6 +190,8 @@ class MainWindow(HistoriqueMixin, ConstructionMixin, PanneauxMixin, EtatMixin, C
     def __init__(self, data: Workspace):
         super().__init__()
         self.data = data
+        data.apres_ouverture_projet = self._conflits_palettes
+        data.sur_propagation = self._propagation_palettes
         RichEdit.regler_marques(bool(data.config().get("marques_texte", False)))       # ¶ : tabulations et espaces visibles dans les éditeurs de texte
         RichEdit.sur_marques = lambda on: data.set_config("marques_texte", bool(on))
         self.card = data.new_card()

@@ -1056,6 +1056,69 @@ Premier lot du chantier « le logiciel et le pack en plusieurs langues » (angla
 - **Divers** : titre de `LibraryDialog` sans traduction figée à l'import, doublon retiré dans `tools/langues.py`, typage de `types_absents`.
 - Documentation : page « Remplir une carte » (blocs et symboles), glossaire, référence des éléments.
 
+## Couleurs nommées : favoris avec un nom, couleurs du pack (06/12)
+Lot 1 des palettes (étude `claude/etude_palettes_couleurs_degrades_2026-12-06.md`, inventaire dans `claude/etude_palettes_lot0_inventaire_2026-12-06.md`) : les couleurs unies rejoignent la bibliothèque de dégradés, avec les mêmes couches (pack, utilisateur).
+- **Pack** : dossier `couleurs/` (un JSON `{nom, couleur, ordre}` par couleur) ; une couleur illisible est signalée et écartée ; un ajout de l'utilisateur ne remplace jamais une couleur du pack (même identifiant avec un autre contenu : entrée à part, « (perso) »). Code dans `yacm_engine/couleurs_nommees.py`.
+- **Utilisateur** : **favoris nommés** (`couleurs/` du dossier utilisateur du pack, sans limite de nombre) ; un clic droit sur une couleur récente demande le nom ; clic droit sur un favori : Renommer / Supprimer. Les anciens favoris (liste de codes sans nom dans `config.json`) sont migrés une fois, nommés par leur code.
+- **Menu de la pastille** : sections Dégradés du pack / Mes dégradés / Dégradés de ce fichier, puis Couleurs du pack, Favoris (avec leur nom), Récentes. Une couleur choisie par son nom garde ce nom dans la carte (repère d'affichage ; la carte garde sa couleur en ligne).
+- Code du sélecteur déplacé dans `yacm_app/widgets_peinture.py` (`widgets.py` repasse sous sa limite).
+- Pas encore : droits du créateur de pack, lien carte ↔ entrée et boîte « toutes les cartes / cette carte », boîte de conflit (lots 2 à 4).
+Tests : `tests/ui_couleurs_nommees.py` (nouveau), `tests/ui_degrades.py` adapté.
+
+
+## Palettes : droits du créateur de pack (06/12)
+- **`palettes` dans `pack.json`** : `{"degrades": {"ajouter": false}, "couleurs": {"ajouter": true}}`. `ajouter` (vrai par défaut) autorise ou non l'utilisateur à créer ses propres dégradés / couleurs nommées ; ce qu'il possède déjà reste utilisable, renommable et supprimable. Clé validée par le contrôleur de pack.
+- **`"modifiable": false`** dans un fichier de `degrades/` : le dégradé du pack ne peut pas servir de point de départ à une modification (« Modifier ce dégradé… » grisé).
+- Interface : « Nouveau dégradé… » grisé et case « Enregistrer dans mes dégradés » masquée si le pack interdit l'ajout (le dégradé ne vaut alors que pour la carte) ; ajout d'un favori refusé avec un message. API : `save_degrade` / `save_couleur` lèvent `PermissionError` pour une création interdite.
+- Test : `tests/ui_droits_palettes.py`.
+
+
+## Palettes : cartes liées à mes dégradés (06/12)
+- Une carte qui utilise **un de mes dégradés** garde, avec ses repères (inchangés pour le rendu), une clé `ref` vers lui (`yacm_engine/references_palettes.py`). Les dégradés du pack ne sont pas liés.
+- **Modifier ce dégradé…** depuis une carte, sur un de mes dégradés : boîte *Pour toutes les cartes* (le dégradé change et les cartes du projet ouvert suivent) / *Seulement cette carte* (copie détachée, sans `ref`) / *Créer un nouveau dégradé* / *Annuler*.
+- Modifier un dégradé depuis la bibliothèque (clic droit › Modifier…) met à jour d'office les cartes du projet ouvert qui l'utilisent.
+- Limites : seul le projet ouvert est parcouru ; les cartes des autres projets suivront à l'ouverture (lot suivant).
+- Test : `tests/ui_references_palettes.py`.
+
+
+## Palettes : conflit de dégradé à l'ouverture d'un projet (06/12)
+- Si le projet ouvert porte **une autre version** d'un de mes dégradés (même identifiant, contenu différent ; le chargeur du pack la range à part sous `<id>~fichier`), une boîte montre les deux versions côte à côte : *Garder ma version* (la copie du projet est remplacée et les cartes liées suivent), *Utiliser celle du fichier* (elle remplace ma version), *Garder les deux* (celle du fichier devient une entrée « (fichier) » sous un autre identifiant, ses cartes sont détachées), *Plus tard* (rien n'est tranché). Case « Appliquer à tous les conflits de ce projet ».
+- La détection a lieu à l'ouverture d'un projet de « Mes projets » **et** d'un deck ouvert depuis un fichier (`.yacmdeck`, exemples) ; pas encore pour une carte seule ouverte depuis un fichier.
+- Un conflit n'existe jamais pour un dégradé du pack (le pack prime) ni quand les contenus sont identiques.
+- Moteur : `yacm_engine/conflits_palettes.py` ; espace de travail : `conflits_degrades`, `resoudre_conflit_degrade` ; rappel `apres_ouverture_projet` appelé à chaque ouverture de projet.
+- Test : `tests/ui_conflits_palettes.py`.
+
+
+## Palettes : fenêtre « Dégradés et couleurs » et doc créateur (06/12)
+- *Fichier › Avancé › Dégradés et couleurs…* (et, en bas du menu d'une pastille, « Dégradés et couleurs… ») : un onglet Dégradés, un onglet Couleurs, classés *Du pack* / *Les miens* / *Du fichier ouvert*. Nouveau, Modifier, Dupliquer, Renommer, Supprimer ; un bouton refusé est grisé et la raison s'écrit sous la liste (pack qui interdit l'ajout, entrée du pack ou du fichier, dégradé verrouillé 🔒).
+- Une entrée du pack ou du fichier se **duplique** (nom « … (copie) ») pour devenir la mienne, si le pack autorise l'ajout. Modifier un de mes dégradés depuis la fenêtre met à jour d'office les cartes du projet ouvert qui l'utilisent ; modifier une de mes couleurs ne change pas les cartes (pas de lien pour les couleurs).
+- Code : `yacm_app/espace/palettes.py` (`raison_refus`, `dupliquer_entree`, `modifier_couleur`), `yacm_app/dialogs/palettes_dialog.py`.
+- Doc créateur : nouvelle page `docs/creer/degrades-et-couleurs.md` (écrire les entrées, `palettes`, `modifiable`, ce que voit l'utilisateur, conflits).
+- Test : `tests/ui_palettes_gestion.py`. Base des textes dynamiques passée à 61 (`tests/langues_base.json`).
+
+
+## Palettes : import / export CSV de dégradés, carte à jour sans changer de carte (06/12)
+- **Correction** : quand un de mes dégradés change (bibliothèque ou fenêtre de gestion), la carte ouverte, ses aperçus et la galerie se mettent à jour aussitôt (avant : il fallait changer de carte). Rappel `sur_propagation` du `Workspace` ; test `tests/ui_propagation_fenetre.py`.
+- **Import et export CSV** (onglet Dégradés de la fenêtre) : `NOM_DU_DEGRADE;VALEUR1;POSITION_DU_SLIDER_VALEUR_1;VALEUR2;POSITION_DU_SLIDER_VALEUR_2`, UTF-8 (BOM, s'ouvre dans un tableur) ; lecture aussi en codage Windows ; au-delà de deux repères, colonnes par paires `VALEUR3;POSITION…`. L'import ajoute à mes dégradés (doublon exact ignoré, nom pris : « (importé) »), liste chaque ligne invalide avec son numéro, et est refusé si le pack interdit d'ajouter. L'export propose « Les miens » ou « Tous (pack compris) ».
+- Code : `yacm_engine/degrades_csv.py`, `PalettesMixin.importer_degrades_csv` / `exporter_degrades_csv`. Test : `tests/ui_degrades_csv.py`.
+
+
+## Palettes : cases à cocher et choix à l'import (06/12)
+- Chaque entrée de la fenêtre « Dégradés et couleurs » a une **case à cocher** ; « Tout cocher » / « Tout décocher ». **Supprimer** et **Dupliquer** visent les entrées cochées (à défaut, l'entrée choisie ; seules les miennes se suppriment, `supprimer_entrees`) ; **Exporter en CSV** exporte les dégradés cochés (sans case cochée : « Les miens » / « Tous »).
+- **Import CSV avec choix** : une fenêtre (`ImportDegradesDialog`) liste les dégradés du fichier avec aperçu et case ; ceux qui sont déjà à moi sont décochés ; bouton « Importer (N) » ; lignes invalides rappelées. API : `lire_degrades_csv`, `importer_degrades`.
+- Tests : `ui_palettes_gestion.py` et `ui_degrades_csv.py` étendus.
+
+
+## Audit de robustesse et de généricité du chantier palettes (06/12)
+- **Un fichier de dégradé invalide ne casse plus le chargement du pack** : un `nom` qui n'était pas du texte faisait échouer le tri des entrées (pack inutilisable) ; les dégradés sans deux repères lisibles sont maintenant signalés et écartés (`yacm_engine/entrees_palette.py`). Le tri des entrées tolère des `ordre` / `groupe` / `nom` de mauvais type pour tous les dossiers (types, styles…).
+- **Identifiants sûrs** : un `id` lu dans un fichier (donc dans un deck reçu) qui contient `/`, `\`, `..` ou un octet nul est remplacé par le nom du fichier (il sert à fabriquer des chemins).
+- **`palettes` mal formée** dans `pack.json` (liste, nombre…) : plus d'exception dans les menus, les droits restent ouverts, le contrôleur signale.
+- **CSV hostile** : fichier limité à 5000 lignes et 2 Mo, cases démesurées, octet nul, fichier binaire refusés avec un message clair (au lieu d'une exception) ; noms nettoyés des caractères de contrôle et limités à 120 caractères.
+- **Rappels de la fenêtre** (`apres_ouverture_projet`, `sur_propagation`) : une erreur est journalisée et n'empêche plus l'ouverture du projet ni la propagation.
+- Généricité : aucun terme du jeu dans le code ajouté ; fenêtre, menu, import et export vérifiés sur un pack sans dossier `degrades/` ni `couleurs/`.
+- Cliquet qualité : base réécrite pour les deux garde-fous `except Exception` aux frontières des rappels.
+- Test : `tests/ui_robustesse_palettes.py`.
+
 ## Pack Warhammer Quest 0.3.40 : format 780 × 1230, bord blanc de 4 mm uniforme (06/12)
 - **Format** : le pack passe de 768 × 1152 (2:3) à **780 × 1230 px** (15 px/mm). Une carte de 60 × 90 mm avec 4 mm de blanc sur les quatre côtés laisse un visuel de 52 × 82 mm (rapport 26:41), qu'un format 2:3 ne pouvait pas remplir sans bord inégal ni déformation. `bord_blanc_mm` du pack : 4 (au lieu de 4,5).
 - **Pack** : zones, rectangles et points des styles et des types, valeurs par défaut des nœuds du pack et objets libres des styles sont étirés au nouveau format (largeur ×1,016, hauteur ×1,068) ; les polices gardent leur taille ; les fonds, étirés au rendu, ne changent pas.

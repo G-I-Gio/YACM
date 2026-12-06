@@ -11,6 +11,7 @@ from PySide6.QtGui import QFontDatabase, QImage
 
 
 from .commun import IMG_EXTS, _log, read_json, slugify, write_json
+from yacm_engine import droits_palettes
 from yacm_engine.i18n import tr
 
 
@@ -123,7 +124,10 @@ class RessourcesMixin:
         d = self.degrades.get(did)
         if not d:
             return None
-        return {"type": "degrade", "nom": d.get("nom", did), "stops": copy.deepcopy(d["stops"])}
+        pe = {"type": "degrade", "nom": d.get("nom", did), "stops": copy.deepcopy(d["stops"])}
+        if d.get("_origine") == "USERDATA":
+            pe["ref"] = did                                    # la carte reste liée à mon dégradé (voir `references_palettes`)
+        return pe
 
 
     @staticmethod
@@ -156,9 +160,27 @@ class RessourcesMixin:
                 return did
 
 
+    def peut_ajouter(self, genre: str) -> bool:
+        """Le pack autorise-t-il l'utilisateur à créer ses propres « degrades » ou « couleurs » ? (voir `droits_palettes`)"""
+        return droits_palettes.peut_ajouter(self.pack.manifest if self.pack else {}, genre)
+
+
+    def degrade_modifiable(self, did: str | None) -> bool:
+        """Ce dégradé peut-il servir de point de départ à une modification ? Faux pour un dégradé du pack marqué `"modifiable": false`."""
+        return droits_palettes.est_modifiable(self.degrades.get(did)) if did else True
+
+
+    def _verifie_droit(self, genre: str, existant: dict | None) -> None:
+        """Créer une entrée exige le droit `ajouter` ; remplacer une des vôtres est toujours permis."""
+        if (existant or {}).get("_origine") != "USERDATA" and not self.peut_ajouter(genre):
+            raise PermissionError(f"Le pack n'autorise pas d'ajouter de {genre}")
+
+
     def save_degrade(self, peinture: dict, nom: str, did: str | None = None) -> str:
         """Enregistre un dégradé dans « mes dégradés » : un nouveau (identifiant généré) ou, avec `did`, le remplacement d'un des vôtres.
-        Un dégradé du pack n'est jamais écrasé. Si un projet est ouvert, il en garde une copie (il voyage avec lui)."""
+        Un dégradé du pack n'est jamais écrasé. Si un projet est ouvert, il en garde une copie (il voyage avec lui).
+        Lève PermissionError si c'est une création et que le pack l'interdit."""
+        self._verifie_droit("degrades", self.degrades.get(did))
         if did is None or (self.degrades.get(did) or {}).get("_origine") != "USERDATA":
             did = self.degrade_id_libre(nom)
         ancien = (self.degrades.get(did) or {}).get("_chemin")
@@ -204,8 +226,72 @@ class RessourcesMixin:
         return str(c).strip().lower()
 
 
+    # ------------------------------------------------------------------ couleurs unies nommées (favoris), récentes
+    def peinture_couleur(self, cid: str) -> dict | None:
+        """Peinture d'une couleur nommée : sa couleur et son nom (qui n'est qu'un repère d'affichage)."""
+        c = self.couleurs_nommees.get(cid)
+        return {"type": "couleur", "couleur": c["couleur"], "nom": c.get("nom", cid)} if c else None
+
+
+    def couleur_id_libre(self, nom: str) -> str:
+        """Identifiant d'une nouvelle couleur nommée : le nom donné, un tiret, un court identifiant unique."""
+        import uuid
+        base = slugify(nom) or "couleur"
+        while True:
+            cid = f"{base}-{uuid.uuid4().hex[:6]}"
+            if cid not in self.couleurs_nommees:
+                return cid
+
+
+    def save_couleur(self, couleur: str, nom: str, cid: str | None = None, migration: bool = False) -> str:
+        """Enregistre une couleur dans « mes couleurs » : une nouvelle (identifiant généré) ou, avec `cid`, le remplacement d'une des vôtres.
+        Une couleur du pack n'est jamais écrasée. Lève PermissionError si c'est une création et que le pack l'interdit (`migration` : anciens favoris, toujours repris)."""
+        if not migration:
+            self._verifie_droit("couleurs", self.couleurs_nommees.get(cid))
+        if cid is None or (self.couleurs_nommees.get(cid) or {}).get("_origine") != "USERDATA":
+            cid = self.couleur_id_libre(nom)
+        ancien = (self.couleurs_nommees.get(cid) or {}).get("_chemin")
+        cible = Path(ancien) if ancien else self.pack.user / "couleurs" / f"{cid}.json"
+        write_json(cible, {"id": cid, "nom": nom, "ordre": 500, "couleur": self._hex(couleur)})
+        self.pack.reload()
+        return cid
+
+
+    def renommer_couleur(self, cid: str, nom: str) -> None:
+        c = self.couleurs_nommees.get(cid)
+        if c and c.get("_origine") == "USERDATA":
+            self.save_couleur(c["couleur"], nom, cid)
+
+
+    def supprimer_couleur(self, cid: str) -> None:
+        """Retire une de vos couleurs (jamais celle du pack ; les cartes qui l'utilisent ne changent pas)."""
+        c = self.couleurs_nommees.get(cid)
+        if c and c.get("_origine") == "USERDATA" and c.get("_chemin"):
+            Path(c["_chemin"]).unlink(missing_ok=True)
+            self.pack.reload()
+
+
+    def _migrer_favorites(self) -> None:
+        """Les anciens favoris (liste de `#rrggbb` sans nom, dans `config.json`) deviennent des couleurs nommées de l'utilisateur, nommées par leur code."""
+        if self.pack is None:
+            return
+        cfg = self.config().get("couleurs") or {}
+        anciens = [self._hex(c) for c in cfg.get("favorites") or [] if isinstance(c, str)]
+        if not anciens:
+            return
+        deja = {c["couleur"] for c in self.couleurs_nommees.values() if c.get("_origine") == "USERDATA"}
+        for c in anciens:
+            if c not in deja:
+                self.save_couleur(c, c.upper(), migration=True)
+                deja.add(c)
+        self._ecrire_couleurs("favorites", [])
+
+
     def couleurs(self, genre: str) -> list[str]:
-        """`genre` : « favorites » ou « recentes »."""
+        """`genre` : « favorites » (mes couleurs nommées, par nom) ou « recentes »."""
+        if genre == "favorites":
+            self._migrer_favorites()
+            return [c["couleur"] for c in self.couleurs_nommees.values() if c.get("_origine") == "USERDATA"]
         v = (self.config().get("couleurs") or {}).get(genre) or []
         return [self._hex(c) for c in v if isinstance(c, str)][:self.NB_COULEURS]
 
@@ -222,14 +308,15 @@ class RessourcesMixin:
         self._ecrire_couleurs("recentes", [c] + [x for x in self.couleurs("recentes") if x != c])
 
 
-    def basculer_favorite(self, c: str) -> bool:
-        """Ajoute ou retire une couleur des favorites ; renvoie True si elle l'est maintenant."""
+    def basculer_favorite(self, c: str, nom: str | None = None) -> bool:
+        """Ajoute la couleur à mes couleurs (sous `nom`, par défaut son code) ou la retire si elle y est déjà ; renvoie True si elle y est maintenant."""
+        self._migrer_favorites()
         c = self._hex(c)
-        fav = self.couleurs("favorites")
-        if c in fav:
-            self._ecrire_couleurs("favorites", [x for x in fav if x != c])
-            return False
-        self._ecrire_couleurs("favorites", (fav + [c])[-self.NB_COULEURS:])
+        for cid, e in list(self.couleurs_nommees.items()):
+            if e.get("_origine") == "USERDATA" and e["couleur"] == c:
+                self.supprimer_couleur(cid)
+                return False
+        self.save_couleur(c, (nom or "").strip() or c.upper())
         return True
 
 

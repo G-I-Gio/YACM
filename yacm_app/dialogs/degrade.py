@@ -156,8 +156,7 @@ class GradientDialog(QDialog):
         self.ed_name = QLineEdit(self.value.get("nom", tr("Mon dégradé")))
         nm.addWidget(self.ed_name, 1)
         self.chk_save = QCheckBox(tr("Enregistrer dans mes dégradés"))
-        self.chk_save.setChecked(mode != "copie")
-        self.chk_save.setVisible(mode != "bibliotheque")
+        self._regler_case_enregistrer()
         nm.addWidget(self.chk_save)
         lay.addLayout(nm)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -203,28 +202,52 @@ class GradientDialog(QDialog):
             st["pos"] = round(1 - st["pos"], 3)
         self._changed()
 
+    def _regler_case_enregistrer(self):
+        """La case « Enregistrer… » : cochée sauf pour une copie ; absente en mode bibliothèque ou si le pack interdit de créer ses propres dégradés (il ne vaut alors que pour la carte)."""
+        permis = self.data.peut_ajouter("degrades")
+        self.chk_save.setChecked(self.mode != "copie" and permis)
+        self.chk_save.setVisible(self.mode != "bibliotheque" and permis)
+
+
     def result_value(self) -> dict:
+        """Le dégradé tel qu'appliqué à la carte : lié (`ref`) à celui de la bibliothèque qu'il suit, sans lien si c'est « seulement cette carte »."""
         v = copy.deepcopy(self.value)
         v["nom"] = self.ed_name.text().strip() or tr("Mon dégradé")
         v["stops"] = sorted(v["stops"], key=lambda s: s["pos"])
+        v.pop("ref", None)
+        if getattr(self, "saved_id", None) and (self.data.degrades.get(self.saved_id) or {}).get("_origine") == "USERDATA":
+            v["ref"] = self.saved_id
         return v
+
+    def _portee(self) -> str | None:
+        """Modification d'un de mes dégradés depuis une carte : « toutes » (il change pour toutes les cartes qui l'utilisent), « carte » (copie détachée),
+        « nouveau » (un autre dégradé à moi) ; None si annulé. Le projet ouvert dit combien de cartes sont concernées."""
+        n = len(self.data.cartes_utilisant(self.cible_id))
+        nom = (self.data.degrades.get(self.cible_id) or {}).get("nom", "")
+        box = QMessageBox(QMessageBox.Question, tr("Modifier le dégradé"), tr("« {n} » est dans vos dégradés.", n=nom), parent=self)
+        if n:
+            box.setInformativeText(tr("{k} carte(s) de ce projet l'utilisent.", k=n))
+        b_all = box.addButton(tr("Pour toutes les cartes") if n else tr("Remplacer l'ancien"), QMessageBox.AcceptRole)
+        b_one = box.addButton(tr("Seulement cette carte"), QMessageBox.AcceptRole)
+        b_new = box.addButton(tr("Créer un nouveau dégradé"), QMessageBox.AcceptRole) if self.data.peut_ajouter("degrades") else None
+        box.addButton(tr("Annuler"), QMessageBox.RejectRole)
+        box.exec()
+        return {b_all: "toutes", b_one: "carte", b_new: "nouveau"}.get(box.clickedButton())
 
     def accept(self):
         v = self.result_value()
         if self.mode == "bibliotheque":
-            self.data.save_degrade(v, v["nom"], self.cible_id)
+            self.saved_id = self.data.save_degrade(v, v["nom"], self.cible_id)
+            self.data.propager_degrade(self.saved_id)                        # modification explicite de la bibliothèque : tout ce qui la référence suit
+        elif self.mode == "copie" and self.origine == "USERDATA":
+            portee = self._portee()
+            if portee is None:
+                return
+            if portee == "toutes":
+                self.saved_id = self.data.save_degrade(v, v["nom"], self.cible_id)
+                self.data.propager_degrade(self.saved_id)
+            elif portee == "nouveau":
+                self.saved_id = self.data.save_degrade(v, v["nom"])
         elif self.chk_save.isChecked():
-            did = None
-            if self.mode == "copie" and self.origine == "USERDATA":          # une modification de l'un des vôtres : le remplacer ou en faire un nouveau ?
-                box = QMessageBox(QMessageBox.Question, tr("Enregistrer le dégradé"),
-                                  tr("« {n} » est déjà dans vos dégradés.", n=(self.data.degrades.get(self.cible_id) or {}).get("nom", "")), parent=self)
-                b_new = box.addButton(tr("Créer un nouveau dégradé"), QMessageBox.AcceptRole)
-                b_rep = box.addButton(tr("Remplacer l'ancien"), QMessageBox.DestructiveRole)
-                box.addButton(tr("Annuler"), QMessageBox.RejectRole)
-                box.exec()
-                if box.clickedButton() is b_rep:
-                    did = self.cible_id
-                elif box.clickedButton() is not b_new:
-                    return
-            self.saved_id = self.data.save_degrade(v, v["nom"], did)
+            self.saved_id = self.data.save_degrade(v, v["nom"])
         super().accept()

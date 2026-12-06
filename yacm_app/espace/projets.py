@@ -228,6 +228,7 @@ class ProjetsMixin:
         self.project = target
         self.apply_layers()
         _log.info("projet ouvert : %s", target)
+        self.notifier_ouverture()
         try:
             self.add_recent("projet", slug, self.deck().get("nom", slug))
         except Exception:                                      # la liste des récents ne doit jamais empêcher l'ouverture

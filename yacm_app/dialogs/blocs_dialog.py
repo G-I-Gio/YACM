@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 from yacm_engine.i18n import N_, tr
 from yacm_engine.types_perso import blocs as bl
 
-from ..widgets import PeintureButton
+from ..widgets_peinture import PeintureButton
 
 TYPES = (("texte", N_("Texte sur une ligne")), ("texte_riche", N_("Texte riche (plusieurs lignes)")), ("symboles", N_("Symboles d'une collection")), ("separateur", N_("Séparateur")))
 LIBELLE_TYPE = {k: v for k, v in TYPES}
