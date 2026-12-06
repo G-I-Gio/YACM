@@ -3,7 +3,7 @@
 Remplace le bilan du 09/11 (après E4l) ; mis à jour le 05/12 (voir « Depuis le 25/11 » plus bas). Historique : `CHANGELOG.md` ; décisions et plan par lots : `claude/plan_extensions.md` (jusqu'au 11/11) et `claude/plan_suite_2026-11-22.md` (depuis, dans le projet).
 
 ## 1. Photographie
-- **Code** : moteur `yacm_engine` ≈ 9 400 lignes (nœuds génériques compris), application `yacm_app` ≈ 14 400, tests ≈ 11 800. Pack Warhammer Quest 0.3.39 : 13 types, 28 styles (+ 11 parents abstraits), 7 nœuds propres au jeu (`liste_monstres`, `tableau_monstres`, `pieces_monstres`, `regles_monstre`, `pastille_niveau`, `piece_or`, `restriction_classe`), extension « Importeur XCF » 0.6.12.
+- **Code** : moteur `yacm_engine` ≈ 9 400 lignes (nœuds génériques compris), application `yacm_app` ≈ 14 400, tests ≈ 11 800. Pack Warhammer Quest 0.3.40 (format 780 × 1230) : 13 types, 28 styles (+ 11 parents abstraits), 7 nœuds propres au jeu (`liste_monstres`, `tableau_monstres`, `pieces_monstres`, `regles_monstre`, `pastille_niveau`, `piece_or`, `restriction_classe`), extension « Importeur XCF » 0.7.0.
 - **Tests** : 143 scripts (`test_*`, `ui_*`, 2 comparaisons avec la V3.6), lancés par `python tests/run_all.py` (≈ 5 min) ; **tous verts** au 05/12 ; couverture 86 % (mesure du 25/11, `claude/audit_qualite_2026-11-25.md`) ; garde-fou de qualité (`tests/test_qualite.py`, cliquet). `pyflakes` propre sur le moteur, l'application, le pack, les outils et les tests. Dernière mesure de couverture : audit du 09/11 (81 %), non refaite depuis.
 - **Fonctionnel livré depuis le bilan du 09/11** :
   - types et importeur : passages de niveau, dos de sorts, de trésors et de valeur ;

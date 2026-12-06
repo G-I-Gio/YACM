@@ -322,7 +322,7 @@ class ProjetsMixin:
             files = [cs[n] for n in deck.get("ordre", []) if n in cs] + [c for n, c in sorted(cs.items()) if n not in deck.get("ordre", [])]
         cartes = {}
         for f in files:
-            cartes[f.name] = fichiers.read(f)["carte"]
+            cartes[f.name] = fichiers.read(f, self.pack)["carte"]
         deck["pack"] = self.pack.id
         if slug is not None:                                   # les ressources du projet exporté, pas celles du deck ouvert
             res = self.user / "PROJETS" / slug / "ressources"
@@ -338,7 +338,7 @@ class ProjetsMixin:
 
     def import_deck_file(self, path) -> Path:
         """Crée un nouveau deck (dossier de PROJETS) avec le contenu d'un .yacmdeck. Le pack doit déjà être le bon (voir check_file)."""
-        data = fichiers.read(path)
+        data = fichiers.read(path, self.pack)
         if data.get("genre") != "deck":
             raise ValueError(tr("« {f} » n'est pas un deck.", f=Path(path).name))
         d = data["deck"]

@@ -18,7 +18,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from . import collections_fichiers, migrations
+from . import changement_format, collections_fichiers, migrations
 
 SAFE_ID = re.compile(r"[A-Za-z0-9_\-]{1,64}")
 SAFE_VERSION = re.compile(r"[A-Za-z0-9_.+\-]{0,32}")
@@ -278,8 +278,8 @@ def format_de(path) -> int | None:
         return None
 
 
-def read(path) -> dict:
-    """Contenu d'un fichier .yacmcard / .yacmdeck. Un JSON brut qui n'est pas de format 4 (dont les cartes V3, abandonnées) est refusé avec un message clair."""
+def read(path, pack=None) -> dict:
+    """Contenu d'un fichier .yacmcard / .yacmdeck. Avec `pack` (le pack actif), les cartes faites pour un ancien format de ce pack sont étirées au format actuel (voir changement_format). Un JSON brut qui n'est pas de format 4 (dont les cartes V3, abandonnées) est refusé avec un message clair."""
     path = Path(path)
     if est_conteneur(path):
         with zipfile.ZipFile(path) as zf:
@@ -293,13 +293,13 @@ def read(path) -> dict:
                 raise FichierInvalide(f"{path.name} : « {CONTENU} » illisible ({exc})") from exc
         if not isinstance(data, dict):
             raise FichierInvalide(f"{path.name} : contenu inattendu")
-        return _migrer(data, path.name)
+        return changement_format.adapter(_migrer(data, path.name), pack)
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
         raise FichierInvalide(f"{path.name} : fichier illisible ({exc})") from exc
     if isinstance(raw, dict) and isinstance(raw.get("format"), int):      # JSON brut d'une carte (ex. fichier édité à la main)
-        return _migrer({"format": raw["format"], "genre": "carte", "carte": raw, "pack": {"id": raw.get("pack", "")}, "embarque": "aucun"}, path.name)
+        return changement_format.adapter(_migrer({"format": raw["format"], "genre": "carte", "carte": raw, "pack": {"id": raw.get("pack", "")}, "embarque": "aucun"}, path.name), pack)
     raise FichierInvalide(f"{path.name} : format de fichier non reconnu")
 
 

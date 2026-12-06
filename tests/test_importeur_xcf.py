@@ -11,6 +11,18 @@ app = QApplication.instance() or QApplication([])
 import xcf_lecture as L, xcf_extraction as E, xcf_conversion as C
 from xcf_fabrique import Calque, fabriquer, rgba_uni, markup, markup_multi
 from yacm_app.workspace import Workspace
+from yacm_engine.changement_format import etirer_zone, etirer_zone_texte
+
+SX, SY = 780 / 768, 1230 / 1152            # les XCF sont lus dans le repère d'origine (768×1152), puis étirés au format du pack
+
+
+def Z(zone):
+    return etirer_zone(zone, SX, SY)
+
+
+def ZT(zone):                                  # zone d'un texte court (texte_ajuste)
+    return etirer_zone_texte(zone, SX, SY)
+
 
 W, H = 788, 1172
 BAS = markup("PAS DE CARTE TRÉSOR \nA L'ISSUE DE CET ÉVÈNEMENT")
@@ -98,7 +110,7 @@ carte = ws.load_card(crees[0])
 v = carte["valeurs"]
 assert v["titre.texte"] == "ÉBOULEMENT" and v["haut.actif"] is True and v["flux.regles"] == ex.champs["flux.regles"]
 o = carte["objets"][0]
-assert o["fichier"] == "ILLUSTRATIONS/eboulement.png" and (o["x"], o["y"]) == (430, 133) and o["contour"] and not o["dessus"] and carte["variante"] == "evenement_simple"
+assert o["fichier"] == "ILLUSTRATIONS/eboulement.png" and (o["x"], o["y"]) == (round(430 * SX), round(133 * SY)) and o["contour"] and not o["dessus"] and carte["variante"] == "evenement_simple"
 png = ws.project / "ressources" / "images" / "ILLUSTRATIONS" / "eboulement.png"
 from PySide6.QtGui import QImage
 img = QImage(str(png)).convertToFormat(QImage.Format_RGBA8888)
@@ -114,7 +126,7 @@ assert sorted(p.name for p in png.parent.glob("*.png")) == ["eboulement.png"]   
 C.importer(ws, [ex]); assert (png.parent / "eboulement_2.png").exists() and png.read_bytes() == b"autre"      # jamais d'écrasement
 # rendu réel de la carte importée
 from yacm_engine.graph import render_card
-im = render_card(ws.load_card(crees[0]), ws.pack, scale=1); assert (im.width(), im.height()) == (768, 1152)
+im = render_card(ws.load_card(crees[0]), ws.pack, scale=1); assert (im.width(), im.height()) == (780, 1230)
 
 # --- 3b. couleur du cadre (calque « Arrière-plan ») -> teinte du cadre ; teinte appliquée au rendu, lettres noires conservées
 ex_b = E.extraire(L.Document(evenement()))
@@ -236,14 +248,14 @@ ch = C.importer(ws3, [fx]); ca = ws3.load_card(ch[0])
 assert ca["variante"] == "tresor_classique" and ca["type"] == "tresor" and ca["valeurs"]["pastille.valeur"] == "350"
 assert ca["valeurs"]["titre.texte"] == "AMULETTE\nDE POUVOIR" and ca["valeurs"]["bas.texte"] == "UTILISABLE UNE FOIS PAR TOUR"
 assert ca["valeurs"]["restriction.actif"] is True and "bas.couleur" not in ca["valeurs"]
-assert ca["objets"][0]["fichier"] == "ILLUSTRATIONS/amulette_de_pouvoir.png" and (ca["objets"][0]["x"], ca["objets"][0]["y"]) == (734, 1050)
+assert ca["objets"][0]["fichier"] == "ILLUSTRATIONS/amulette_de_pouvoir.png" and (ca["objets"][0]["x"], ca["objets"][0]["y"]) == (round(734 * SX), round(1050 * SY))
 assert C.mention_du_pack(ws3.pack, "utilisable une fois par tour") == "UTILISABLE UNE FOIS PAR TOUR" and C.mention_du_pack(ws3.pack, "Mention libre") == "Mention libre"
 assert C.degrade_du_pack(ws3.pack, "violet")["nom"] == "Violet" and C.degrade_du_pack(ws3.pack, "inconnu") is None
 fx2 = E.extraire(L.Document(fiche())); fx2.champs["bas.couleur"] = "Violet"                   # couleur différente de celle du style (vert)
 ca2 = ws3.load_card(C.importer(ws3, [fx2])[0]); assert ca2["valeurs"]["bas.peinture"]["nom"] == "Violet"
 fx3 = E.extraire(L.Document(fiche())); fx3.champs["bas.couleur"] = "Turquoise"
 C.importer(ws3, [fx3]); assert any("Turquoise" in a for a in fx3.avertissements)
-im = render_card(ca, ws3.pack, scale=1); assert (im.width(), im.height()) == (768, 1152)
+im = render_card(ca, ws3.pack, scale=1); assert (im.width(), im.height()) == (780, 1230)
 # marge automatique : un objet étroit près du bord droit (123 px libres) obtient une marge plus large
 etroit = Calque("Copie de Calque", 575, 200, 30, 700, rgba=rgba_uni(30, 700, (3, 3, 3)), chemin=(0, 4))
 xe = E.extraire(L.Document(fiche(objet_calque=etroit))); cm = C.construire_carte(ws3, xe, ws3.project / "ressources")
@@ -292,7 +304,7 @@ assert cd["variante"] == "evenement_donjon" and cd["valeurs"]["bas.texte"] == "�
 assert cd["etats"]["flux.regles"] == "oui" and cd["etats"]["flux.lore"] == "non" and cd["valeurs"]["flux.regles"].startswith("Alors que")
 xd9 = E.extraire(event_d66(markup("x"), pied="ÉVÈNEMENT 24 - Livre Jeu de Rô...")); cd9 = ws4.load_card(C.importer(ws4, [xd9])[0])
 assert cd9["valeurs"]["bas.texte"] == "ÉVÈNEMENT 24 - Livre Jeu de Rôle"
-assert (render_card(cd, ws4.pack, scale=1).width(), render_card(cd, ws4.pack, scale=1).height()) == (768, 1152)
+assert (render_card(cd, ws4.pack, scale=1).width(), render_card(cd, ws4.pack, scale=1).height()) == (780, 1230)
 cb = ws4.load_card(C.importer(ws4, [fb])[0]); assert cb["variante"] == "equipement_base" and cb["valeurs"]["bas.texte"] == "GLADIATEUR"
 
 # --- 4b. monstres (présentation de monstre / événement avec monstre)
@@ -331,7 +343,7 @@ assert c_imp["variante"] == "monstre_parchemin" and c_imp["valeurs"]["monstres.m
 dv2 = E.extraire(monstre_doc(jets="2 3 3 4 4 4 4 4 5 5"), "monstre", JETS); dv2.choix_jets = "calcule"
 c_cal = C.construire_carte(ws5, dv2, ws5.project / "ressources")
 assert c_cal["valeurs"]["monstres.monstres"][0]["toucher_auto"] is True
-assert render_card(c_imp, ws5.pack, scale=1).width() == 768 and render_card(c_cal, ws5.pack, scale=1).width() == 768
+assert render_card(c_imp, ws5.pack, scale=1).width() == 780 and render_card(c_cal, ws5.pack, scale=1).width() == 780
 from yacm_engine.graph import pile_of
 pm = pile_of(ws5.pack.types["monstre"]); assert pm.index("degrade_bas") < pm.index("objets_dessous") < pm.index("cadre_monstre")   # l'illustration passe devant le dégradé
 assert E._extraire_monstre  # profil enregistré
@@ -374,7 +386,7 @@ assert E.extraire(bestiaire_doc(niveau="10"), "bestiaire", JETS).champs["niveau.
 assert E.extraire(bestiaire_doc(degrade=True), "bestiaire", JETS).variante == "bestiaire_degrade"
 bj = E.extraire(bestiaire_doc(jets="2 3 3 4 4 4 4 4 5 5"), "bestiaire", JETS); assert len(bj.divergences) == 1       # même contrôle des jets que les monstres
 cbx = C.construire_carte(ws5, bx, ws5.project / "ressources")
-assert cbx["variante"] == "bestiaire_parchemin" and cbx["valeurs"]["niveau.niveau"] == 9 and render_card(cbx, ws5.pack, scale=1).width() == 768
+assert cbx["variante"] == "bestiaire_parchemin" and cbx["valeurs"]["niveau.niveau"] == 9 and render_card(cbx, ws5.pack, scale=1).width() == 780
 pb = pile_of(ws5.pack.types["bestiaire"]); assert pb.index("degrade_bas") < pb.index("objets_dessous") < pb.index("cadre_monstre")
 
 # --- 4e. sorts : famille (groupe TYPE visible) et niveau (calque visible de NIVEAU), ambiance italique puis règles
@@ -406,7 +418,7 @@ for nom, n, plus in (("4+", 4, True), ("13+", 13, True), ("15", 15, False), ("12
 assert E.reconnaitre(sort_doc(niveau="4+"))[0] == "sort"
 csx = C.construire_carte(ws5, sx, ws5.project / "ressources")
 assert csx["type"] == "pouvoir" and csx["valeurs"]["type.choix"] == "attaque" and csx["valeurs"]["niveau.niveau"] == 3
-assert render_card(csx, ws5.pack, scale=1).width() == 768
+assert render_card(csx, ws5.pack, scale=1).width() == 780
 
 # --- 4f. police du titre lue dans le parasite (GIMP 3 : « font135 » -> famille) et tri naturel de la fenêtre
 import xcf_fabrique
@@ -462,9 +474,9 @@ t = px.textes_libres[0]
 assert t["rot"] == -90 and (t["l"], t["h"]) == (304, 84) and t["markup"] == "Placez la porte sur\nune des 3 positions" and t["taille"] == 18
 assert not E.extraire(piece_doc(porte=False), "piece").textes_libres                                                       # calque masqué : pas d'encart
 cpx = C.construire_carte(ws5, px, ws5.project / "ressources")
-assert cpx["type"] == "piece" and cpx["variante"] == "piece_couloir" and render_card(cpx, ws5.pack, scale=1).width() == 768
+assert cpx["type"] == "piece" and cpx["variante"] == "piece_couloir" and render_card(cpx, ws5.pack, scale=1).width() == 780
 img = [o for o in cpx["objets"] if o["kind"] == "image"][0]
-assert img["echelle"] == 1.0 and not img["contour"] and QImage(str(ws5.project / "ressources" / "images" / img["fichier"])).width() == 150       # pixels réduits à l'échelle de la carte
+assert img["echelle"] == round(SX, 4) and not img["contour"] and QImage(str(ws5.project / "ressources" / "images" / img["fichier"])).width() == 150       # pixels réduits à l'échelle de la carte d'origine ; l'objet est posé à l'échelle du format du pack
 txt = [o for o in cpx["objets"] if o["kind"] == "texte"][0]
 assert txt["rot"] == -90 and txt["verrou"] is False and txt["dessus"] is True and txt["markup"].startswith("Placez")
 crees = C.importer(ws5, [px])
@@ -570,9 +582,9 @@ assert lib.champs["titre_sel.choix"] == "libre" and lib.champs["titre_sel.libre"
 assert E.extraire(passage_doc(niveau_visible=False), "passage").critiques and E.extraire(passage_doc(illustration=False), "passage").critiques
 cp = C.construire_carte(ws5, E_PASS, ws5.project / "ressources")
 assert cp["variante"] == "passage_niveau" and cp["valeurs"]["niveau.niveau"] == 4 and len(cp["objets"]) == 1
-assert cp["objets"][0]["dessus"] is False and not cp["objets"][0]["contour"] and cp["objets"][0]["x"] == 384 and cp["objets"][0]["y"] == 148 + 507 - 10
+assert cp["objets"][0]["dessus"] is False and not cp["objets"][0]["contour"] and cp["objets"][0]["x"] == round(384 * SX) and cp["objets"][0]["y"] == round((148 + 507 - 10) * SY)
 img = render_card(cp, ws5.pack, scale=1)
-assert img.width() == 768 and img.pixelColor(384, 700).red() > 80 and img.pixelColor(384, 100).red() < 150
+assert img.width() == 780 and img.pixelColor(384, 700).red() > 80 and img.pixelColor(384, 100).red() < 150
 
 # --- 4g. dos de trésor (salle, valeur D, coffre) et dos de bestiaire (valeur D, partie, niveau)
 def dos_tresor_doc(salle="objectif", valeur="D14", ligne3="OBJETS MAGIQUES", coffre=None, nom="14.xcf"):
@@ -613,7 +625,7 @@ _r = im.convertToFormat(_QI.Format_RGBA8888)
 meme = E.extraire(dos_tresor_doc("donjon", "D11", coffre=(88, 405, 592, 889, bytes(_r.constBits()))), "dos_tresor")
 cm = C.construire_carte(ws5, meme, ws5.project / "ressources")
 assert not meme.illustrations and len(cm["objets"]) == 1 and cm["objets"][0]["fichier"] == "ILLUSTRATIONS/coffre_tresor.png" and cm["objets"][0]["verrou"], "même coffre : celui du style (verrouillé) est gardé"
-assert render_card(cm, ws5.pack).width() == 768
+assert render_card(cm, ws5.pack).width() == 780
 
 # dos de trésor « Classique » : ni salle ni coffre visibles, titre en position milieu, contour (FOND_TRESOR_MILIEU), décor aplati
 def dos_classique_doc(decor=None, contour=True, haut=False):
@@ -639,13 +651,13 @@ assert xc.variante == "dos_tresor_classique" and not xc.avertissements and not x
 assert xc.champs["titre.zone"] == [20, 81, 730, 215] and xc.champs["titre.contour"]["ep"] == 10 and xc.champs["valeur.actif"] is False and "sous_titre.texte" not in xc.champs
 cc = C.construire_carte(ws5, xc, ws5.project / "ressources")
 assert cc["variante"] == "dos_tresor_classique" and not cc["objets"] and cc["valeurs"]["image_fond.image"] == "FONDS/dos_tresor_classique.png", cc["valeurs"].get("image_fond.image")
-assert "titre.zone" not in {k for k in cc["valeurs"] if k == "titre.zone" and cc["valeurs"][k] != [20, 81, 730, 215]}
+assert "titre.zone" not in {k for k in cc["valeurs"] if k == "titre.zone" and cc["valeurs"][k] != ZT([20, 81, 730, 215])}
 assert not list((ws5.project / "ressources" / "images" / "FONDS").glob("fond_*")) if (ws5.project / "ressources" / "images" / "FONDS").exists() else True, "fond du style : rien d'écrit"
-assert render_card(cc, ws5.pack).size().width() == 768
+assert render_card(cc, ws5.pack).size().width() == 780
 # titre en position haute + sans contour : zone et contour propres à la carte
 xh = E.extraire(dos_classique_doc(contour=False, haut=True), "dos_tresor")
 ch = C.construire_carte(ws5, xh, ws5.project / "ressources")
-assert ch["valeurs"]["titre.zone"] == [20, 3, 730, 215] and not ch["valeurs"]["titre.contour"], (ch["valeurs"]["titre.zone"], ch["valeurs"]["titre.contour"])
+assert ch["valeurs"]["titre.zone"] == ZT([20, 3, 730, 215]) and not ch["valeurs"]["titre.contour"], (ch["valeurs"]["titre.zone"], ch["valeurs"]["titre.contour"])
 # décor différent : écrit dans ressources/images/FONDS et branché sur image_fond
 xd = E.extraire(dos_classique_doc(decor=rgba_uni(768, 1152, (10, 80, 160))), "dos_tresor")
 cdd = C.construire_carte(ws5, xd, ws5.project / "ressources")
@@ -681,7 +693,7 @@ assert v2.variante == "dos_valeur_donjon" and v2.champs["titre.texte"] == "EVENE
 assert v2.champs["valeur.actif"] is False and v2.champs["partie.actif"] is False and v2.champs["niveau.actif"] is False and "valeur.texte" not in v2.champs
 cv = C.construire_carte(ws5, v, ws5.project / "ressources")
 assert cv["type"] == "dos_valeur" and cv["valeurs"]["partie.texte"] == "PARTIE 3" and cv["valeurs"]["niveau.actif"] is True and not cv["objets"]
-assert render_card(cv, ws5.pack).size().width() == 768
+assert render_card(cv, ws5.pack).size().width() == 780
 
 # dos d'événement de donjon : gabarit réduit (groupe VALEUR D seul, sans PARTIE ni NIVEAU)
 def dos_reduit_doc(valeur=None, titre="EVENEMENT", sous="DONJON", nom="BACK_DONJON.xcf"):
@@ -700,14 +712,14 @@ ds = E.extraire(DS)
 assert ds.variante == "dos_simple_donjon" and ds.champs == {"titre.texte": "EVENEMENT", "sous_titre.texte": "DONJON"} and not ds.avertissements, ds.champs
 cds = C.construire_carte(ws5, ds, ws5.project / "ressources")
 assert cds["type"] == "dos_simple" and cds["valeurs"]["sous_titre.texte"] == "DONJON" and not cds["objets"]
-assert render_card(cds, ws5.pack).size().width() == 768
+assert render_card(cds, ws5.pack).size().width() == 780
 DD = dos_reduit_doc("D11")                                             # avec numéro : dos avec valeur D (D66)
 assert E.reconnaitre(DD) == ("dos_valeur", .7), E.reconnaitre(DD)
 dd = E.extraire(DD)
 assert dd.variante == "dos_valeur_donjon" and dd.champs["valeur.actif"] is True and dd.champs["valeur.texte"] == "D11" and dd.champs["partie.actif"] is False and dd.champs["niveau.actif"] is False
 cdd = C.construire_carte(ws5, dd, ws5.project / "ressources")
 assert cdd["type"] == "dos_valeur" and cdd["valeurs"]["valeur.texte"] == "D11" and cdd["valeurs"]["valeur.actif"] is True
-assert render_card(cdd, ws5.pack).size().width() == 768
+assert render_card(cdd, ws5.pack).size().width() == 780
 assert E.reconnaitre(dos_valeur_doc("EVENEMENT", "DONJON", None, None, None))[0] == "dos_valeur"      # gabarit complet sans valeur : inchangé
 assert E.reconnaitre(dos_reduit_doc(titre="AUTRE"))[0] is None                                        # sans titre de dos : pas reconnu
 

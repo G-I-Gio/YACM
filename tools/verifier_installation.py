@@ -10,12 +10,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DECK = ROOT / "exemples" / "installation" / "deck_reel_allege.yacmdeck"
 REFS = ROOT / "exemples" / "installation" / "ref_deck_reel"
-TAILLE = (192, 288)                                   # taille de comparaison
+TAILLE = (192, 303)                                   # taille de comparaison (même rapport que la carte, 780×1230)
 STRICT_MOYEN, STRICT_FORTS = 1.5, 0.005                 # tolérance du test de développement (même moteur de rendu que les références)
 OK_MOYEN, OK_FORTS = 2.5, 0.025                       # écart moyen par canal (0-255) / part de pixels très différents : en dessous = OK (lissage de texte propre à Windows : jusqu'à 2,2 / 1,8 % mesurés)
 ATT_MOYEN, ATT_FORTS = 5.0, 0.05                      # au-dessus = ÉCHEC, entre les deux = ATTENTION
 SEUIL_FORT = 48
 ESPACE_MIN_MO = 500
+FORMAT_PACK = json.loads((ROOT / "PACKS" / "warhammer_quest" / "pack.json").read_text(encoding="utf-8"))["format"]
 
 
 # --------------------------------------------------------------------------- comparaison d'images (Qt seul)
@@ -53,13 +54,15 @@ def verdict_ecart(moy, forts):
 
 
 def rendre_deck(deck=DECK):
-    """Rend chaque carte du deck (pack du dépôt + ressources embarquées). Produit (nom, image 768×1152, avertissements)."""
+    """Rend chaque carte du deck (pack du dépôt + ressources embarquées). Produit (nom, image de la carte, avertissements) ; les cartes faites pour un ancien format du pack sont étirées (voir changement_format)."""
+    from yacm_engine import changement_format
     from yacm_engine.pack import Pack
     from yacm_engine.graph import render_card
     with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(deck) as z:
         z.extractall(tmp)
         c = json.load(open(Path(tmp) / "contenu.json", encoding="utf-8"))
         pk = Pack(ROOT / "PACKS" / c["pack"]["id"])
+        changement_format.adapter(c, pk)
         pk.set_layers([Path(tmp) / "pack"])
         for nom, carte in sorted(c["cartes"].items()):
             img, rep = render_card(carte, pk, with_report=True)
@@ -140,8 +143,8 @@ def c_rendu(rap, maj=False):
     for i, (nom, img, avert) in enumerate(rendre_deck()):
         if avert:
             return "ÉCHEC", f"{nom} : avertissements de rendu : {avert[0]}"
-        if (img.width(), img.height()) != (768, 1152):
-            return "ÉCHEC", f"{nom} : taille {img.width()}×{img.height()} au lieu de 768×1152"
+        if [img.width(), img.height()] != FORMAT_PACK:
+            return "ÉCHEC", f"{nom} : taille {img.width()}×{img.height()} au lieu de {FORMAT_PACK[0]}×{FORMAT_PACK[1]}"
         petite, ref = reduire(img), REFS / f"{i:02d}.png"
         if maj:
             petite.save(str(ref), "PNG"); rap.ecrire(f"  référence écrite : {ref.name} ({nom})"); n += 1; continue

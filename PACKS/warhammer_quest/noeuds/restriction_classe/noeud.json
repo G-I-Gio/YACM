@@ -29,10 +29,10 @@
     "zone": {
       "type": "RECT",
       "defaut": [
-        182,
-        962,
-        530,
-        91
+        185,
+        1027,
+        538,
+        97
       ],
       "calque": {
         "nom": "Restriction de classe",

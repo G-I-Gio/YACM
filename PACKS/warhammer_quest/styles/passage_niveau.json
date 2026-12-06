@@ -11,10 +11,10 @@
     "titre_sel.choix": "donjon",
     "ligne_sel.choix": "suivant",
     "titre.zone": [
-      102,
-      6,
-      564,
-      52
+      104,
+      8,
+      573,
+      53
     ]
   },
   "etats": {}

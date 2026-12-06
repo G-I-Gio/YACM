@@ -338,7 +338,7 @@ class CartesMixin:
 
 
     def load_card(self, path: Path) -> dict:
-        data = fichiers.read(path)
+        data = fichiers.read(path, self.pack)
         if data.get("genre") != "carte":
             raise ValueError(tr("« {f} » est un deck, pas une carte.", f=Path(path).name))
         card = self._complete(data["carte"])

@@ -16,7 +16,7 @@ b = QImage(a); p = QPainter(b); p.fillRect(0, 0, 192, 40, QColor("#ffffff")); p.
 moy, forts = vi.ecart(a, b)
 assert forts > 0.1 and vi.verdict_ecart(moy, forts) == "ÉCHEC", (moy, forts)
 assert vi.verdict_ecart(1.0, 0.001) == "OK" and vi.verdict_ecart(2.2, 0.018) == "OK" and vi.verdict_ecart(3.0, 0.01) == "ATTENTION" and vi.verdict_ecart(6.0, 0.0) == "ÉCHEC"
-assert vi.reduire(QImage(768, 1152, QImage.Format_RGB32)).size().width() == 192
+assert vi.reduire(QImage(780, 1230, QImage.Format_RGB32)).size().width() == 192
 
 # exécution réelle (processus séparé, comme le .bat) avec dossier de données temporaire
 with tempfile.TemporaryDirectory() as tmp:

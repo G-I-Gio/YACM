@@ -65,7 +65,7 @@ QFileDialog.getExistingDirectory = staticmethod(lambda *a, **k: str(out))
 w.action_export_series()
 names = sorted(p.name for p in out.glob("*.png")); assert len(names) == 39 and "D13_PART_1.png" in names and "D66.png" in names
 from PySide6.QtGui import QImage
-im = QImage(str(out / "D11.png")); assert (im.width(), im.height()) == (768, 1152)
+im = QImage(str(out / "D11.png")); assert (im.width(), im.height()) == (780, 1230)
 print("OK")
 
 # widget de contour (onglet Style)

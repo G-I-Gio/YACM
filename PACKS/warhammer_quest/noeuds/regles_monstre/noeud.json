@@ -21,9 +21,9 @@
       "type": "RECT",
       "defaut": [
         12,
-        514,
-        744,
-        624
+        549,
+        756,
+        666
       ],
       "calque": {
         "nom": "Règles"
@@ -53,7 +53,7 @@
     },
     "bas_pieces": {
       "type": "NOMBRE",
-      "defaut": 984
+      "defaut": 1050.6
     },
     "pieces": {
       "type": "BOOL",
@@ -77,7 +77,7 @@
     },
     "largeur_min_ligne": {
       "type": "NOMBRE",
-      "defaut": 300.0
+      "defaut": 304.7
     }
   },
   "sorties": {

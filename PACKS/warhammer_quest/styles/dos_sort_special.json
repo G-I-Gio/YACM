@@ -17,10 +17,10 @@
       "couleur": "#ffffff"
     },
     "sous_titre.zone": [
-      84,
-      870,
-      600,
-      171
+      85,
+      933,
+      609,
+      174
     ],
     "texte_haut.peinture": {
       "type": "couleur",
@@ -33,9 +33,9 @@
       "kind": "image",
       "nom": "Roue des vents de magie",
       "fichier": "ILLUSTRATIONS/roue_sorts.png",
-      "x": 384.5,
-      "y": 577,
-      "echelle": 1.0,
+      "x": 390.5,
+      "y": 616.1,
+      "echelle": 1.0156,
       "rot": 0,
       "contour": false,
       "marge": 16,

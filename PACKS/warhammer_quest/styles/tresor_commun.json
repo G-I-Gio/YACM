@@ -11,10 +11,10 @@
     "bas.police": "Garamond",
     "restriction.police": "Garamond",
     "restriction.zone": [
-      182,
-      962,
-      530,
-      91
+      185,
+      1027,
+      538,
+      97
     ],
     "flux.taille_regles": null,
     "titre.taille": null,
@@ -22,23 +22,23 @@
     "haut.taille": null,
     "bas.zone": [
       0,
-      1062,
-      768,
-      90
+      1136,
+      780,
+      91
     ],
     "flux.police_regles": "Garamond",
     "pastille.actif": true,
     "haut.zone": [
       20,
-      0,
-      728,
-      42
+      1,
+      739,
+      43
     ],
     "flux.zone": [
       14,
-      140,
-      740,
-      770
+      149,
+      752,
+      822
     ],
     "bordures.actif": true,
     "haut.police": "Garamond",
@@ -46,9 +46,9 @@
     "restriction.image": "MEDAILLONS/encadre_info.png",
     "titre.zone": [
       6,
-      30,
-      756,
-      108
+      35,
+      768,
+      110
     ],
     "restriction.peinture": {
       "type": "couleur",
@@ -57,7 +57,7 @@
     "titre.police": "Garamond",
     "pastille.zone": [
       2,
-      917
+      979
     ]
   },
   "etats": {}

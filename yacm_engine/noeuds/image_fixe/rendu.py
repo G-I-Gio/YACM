@@ -1,4 +1,4 @@
-"""Image dessinée à sa taille d'origine à la position `pos` (pleine carte par défaut). Un style peut remplacer l'image.
+"""Image dessinée à sa taille d'origine à la position `pos` (pleine carte par défaut), ou étirée sur toute la carte avec `pleine_carte`. Un style peut remplacer l'image.
 Avec une `zone` [x, y, l, h] (exposée en calque par l'élément), l'image est mise à cette taille, déplaçable, redimensionnable (proportions gardées) et tournante."""
 from yacm_engine.api import QRectF, item, tr
 
@@ -15,6 +15,8 @@ def rendu(c):
                 c.p.drawImage(QRectF(x, y, w, h), img)
         c.rep.items.append(item(c.id, tr(c.nom), "struct", x + w / 2, y + h / 2, w, h, c.rotation(), True, True, True))
         return
-    if img:
+    if img and c.v("pleine_carte"):                        # calque pleine carte : suit le format de la carte, quelle que soit la taille de l'image
+        c.p.drawImage(QRectF(0, 0, c.W, c.H), img)
+    elif img:
         x, y = c.v("pos") or (0, 0)
         c.p.drawImage(QRectF(x, y, img.width(), img.height()), img)

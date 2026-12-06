@@ -21,7 +21,7 @@ Cliquez **Exporter**, puis **Impression (PDF)…** (Ctrl+Maj+E). Il faut un proj
 ## Les réglages
 - **Carte coupée** (dimensions) et **Résolution** : 150, 300, 600, 800 ou 1200 dpi, ou **Personnalisé…** (de 72 à 2400 dpi). Plus la résolution est haute, plus l'export est lent et le fichier lourd ; une carte trop grande pour la résolution choisie est refusée.
 - **Fond perdu**, couleur du fond perdu (automatique d'après les bords haut et bas, ou imposée).
-- **Bord blanc** : automatique (proportions du visuel gardées), symétrique (un bord pour la gauche et la droite, un autre pour le haut et le bas) ou manuel (quatre côtés). Les modes symétrique et manuel étirent le visuel dans le cadre restant ; la déformation éventuelle est indiquée.
+- **Bord blanc** : automatique (proportions du visuel gardées ; avec le pack Warhammer Quest, au format 780 × 1230 px, une carte de 60 × 90 mm porte un bord uniforme de 4 mm autour d'un visuel de 52 × 82 mm), symétrique (un bord pour la gauche et la droite, un autre pour le haut et le bas) ou manuel (quatre côtés). Les modes symétrique et manuel étirent le visuel dans le cadre restant ; la déformation éventuelle est indiquée.
 - **Coins** : simple ou arrondi ; **Arrondir les angles du visuel**.
 - **Repères de coupe** : tirets, croix, ou traits courts, posés dans le fond perdu ; **Repères sur** le verso, le recto ou les deux. **Prolonger les traits de coupe jusqu'aux bords de la page** : chaque ligne de coupe continue dans la marge jusqu'au bord de la feuille, pour suivre la règle ou le massicot (feuilles à imprimer chez soi).
 - **Cartes et dos** : sans dos, le recto identique pour toutes les cartes, ou un dos d'un autre projet ou dossier de PNG ; se choisit aussi carte par carte dans le tableau. **Quantité** par carte.

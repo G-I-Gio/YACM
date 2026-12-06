@@ -18,21 +18,21 @@
     "pos": {
       "type": "LISTE",
       "defaut": [
-        668,
+        678.4,
         0
       ]
     },
     "cx": {
       "type": "NOMBRE",
-      "defaut": 717.5
+      "defaut": 728.7
     },
     "base": {
       "type": "NOMBRE",
-      "defaut": 67
+      "defaut": 68
     },
     "taille": {
       "type": "NOMBRE",
-      "defaut": 60
+      "defaut": 60.9
     },
     "gras": {
       "type": "BOOL",
@@ -79,7 +79,7 @@
     },
     "diametre": {
       "type": "NOMBRE",
-      "defaut": 100
+      "defaut": 101.6
     },
     "police": {
       "type": "TEXTE",

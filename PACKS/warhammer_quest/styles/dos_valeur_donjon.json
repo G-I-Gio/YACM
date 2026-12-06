@@ -10,39 +10,39 @@
     "image_fond.image": "FONDS/porte_donjon.png",
     "titre.zone": [
       20,
-      14,
-      728,
-      160
+      19,
+      739,
+      162
     ],
     "titre.taille_max": 150,
     "titre.texte": "EVENEMENT",
     "sous_titre.zone": [
       0,
-      150,
-      768,
-      150
+      164,
+      780,
+      152
     ],
     "sous_titre.taille_max": 150,
     "sous_titre.texte": "DONJON",
     "valeur.zone": [
-      250,
-      262,
-      268,
-      125
+      254,
+      283,
+      272,
+      127
     ],
     "valeur.taille_max": 130,
     "partie.zone": [
       0,
-      400,
-      768,
-      120
+      430,
+      780,
+      122
     ],
     "partie.taille_max": 110,
     "niveau.zone": [
       0,
-      1031,
-      768,
-      128
+      1104,
+      780,
+      130
     ],
     "niveau.taille_max": 110
   },

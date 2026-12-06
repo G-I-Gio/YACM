@@ -62,7 +62,8 @@
           }
         ],
         "defaut": "soins",
-        "choix": "soins"
+        "choix": "soins",
+        "pleine_carte": true
       }
     },
     "niveau": {
@@ -87,13 +88,13 @@
       },
       "entrees": {
         "pos": [
-          80,
-          67
+          81.2,
+          71.5
         ],
-        "diametre": 125,
-        "cx": 143,
-        "base": 159,
-        "taille": 81,
+        "diametre": 127,
+        "cx": 145.2,
+        "base": 165,
+        "taille": 82.3,
         "gras": false,
         "min": 1,
         "max": 99,
@@ -102,7 +103,7 @@
         "disque": "MEDAILLONS/pouvoir/base.png",
         "police": "Arial Black",
         "police_secours": "Arial",
-        "largeur_max": 96
+        "largeur_max": 97.5
       },
       "expose": {
         "plus": "contenu"
@@ -169,7 +170,7 @@
           "id": "lore",
           "libelle": "Ambiance",
           "indice": "texte d'ambiance",
-          "hauteur": 90,
+          "hauteur": 96.1,
           "gras": true,
           "italique": true
         },
@@ -177,7 +178,7 @@
           "id": "regles",
           "libelle": "Règles",
           "indice": "règles de la carte",
-          "hauteur": 130,
+          "hauteur": 138.8,
           "gras": true,
           "italique": false
         }
@@ -203,11 +204,11 @@
         "taille_min": 20,
         "interligne": 0.97,
         "ratio_lore": 1.0,
-        "espace_blocs": 8,
+        "espace_blocs": 8.5,
         "lore_gras": true,
         "regles_gras": true,
         "lore_italique": true,
-        "largeur_min_ligne": 300
+        "largeur_min_ligne": 304.7
       },
       "expose": {
         "tabulation": "style"

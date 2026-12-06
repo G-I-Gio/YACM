@@ -25,9 +25,9 @@
     "haut.gras": true,
     "haut.zone": [
       32,
-      1011,
-      705,
-      47
+      1081,
+      716,
+      48
     ],
     "titre.peinture": {
       "type": "degrade",
@@ -44,10 +44,10 @@
       ]
     },
     "titre.zone": [
-      105,
-      0,
-      558,
-      104
+      107,
+      3,
+      567,
+      106
     ],
     "bas.texte": "PAS DE CARTE TRÉSOR A L'ISSUE DE CET ÉVÈNEMENT",
     "bas.peinture": {
@@ -65,21 +65,21 @@
       ]
     },
     "bas.zone": [
-      43,
-      1078,
-      683,
-      72
+      44,
+      1153,
+      694,
+      73
     ],
     "flux.zone": [
       12,
-      108,
-      744,
-      898
+      115,
+      756,
+      959
     ],
     "titre.taille_max": 150,
     "haut.taille_max": 40,
     "flux.taille_max": 50,
-    "flux.extension_h": 46,
+    "flux.extension_h": 49.1,
     "flux.etend_si_absents": [
       "haut"
     ],

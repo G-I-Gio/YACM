@@ -2,22 +2,44 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 from pathlib import Path
 
 from PySide6.QtGui import QImage
 
 from yacm_engine.i18n import tr
-from xcf_extraction import Extrait, Illustration, nom_exemplaire, normaliser, slug
+from yacm_engine.changement_format import etirer_objet, etirer_zone, etirer_zone_texte, instances_texte
+from xcf_extraction import HAUTEUR_CARTE, LARGEUR_CARTE, Extrait, Illustration, nom_exemplaire, normaliser, slug
 
 DOSSIER_ILLUSTRATIONS = "ILLUSTRATIONS"
 MARGE_CONTOUR = 8
 
 
+def _facteurs(pack) -> tuple[float, float]:
+    """Étirement du repère des XCF (carte d'origine de 768×1152) vers le format de la carte du pack."""
+    return pack.format[0] / LARGEUR_CARTE, pack.format[1] / HAUTEUR_CARTE
+
+
+def etirer_extrait(pack, ex: Extrait, type_id=None) -> None:
+    """Amène en place ce que l'extraction a lu (repère du XCF) au format du pack : zones, illustrations (position, taille), encarts de texte."""
+    sx, sy = _facteurs(pack)
+    if abs(sx - 1) < 1e-9 and abs(sy - 1) < 1e-9:
+        return
+    textes = instances_texte(pack, type_id)
+    for cle, v in ex.champs.items():
+        if cle.endswith(".zone"):
+            ex.champs[cle] = (etirer_zone_texte if cle[:-5] in textes else etirer_zone)(v, sx, sy)
+    for il in ex.illustrations:                              # le centre suit l'étirement ; l'image garde ses proportions (échelle de l'objet : voir `construire_carte`)
+        il.x, il.y = il.x * sx, il.y * sy
+    for t in ex.textes_libres:
+        etirer_objet(t, sx, sy)
+
+
 def png_octets(il: Illustration) -> bytes:
     from PySide6.QtCore import QBuffer, QByteArray, QIODevice
     img = QImage(il.rgba, il.w, il.h, il.w * 4, QImage.Format_RGBA8888).copy()
-    if abs(il.echelle - 1.0) > 1e-6:                        # XCF 1024×1536 : pixels copiés dans le deck à l'échelle de la carte (768×1152)
+    if abs(il.echelle - 1.0) > 1e-6:                        # XCF 1024×1536 : pixels copiés dans le deck à l'échelle de la carte d'origine (768×1152)
         from PySide6.QtCore import Qt
         img = img.scaled(max(1, round(il.w * il.echelle)), max(1, round(il.h * il.echelle)), Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
     ba = QByteArray()
@@ -81,14 +103,14 @@ def marge_contour_auto(ws, carte: dict, de=8, a=48, pas=4) -> float | None:
     (on garde alors la marge de départ)."""
     from yacm_engine.draw import build_mask
     objets = [o for o in carte["objets"] if o.get("contour")]
-    zone = carte["valeurs"].get("flux.zone") or [14, 140, 740, 770]
+    zone = carte["valeurs"].get("flux.zone") or etirer_zone([14, 140, 740, 770], *_facteurs(ws.pack))
     gauche, droite, haut, bas = zone[0], zone[0] + zone[2], zone[1], zone[1] + zone[3] + 150
     pas_ligne = 30
 
     def trous(marge):
         for o in objets:
             o["marge"] = marge
-        masque, m = build_mask(objets, ws.pack, 768, 1152)
+        masque, m = build_mask(objets, ws.pack, *ws.pack.format)
         if masque is None:
             return 0
         n = 0
@@ -158,7 +180,9 @@ def _boite_opaque(img) -> tuple[int, int, int, int] | None:
 
 
 def _meme_illustration(pack, carte: dict, il, tol: int = 16) -> bool:
-    """L'illustration du XCF est-elle l'image libre du style (même taille visible, même position de son centre) ?"""
+    """L'illustration du XCF (repère d'origine, non étirée) est-elle l'image libre du style (même taille visible, même position de son centre) ?
+    L'image du style est ramenée à ce repère : le rognage à la carte se fait comme à la lecture du XCF."""
+    sx, sy = _facteurs(pack)
     for o in carte.get("objets", []):
         if o.get("kind") != "image":
             continue
@@ -166,11 +190,10 @@ def _meme_illustration(pack, carte: dict, il, tol: int = 16) -> bool:
         boite = _boite_opaque(img) if img is not None else None
         if not boite:
             continue
-        e = o.get("echelle", 1.0)
-        W, H = pack.format
-        x0, y0 = o["x"] + (boite[0] - img.width() / 2) * e, o["y"] + (boite[1] - img.height() / 2) * e
-        x1, y1 = o["x"] + (boite[2] - img.width() / 2) * e, o["y"] + (boite[3] - img.height() / 2) * e
-        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)       # l'illustration importée est limitée à la carte
+        e, ox, oy = o.get("echelle", 1.0) / sx, o["x"] / sx, o["y"] / sy
+        x0, y0 = ox + (boite[0] - img.width() / 2) * e, oy + (boite[1] - img.height() / 2) * e
+        x1, y1 = ox + (boite[2] - img.width() / 2) * e, oy + (boite[3] - img.height() / 2) * e
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, LARGEUR_CARTE), min(y1, HAUTEUR_CARTE)       # l'illustration importée est limitée à la carte
         if (abs((x1 - x0) - il.w * il.echelle) <= tol and abs((y1 - y0) - il.h * il.echelle) <= tol
                 and abs((x0 + x1) / 2 - il.x) <= tol and abs((y0 + y1) / 2 - il.y) <= tol):
             return True
@@ -229,10 +252,31 @@ def _importer_fond(ws, carte: dict, ex: Extrait, ressources: Path) -> None:
     ex.avertissements.append(tr("Décor différent de celui du style : importé comme image de fond de la carte."))
 
 
+def _poser_illustrations(ws, carte: dict, ex: Extrait, origine: Extrait, ressources: Path, contour: bool) -> None:
+    """Illustrations du XCF -> objets image de la carte (centre étiré au format du pack, image à l'échelle du pack) ; celle du style est gardée si c'est la même."""
+    if ex.remplace_objets and ex.illustrations:
+        if _meme_illustration(ws.pack, carte, origine.illustrations[0]):
+            ex.illustrations = origine.illustrations = []    # c'est celle du style (même taille, même place) : on la garde, elle reste verrouillée et remplaçable
+        else:
+            carte["objets"] = [o for o in carte["objets"] if o.get("kind") != "image"]
+            ex.avertissements.append(tr("Illustration différente de celle du style : importée à la place, position conservée."))
+    base = slug(ex.titre)
+    for k, il in enumerate(ex.illustrations, 1):
+        nom = base if len(ex.illustrations) == 1 else slug(f"{base}_{il.nom}")
+        fichier = ecrire_illustration(il, ressources, nom)
+        carte["objets"].append({"id": f"o{k}", "kind": "image", "nom": nom, "fichier": fichier, "contour": contour, "marge": MARGE_CONTOUR,
+                                "verrou": False, "x": int(round(il.x)), "y": int(round(il.y)), "echelle": round(_facteurs(ws.pack)[0], 4), "rot": 0,
+                                "dessus": False, "visible": True})
+
+
 def construire_carte(ws, ex: Extrait, ressources: Path, contour: bool = True) -> dict:
     """Carte YACM prête à être enregistrée (les images sont écrites dans `ressources`)."""
     carte = ws.new_card(ex.variante)
     verifier_police(ws, ex)
+    origine = ex
+    ex = dataclasses.replace(ex, champs=copy.deepcopy(ex.champs), textes_libres=copy.deepcopy(ex.textes_libres),      # l'extraction reste dans le repère du XCF ;
+                             illustrations=[dataclasses.replace(il) for il in ex.illustrations])                       # la carte est au format du pack (avertissements partagés)
+    etirer_extrait(ws.pack, ex, carte.get("type"))
     champs = copy.deepcopy(ex.champs)
     if ex.divergences and ex.choix_jets == "calcule":        # jets importés différents de la table : l'utilisateur préfère les valeurs calculées
         for d in ex.divergences:
@@ -266,19 +310,7 @@ def construire_carte(ws, ex: Extrait, ressources: Path, contour: bool = True) ->
     carte["import"] = {"fichier": ex.fichier, "empreinte": ex.empreinte}      # origine de la carte : sert à repérer un fichier déjà importé
     if ex.profil in ("piece", "passage", "dos_tresor", "dos_valeur", "dos_simple"):
         contour = False                                      # l'illustration est sous le texte (pièce, dos) ou sous le cadre (passage de niveau) : rien à contourner
-    if ex.remplace_objets and ex.illustrations:
-        if _meme_illustration(ws.pack, carte, ex.illustrations[0]):
-            ex.illustrations = []                            # c'est celle du style (même taille, même place) : on la garde, elle reste verrouillée et remplaçable
-        else:
-            carte["objets"] = [o for o in carte["objets"] if o.get("kind") != "image"]
-            ex.avertissements.append(tr("Illustration différente de celle du style : importée à la place, position conservée."))
-    base = slug(ex.titre)
-    for k, il in enumerate(ex.illustrations, 1):
-        nom = base if len(ex.illustrations) == 1 else slug(f"{base}_{il.nom}")
-        fichier = ecrire_illustration(il, ressources, nom)
-        carte["objets"].append({"id": f"o{k}", "kind": "image", "nom": nom, "fichier": fichier, "contour": contour, "marge": MARGE_CONTOUR,
-                                "verrou": False, "x": int(round(il.x)), "y": int(round(il.y)), "echelle": 1.0, "rot": 0,
-                                "dessus": False, "visible": True})
+    _poser_illustrations(ws, carte, ex, origine, ressources, contour)
     for t in ex.textes_libres:                               # encarts de texte libres (ex. « Placez la porte… » tourné)
         o = ws.make_text_object(carte)
         o.update(copy.deepcopy(t))

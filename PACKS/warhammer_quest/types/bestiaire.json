@@ -30,12 +30,12 @@
       },
       "entrees": {
         "pos": [
-          668,
+          678.4,
           0
         ],
-        "cx": 717.5,
-        "base": 67,
-        "taille": 60,
+        "cx": 728.7,
+        "base": 68,
+        "taille": 60.9,
         "gras": true,
         "min": 1,
         "max": 10,

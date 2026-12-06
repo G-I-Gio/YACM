@@ -13,17 +13,17 @@
     },
     "flux.police_lore": "Garamond",
     "titre.zone": [
-      34,
-      34,
-      700,
-      110
+      35,
+      39,
+      711,
+      112
     ],
     "titre.police": "Garamond",
     "flux.zone": [
-      46,
-      157,
-      676,
-      498
+      47,
+      168,
+      687,
+      532
     ],
     "flux.taille_regles": null
   },

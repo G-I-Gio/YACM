@@ -10,9 +10,9 @@
   "valeurs": {
     "titre.zone": [
       20,
-      3,
-      730,
-      215
+      9,
+      741,
+      218
     ],
     "sous_titre.peinture": {
       "type": "degrade",
@@ -31,9 +31,9 @@
     "sous_titre.police": "Garamond",
     "sous_titre.zone": [
       17,
-      198,
-      735,
-      91
+      214,
+      746,
+      92
     ],
     "sous_titre.taille_max": 80,
     "sous_titre.taille_min": 30,
@@ -69,10 +69,10 @@
     },
     "ligne3.police": "Garamond",
     "ligne3.zone": [
-      45,
-      279,
-      678,
-      80
+      46,
+      300,
+      689,
+      81
     ],
     "ligne3.taille_max": 70,
     "ligne3.taille_min": 30,
@@ -85,9 +85,9 @@
       "kind": "image",
       "nom": "Coffre",
       "fichier": "ILLUSTRATIONS/coffre_tresor.png",
-      "x": 384.0,
-      "y": 849.5,
-      "echelle": 1.0,
+      "x": 390.0,
+      "y": 907.0,
+      "echelle": 1.0156,
       "rot": 0,
       "contour": false,
       "marge": 16,

@@ -61,7 +61,7 @@ class SessionsMixin:
 
     def start_deck_session(self, path) -> Path:
         """Ouvre un .yacmdeck dans un dossier temporaire (rien n'est importé). Le pack doit déjà être le bon (voir check_file)."""
-        data = fichiers.read(path)
+        data = fichiers.read(path, self.pack)
         if data.get("genre") != "deck":
             raise ValueError(tr("« {f} » n'est pas un deck.", f=Path(path).name))
         self.end_session()
@@ -78,7 +78,7 @@ class SessionsMixin:
     def deck_fichier_temporaire(self, path) -> tuple[Path, str]:
         """Contenu d'un .yacmdeck déposé dans un dossier temporaire à part (ni session, ni projet ouvert touchés) : sert à lire ses cartes
         (impression). Le pack du fichier doit être le pack actif. Renvoie (dossier, nom du deck) ; l'appelant supprime le dossier."""
-        data = fichiers.read(path)
+        data = fichiers.read(path, self.pack)
         if data.get("genre") != "deck":
             raise ValueError(tr("« {f} » n'est pas un deck.", f=Path(path).name))
         if (data.get("pack") or {}).get("id") != (self.pack.id if self.pack else None):

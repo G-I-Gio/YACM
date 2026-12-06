@@ -22,10 +22,10 @@
       "etat": "option",
       "entrees": {
         "zone": [
-          76,
-          277,
-          616,
-          406
+          77,
+          306,
+          626,
+          412
         ],
         "taille_max": 360,
         "taille_min": 100,
@@ -68,10 +68,10 @@
       "etat": "option",
       "entrees": {
         "zone": [
-          45,
-          272,
-          678,
-          80
+          46,
+          292,
+          689,
+          81
         ],
         "taille_max": 70,
         "taille_min": 30,
