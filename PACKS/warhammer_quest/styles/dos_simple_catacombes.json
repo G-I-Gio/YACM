@@ -44,26 +44,26 @@
     },
     "titre.zone": [
       20,
-      14,
-      728,
-      160
+      19,
+      739,
+      162
     ],
     "titre.taille_max": 150,
     "titre.texte": "BESTIAIRE",
     "sous_titre.zone": [
       0,
-      120,
-      768,
-      215
+      134,
+      780,
+      218
     ],
     "sous_titre.taille_max": 100,
     "sous_titre.taille_min": 40,
     "sous_titre.texte": "CATACOMBES DE LA TERREUR",
     "texte_haut.zone": [
       20,
-      10,
-      728,
-      60
+      12,
+      739,
+      61
     ],
     "texte_haut.taille_max": 50,
     "texte_haut.taille_min": 20

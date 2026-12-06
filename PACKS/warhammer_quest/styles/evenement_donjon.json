@@ -13,7 +13,7 @@
     "bordures.image": "FONDS/evenement_cadre.png",
     "pastille.zone": [
       2,
-      917
+      979
     ],
     "pastille.image": "MEDAILLONS/piece_or.png",
     "restriction.peinture": {
@@ -22,10 +22,10 @@
     },
     "restriction.police": "Garamond",
     "restriction.zone": [
-      182,
-      962,
-      530,
-      91
+      185,
+      1027,
+      538,
+      97
     ],
     "restriction.image": "MEDAILLONS/encadre_info.png",
     "restriction.opacite": 0.92,
@@ -65,10 +65,10 @@
       ]
     },
     "titre.zone": [
-      100,
-      2,
-      568,
-      98
+      102,
+      5,
+      577,
+      100
     ],
     "bas.texte": "ÉVÈNEMENT 11 - Livre Jeu de Rôle",
     "bas.peinture": {
@@ -87,15 +87,15 @@
     },
     "bas.zone": [
       0,
-      1074,
-      768,
-      78
+      1149,
+      780,
+      79
     ],
     "flux.zone": [
       8,
-      112,
-      752,
-      952
+      120,
+      764,
+      1016
     ]
   },
   "etats": {},

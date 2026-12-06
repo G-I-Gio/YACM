@@ -38,7 +38,7 @@ assert "ne tiennent pas" not in dlg.lbl_warn.text() and "2 planches" in dlg.lbl_
 dlg._export()
 names = sorted(p.name for p in out.glob("*.png"))
 assert len(names) == 2 and names[0].endswith("_01.png") and names[1].endswith("_02.png"), names
-assert QImage(str(out / names[0])).width() == 768 * 3 and QImage(str(out / names[1])).height() == 1152 * 2
+assert QImage(str(out / names[0])).width() == 780 * 3 and QImage(str(out / names[1])).height() == 1230 * 2
 assert ws.deck()["grille"]["planches_multiples"] is True
 dlg, out = run(True, 3, 3)                     # 7 cartes dans 9 emplacements : une seule planche, sans suffixe
 dlg._export(); assert len(list(out.glob("*.png"))) == 1 and "_01" not in next(out.glob("*.png")).name

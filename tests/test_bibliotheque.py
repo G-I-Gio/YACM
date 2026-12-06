@@ -54,7 +54,7 @@ try:
     carte = sty.new_card(pk, sid)
     carte["valeurs"]["valeur.valeur"] = "12"
     im, rep = render_card(carte, pk, with_report=True)
-    assert (im.width(), im.height()) == (768, 1152) and not rep.warnings, rep.warnings
+    assert (im.width(), im.height()) == (780, 1230) and not rep.warnings, rep.warnings
     assert any("valeur" in str(it) for it in rep.items), "la pastille apparaît dans le rapport (déplaçable)"
     # souris : chaque image / pastille / rectangle est un objet du rapport, redimensionnable et tournant ; une rotation change le rendu
     items = {it["key"]: it for it in rep.items}

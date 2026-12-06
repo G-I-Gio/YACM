@@ -17,7 +17,8 @@ version_logiciel: 20261128-2018
 ```
 
 ## Clés
-- **`format`** : `[largeur, hauteur]` en pixels. **Obligatoire** : sans lui, le pack est signalé en erreur. Un type peut avoir son propre `format`.
+- **`format`** : `[largeur, hauteur]` en pixels. **Obligatoire** : sans lui, le pack est signalé en erreur. Un type peut avoir son propre `format`. Pour une impression avec bord blanc uniforme, donnez au `format` le rapport du visuel imprimé : taille de la carte moins deux fois le bord (60 × 90 mm avec 4 mm de bord : visuel de 52 × 82 mm, soit 780 × 1230 px à 15 px/mm).
+- **`historique_format`** : pour un pack qui a changé de `format` : `[{"version": "0.3.40", "avant": [768, 1152]}]` signifie « les fichiers enregistrés avec une version du pack antérieure à 0.3.40 ont été faits pour 768 × 1152 ». À l'ouverture, leurs cartes sont étirées au format actuel (zones, objets libres, encarts de texte) ; le fichier garde son ancienne version tant qu'on ne l'enregistre pas. Le fond est étiré au rendu ; les polices ne changent pas.
 - **`defauts`** : `police` (repli : Arial) ; `deux_lignes_auto`, `gain_deux_lignes` (titres et texte du bas sur deux lignes) ; `suit_taille_max`, `suit_rapport` (la taille max d'un texte suit celle d'un autre, en %) ; `tabulation` (largeur en cadratins, 2 par défaut) ; `compter_jambages` ; `mise_en_page` (seuils en pixels). Un nœud lit une valeur par le jeton `"$defauts.police"`.
 - **`generateurs`** : suites de valeurs pour les séries (`liste`, `entiers`, `des`, `libre`).
 - **`export`** : profils d'export de planche (taille maximale, lignes, colonnes, grille, fond). Deux profils sont fournis par défaut : « Libre » et « Tabletop Simulator ».

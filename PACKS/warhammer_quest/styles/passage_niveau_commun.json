@@ -10,10 +10,10 @@
     },
     "ligne.police": "Garamond",
     "ligne.zone": [
-      102,
-      48,
-      564,
-      92
+      104,
+      54,
+      573,
+      93
     ],
     "titre.peinture": {
       "type": "degrade",

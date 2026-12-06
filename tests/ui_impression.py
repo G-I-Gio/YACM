@@ -89,7 +89,7 @@ d.table.cellWidget(0, 4).setValue(2); d.table.cellWidget(2, 3).ck.setChecked(Fal
 assert "3 carte(s)" in d.lbl_resume.text()
 # déformation signalée (sans bord blanc ; avec un bord, le visuel n'est jamais déformé)
 d.sp_bord.setValue(4.5); d.sp_w.setValue(58); assert d.lbl_defo.text() == ""; d.sp_bord.setValue(0)
-d.sp_w.setValue(58); assert d.lbl_defo.text() != ""; d.sp_w.setValue(60); assert d.lbl_defo.text() == ""
+d.sp_w.setValue(58); assert d.lbl_defo.text() != ""; d.sp_w.setValue(57.1); assert d.lbl_defo.text() == ""; d.sp_w.setValue(60)     # 780×1230 : rapport 26:41
 assert d.cb_coins.currentData() == "arrondi" and d.sp_rayon.isEnabled(); d.cb_coins.setCurrentIndex(0); assert not d.sp_rayon.isEnabled()
 d.sp_bord.setValue(4.5); d._rafraichir_apercu(); d._memoriser(); assert d.ws.config()["impression"]["bord_blanc_mm"] == 4.5 and d.ws.config()["impression"]["coins"] == "simple"
 

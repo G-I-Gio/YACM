@@ -17,20 +17,20 @@
     "titre.police": "CasablancaAntique",
     "titre.taille": null,
     "titre.zone": [
-      205,
-      84,
-      472,
-      80
+      208,
+      92,
+      479,
+      81
     ],
     "flux.police_lore": "Garamond",
     "flux.police_regles": "Garamond",
     "flux.taille_lore": null,
     "flux.taille_regles": null,
     "flux.zone": [
-      75,
-      198,
-      618,
-      842
+      76,
+      211,
+      628,
+      899
     ]
   },
   "etats": {},

@@ -35,7 +35,7 @@ files = ws.card_files()
 g = group_by_format(ws, files)
 print({k: len(v) for k, v in g.items()})
 assert len(g) == 2 and ws.pack.format_of("grand") == [900, 1200]
-for mode, want in (("marges", (768 * 3, 1152)), ("rogne", (768 * 3, 1152)), ("tel_quel", (900 * 3, 1200))):
+for mode, want in (("marges", (780 * 3, 1230)), ("rogne", (780 * 3, 1230)), ("tel_quel", (900 * 3, 1230))):
     r = export_sheet(ws, files, 1, 3, "#000000", False, tmp / f"{mode}.png", mode=mode)
     im = QImage(str(tmp / f"{mode}.png"))
     assert (im.width(), im.height()) == want, (mode, im.width(), im.height())
@@ -57,5 +57,5 @@ QMessageBox.exec = lambda self: 0
 dlg._export()
 out = sorted(p.name for p in (tmp / "out").glob("*.png"))
 print(out)
-assert len(out) == 2 and any("768x1152" in n for n in out) and any("900x1200" in n for n in out)
+assert len(out) == 2 and any("780x1230" in n for n in out) and any("900x1200" in n for n in out)
 print("OK")

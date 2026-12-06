@@ -19,7 +19,7 @@ if "Arial Black" not in families():                  # les références ont ét�
 n = 0
 for i, (nom, img, avert) in enumerate(vi.rendre_deck()):
     assert not avert, (nom, avert)
-    assert (img.width(), img.height()) == (768, 1152), nom
+    assert (img.width(), img.height()) == (780, 1230), nom
     ref = QImage(str(vi.REFS / f"{i:02d}.png"))
     assert not ref.isNull(), f"référence absente : {i:02d}.png (lancer tools/verifier_installation.py --maj-refs)"
     moy, forts = vi.ecart(vi.reduire(img), ref)

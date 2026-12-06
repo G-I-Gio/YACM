@@ -22,9 +22,9 @@ assert ev["_parent"] == pi["_parent"] == "standard"
 g = ev["graphe"]
 assert g["haut"]["etat"] == "non" and g["bordures"]["etat"] == "oui" and g["titre"]["entrees"]["taille_max"] == 84 and g["flux"]["entrees"]["extension_h"] == 0
 assert "lore" not in g["flux"].get("etats", {}) and "regles" not in g["flux"].get("etats", {})        # retirés de l'héritage, pas mis à null
-assert g["flux"]["entrees"]["lore_italique"] is True and g["flux"]["entrees"]["largeur_min_ligne"] == 340      # le reste vient de standard
+assert g["flux"]["entrees"]["lore_italique"] is True and g["flux"]["entrees"]["largeur_min_ligne"] == 345.3      # le reste vient de standard
 h = pi["graphe"]
 assert not {"bordures", "pastille", "restriction", "haut", "bas"} & set(h) and {"bandeau_haut", "bandeau", "contour"} <= set(h)
-assert h["titre"]["entrees"]["taille_max"] == 90 and h["flux"]["entrees"]["etend_si_absents"] == [] and h["flux"]["entrees"]["largeur_min_ligne"] == 300
+assert h["titre"]["entrees"]["taille_max"] == 90 and h["flux"]["entrees"]["etend_si_absents"] == [] and h["flux"]["entrees"]["largeur_min_ligne"] == 304.7
 assert pi["pile"][-1] == "contour" and set(pi["pile"]) == set(h)
 print("OK héritage des types")

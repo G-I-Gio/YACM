@@ -64,5 +64,5 @@ assert not {"haut", "bas", "pastille", "restriction", "bordures"} & set(ws.pack.
 # le bestiaire garde sa pastille colorée d'origine (niveau 1 à 10, sans « + »)
 bc = ws.new_card("bestiaire_parchemin")
 bc["valeurs"]["niveau.niveau"] = 9
-assert render_card(bc, ws.pack).width() == 768
+assert render_card(bc, ws.pack).width() == 780
 print("OK")

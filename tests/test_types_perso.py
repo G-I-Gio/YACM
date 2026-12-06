@@ -41,7 +41,7 @@ try:
     carte = sty.new_card(pk, sid)
     assert carte["type"] == nid
     img, rep = render_card(carte, pk, with_report=True)
-    assert (img.width(), img.height()) == (768, 1152) and not rep.warnings, rep.warnings
+    assert (img.width(), img.height()) == (780, 1230) and not rep.warnings, rep.warnings
     # indépendance : modifier le type d'origine (copie du pack en mémoire) ne touche pas la copie
     assert tp.empreinte(pk.types[nid]) != tp.empreinte(pk.types["equipement"])    # (id, nom, fiche différents)
     # une seconde copie du même nom reçoit un autre identifiant

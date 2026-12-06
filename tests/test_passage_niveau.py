@@ -33,7 +33,7 @@ def carte(style, **v):
     c = ws.new_card(style); c["valeurs"].update(v); return c
 def octets(img): return bytes(img.constBits())
 base = render_card(carte("passage_niveau", **{"niveau.niveau": 3}), ws.pack)
-assert base.width() == 768 and base.height() == 1152
+assert base.width() == 780 and base.height() == 1230
 assert octets(render_card(carte("passage_niveau", **{"niveau.niveau": 4}), ws.pack)) != octets(base), "niveau suivant : le texte et la pastille changent"
 assert octets(render_card(carte("passage_niveau", **{"niveau.niveau": 3, "ligne_sel.choix": "meme"}), ws.pack)) != octets(base)
 assert octets(render_card(carte("passage_niveau", **{"niveau.niveau": 3, "ligne_sel.choix": "aucune"}), ws.pack)) != octets(base)
@@ -46,13 +46,13 @@ assert ws.card_title(carte("passage_niveau", **{"titre_sel.libre": "ABC"})) == "
 # 3. illustration : un objet libre sous le cadre n'est visible que dans la fenêtre arrondie ; le haut de carte reste noir
 c = carte("passage_relance", **{"niveau.niveau": 10})
 im = ws.make_image_object(c, "ILLUSTRATIONS/amulette_crane.png")
-im.update({"x": 384, "y": 576, "echelle": 3.0, "dessus": False}); c["objets"] = [im]
+im.update({"x": 390, "y": 615, "echelle": 3.0, "dessus": False}); c["objets"] = [im]
 img = render_card(c, ws.pack)
 def clair(x, y): p = img.pixelColor(x, y); return p.red() + p.green() + p.blue() > 60
 assert sum(clair(x, y) for x in range(150, 620, 8) for y in range(300, 1000, 8)) > 50, "l'illustration est visible dans la fenêtre"
 assert not any(clair(x, y) for x in range(110, 650, 4) for y in range(110, 134, 4)), "rien sous le titre, au-dessus de la fenêtre"
 assert img.pixelColor(2, 140).red() < 40, "coin arrondi de la fenêtre : noir"
-assert not any(clair(x, y) for y in range(300, 1000, 8) for x in (2, 6)) and not any(clair(x, y) for x in range(100, 650, 8) for y in (1146, 1150)), "marge noire autour de la fenêtre"
+assert not any(clair(x, y) for y in range(300, 1000, 8) for x in (2, 6)) and not any(clair(x, y) for x in range(100, 650, 8) for y in (1226, 1229)), "marge noire autour de la fenêtre"
 
 # 4. menu « Nouvelle carte » : les deux styles sont rangés sous « Fiche de bestiaire »
 w = ui.MainWindow(ws); w.show(); w._fill_new_menu()

@@ -27,7 +27,7 @@ m.chk.setChecked(True); app.processEvents()
 assert w.card["marge"] == {"px": 10.0, "couleur": "auto"} and m.spin.isEnabled()
 m.spin.setValue(25); app.processEvents()
 assert w.card["marge"]["px"] == 25.0
-assert abs(render_card(w.card, ws.pack, with_report=True)[1].marge[2] - (768 - 50) / 768) < 1e-6
+assert abs(render_card(w.card, ws.pack, with_report=True)[1].marge[2] - (780 - 50) / 780) < 1e-6
 m.couleur = "#ff0000"; m.cb.setCurrentIndex(1); app.processEvents()
 assert w.card["marge"] == {"px": 25.0, "couleur": "#ff0000"} and render_card(w.card, ws.pack).pixelColor(2, 2).name() == "#ff0000"
 # enregistrer comme style : la marge de la carte devient celle du style

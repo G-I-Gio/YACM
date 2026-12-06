@@ -18,13 +18,13 @@ assert not pk.errors, pk.errors
 for sid, couleur in (("evenement_simple", "#3f3124"), ("evenement_donjon", "#000000")):
     c = sty.new_card(pk, sid)
     img, rep = render_card(c, pk, with_report=True)
-    assert (img.width(), img.height()) == (768, 1152)
+    assert (img.width(), img.height()) == (780, 1230)
     dx, dy, k = rep.marge
-    assert abs(dx - 10) < 0.01 and abs(k - 748 / 768) < 1e-6 and abs(dy - (1152 - 1152 * k) / 2) < 0.01, rep.marge
-    assert img.pixelColor(2, 2).name() == couleur and img.pixelColor(765, 1149).name() == couleur and img.pixelColor(384, 5).name() == couleur
+    assert abs(dx - 10) < 0.01 and abs(k - 760 / 780) < 1e-6 and abs(dy - (1230 - 1230 * k) / 2) < 0.01, rep.marge
+    assert img.pixelColor(2, 2).name() == couleur and img.pixelColor(777, 1227).name() == couleur and img.pixelColor(384, 5).name() == couleur
     assert img.pixelColor(384, 600).name() != couleur, "le dessin occupe le centre"
     half = render_card(c, pk, scale=0.5)
-    assert (half.width(), half.height()) == (384, 576) and half.pixelColor(1, 1).name() == couleur
+    assert (half.width(), half.height()) == (390, 615) and half.pixelColor(1, 1).name() == couleur
 assert render_card(sty.new_card(pk, "monstre_parchemin"), pk, with_report=True)[1].marge is not None, "défaut du pack (10 px)"
 pk.manifest["defauts"]["marge"] = {"px": 0}
 assert render_card(sty.new_card(pk, "monstre_parchemin"), pk, with_report=True)[1].marge is None, "0 px au niveau du pack : aucune marge"
@@ -49,7 +49,7 @@ sty_donjon["marge"] = {"couleur": "auto"}
 assert marge_heritee(c, pk) == {"px": 6.0, "couleur": "auto"}, "le style remplace seulement la couleur"
 c["marge"] = {"px": 12}
 assert marge_heritee(c, pk, "carte") == {"px": 12.0, "couleur": "auto"} and marge_heritee(c, pk) == {"px": 6.0, "couleur": "auto"}
-assert abs(render_card(c, pk, with_report=True)[1].marge[2] - (768 - 24) / 768) < 1e-6
+assert abs(render_card(c, pk, with_report=True)[1].marge[2] - (780 - 24) / 780) < 1e-6
 c["marge"] = {"px": 0}
 assert render_card(c, pk, with_report=True)[1].marge is None, "0 px : pas de marge"
 del c["marge"]
@@ -60,20 +60,21 @@ sty_donjon["marge"] = sauve
 for mauvais in ({"px": -3}, {"px": 500}, "x", {"px": True}, {"couleur": "rouge"}):
     pk.styles["evenement_simple"]["marge"] = mauvais
     cs = sty.new_card(pk, "evenement_simple")
-    assert marge_du_style(cs, pk, 768, 1152) is None, mauvais
+    assert marge_du_style(cs, pk, 780, 1230) is None, mauvais
 pk.styles["evenement_simple"]["marge"] = {"px": 10, "couleur": "auto"}
 
 # 4. aperçu : les coordonnées de dessin tiennent compte de la marge (un clic au centre reste au centre)
 from yacm_app.widgets import Preview
-w = Preview(); w.resize(600, 900); w.size_card = (768, 1152)
+w = Preview(); w.resize(600, 900); w.size_card = (780, 1230)
 s, ox, oy = w._geom()
-centre = QPointF(ox + 384 * s, oy + 576 * s)
+centre = QPointF(ox + 390 * s, oy + 615 * s)
 w.marge = None
-assert abs(w._to_card(centre).x() - 384) < 0.01
-w.marge = (10.0, 15.0, 748 / 768)
+assert abs(w._to_card(centre).x() - 390) < 0.01
+dy = (1230 - 1230 * 760 / 780) / 2
+w.marge = (10.0, dy, 760 / 780)
 p = w._to_card(centre)
-assert abs(p.x() - 384) < 0.01 and abs(p.y() - 576) < 0.01, p
-coin = QPointF(ox + 10 * s, oy + 15 * s)                       # début du dessin dans la carte = (0, 0) en coordonnées de dessin
+assert abs(p.x() - 390) < 0.01 and abs(p.y() - 615) < 0.01, p
+coin = QPointF(ox + 10 * s, oy + dy * s)                       # début du dessin dans la carte = (0, 0) en coordonnées de dessin
 q = w._to_card(coin)
 assert abs(q.x()) < 0.01 and abs(q.y()) < 0.01, q
 print("marge OK")

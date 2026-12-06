@@ -10,39 +10,39 @@
     "image_fond.image": "FONDS/catacombes_dos.png",
     "titre.zone": [
       20,
-      6,
-      728,
-      160
+      11,
+      739,
+      162
     ],
     "titre.taille_max": 129,
     "titre.texte": "BESTIAIRE",
     "sous_titre.zone": [
       0,
-      120,
-      768,
-      215
+      134,
+      780,
+      218
     ],
     "sous_titre.taille_max": 106,
     "sous_titre.texte": "CATACOMBES DE LA TERREUR",
     "valeur.zone": [
-      190,
-      318,
-      388,
-      125
+      193,
+      343,
+      394,
+      127
     ],
     "valeur.taille_max": 129,
     "partie.zone": [
       0,
-      435,
-      768,
-      155
+      468,
+      780,
+      157
     ],
     "partie.taille_max": 130,
     "niveau.zone": [
       0,
-      1018,
-      768,
-      128
+      1090,
+      780,
+      130
     ],
     "niveau.taille_max": 106
   },

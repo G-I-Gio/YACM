@@ -18,7 +18,7 @@ for fam, (r, g, b) in COUL.items():
     assert pk.styles[sid]["type"] == "dos_simple" and pk.styles[sid]["groupe"] == "Dos de carte"
     c = sty.new_card(pk, sid)
     img = render_card(c, pk)
-    assert (img.width(), img.height()) == (768, 1152)
+    assert (img.width(), img.height()) == (780, 1230)
 
     def encre(y0, y1, x0=60, x1=708):
         """Nombre de pixels de la couleur de la famille dans une bande horizontale."""

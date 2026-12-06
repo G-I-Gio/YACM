@@ -19,14 +19,16 @@
       "noeud": "image_fixe",
       "nom": "Bandeau du haut",
       "entrees": {
-        "image": "FONDS/pieces_bandeau_haut.png"
+        "image": "FONDS/pieces_bandeau_haut.png",
+        "pleine_carte": true
       }
     },
     "bandeau": {
       "noeud": "image_fixe",
       "nom": "Bandeau",
       "entrees": {
-        "image": "FONDS/pieces_bandeau_objectif.png"
+        "image": "FONDS/pieces_bandeau_objectif.png",
+        "pleine_carte": true
       }
     },
     "titre": {
@@ -51,7 +53,7 @@
     "flux": {
       "entrees": {
         "lore_italique": true,
-        "largeur_min_ligne": 300,
+        "largeur_min_ligne": 304.7,
         "etend_si_absents": [],
         "taille_min": 20,
         "extension_h": 0
@@ -62,7 +64,8 @@
       "noeud": "image_fixe",
       "nom": "Contour",
       "entrees": {
-        "image": "FONDS/pieces_contour.png"
+        "image": "FONDS/pieces_contour.png",
+        "pleine_carte": true
       }
     },
     "bordures": null,

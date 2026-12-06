@@ -27,7 +27,9 @@ from yacm_engine import Pack, draw, render_card  # noqa: E402
 
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 d = Data(root=ROOT / "ref_v36" / "WQ_CardMaker_V3.6" / "DATA", user=tempfile.mkdtemp())
-pack = Pack(ROOT / "PACKS" / "warhammer_quest")
+sys.path.insert(0, str(ROOT / "tests"))
+from pack_768 import dossier_pack_768  # noqa: E402
+pack = Pack(dossier_pack_768(), allow_code=True)                              # les comparaisons avec la V3.6 se font au format d'origine (768×1152)
 
 # écart voulu (P6.I5d) : cadre noir de l'Événement Donjon refait ; on garde celui de la V3.6 pour la comparaison (couche d'images prioritaire)
 import shutil as _sh

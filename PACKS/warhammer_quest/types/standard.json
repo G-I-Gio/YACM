@@ -255,7 +255,7 @@
           "id": "lore",
           "libelle": "Ambiance",
           "indice": "texte d'ambiance",
-          "hauteur": 90,
+          "hauteur": 96.1,
           "gras": true,
           "italique": true
         },
@@ -263,21 +263,21 @@
           "id": "regles",
           "libelle": "Règles",
           "indice": "règles de la carte",
-          "hauteur": 130,
+          "hauteur": 138.8,
           "gras": true,
           "italique": false
         }
       ],
       "entrees": {
-        "extension_h": 142,
+        "extension_h": 151.6,
         "taille_max": 62,
         "taille_min": 24,
         "interligne": 0.97,
         "ratio_lore": 1.0,
-        "espace_blocs": 6,
+        "espace_blocs": 6.4,
         "lore_gras": true,
         "regles_gras": true,
-        "largeur_min_ligne": 340,
+        "largeur_min_ligne": 345.3,
         "etend_si_absents": [
           "pastille",
           "restriction"

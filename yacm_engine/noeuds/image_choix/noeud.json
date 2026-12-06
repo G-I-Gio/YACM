@@ -36,6 +36,10 @@
         "rotation": "rotation"
       }
     },
+    "pleine_carte": {
+      "type": "BOOL",
+      "defaut": false
+    },
     "rotation": {
       "type": "NOMBRE",
       "defaut": 0,

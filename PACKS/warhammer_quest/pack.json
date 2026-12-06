@@ -2,13 +2,24 @@
   "id": "warhammer_quest",
   "nom": "Warhammer Quest (1995)",
   "description": "Cartes de trésor, d'équipement et d'événement du jeu de plateau Warhammer Quest (1995).",
-  "version": "0.3.39",
-  "langues": [{"code": "en", "nom": "English", "etat": "complete"}, {"code": "es", "nom": "Español", "etat": "a_relire"}],
+  "version": "0.3.40",
+  "langues": [
+    {
+      "code": "en",
+      "nom": "English",
+      "etat": "complete"
+    },
+    {
+      "code": "es",
+      "nom": "Español",
+      "etat": "a_relire"
+    }
+  ],
   "auteur": "",
   "api": 1,
   "format": [
-    768,
-    1152
+    780,
+    1230
   ],
   "defauts": {
     "police": "Garamond",
@@ -47,7 +58,7 @@
     }
   },
   "extensions_exemptees": {
-    "importeur_xcf": "d6f15639069b8c404df0ee2d0b2883aef8cce19301612924feeb45d3cb0db70a"
+    "importeur_xcf": "93c5abdfd5688b39116c6b7f4fcd4fae070374fb5a82eec60e5015756ddbbb58"
   },
   "export": {
     "impression": {
@@ -57,10 +68,19 @@
       ],
       "fond_perdu_mm": 5,
       "dpi": 300,
-      "bord_blanc_mm": 4.5,
+      "bord_blanc_mm": 4,
       "coins": "arrondi",
       "rayon_coin_mm": 3.5
     },
     "nommage": "pos_nom_id"
-  }
+  },
+  "historique_format": [
+    {
+      "version": "0.3.40",
+      "avant": [
+        768,
+        1152
+      ]
+    }
+  ]
 }

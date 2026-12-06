@@ -14,13 +14,13 @@
     "x": {
       "type": "LISTE",
       "defaut": [
-        18,
-        174
+        18.3,
+        176.7
       ]
     },
     "y": {
       "type": "NOMBRE",
-      "defaut": 990
+      "defaut": 1057
     },
     "image": {
       "type": "IMAGE",

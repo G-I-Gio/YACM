@@ -16,7 +16,7 @@ assert not pk.errors, pk.errors
 
 # 1. réglages du pack, et défauts neutres sans déclaration
 prm = imp.parametres(pk)
-assert prm == {"taille_mm": [60.0, 90.0], "fond_perdu_mm": 5.0, "dpi": 300, "bord_blanc_mm": 4.5, "coins": "arrondi", "rayon_coin_mm": 3.5, "visuel_rayon_mm": 0.0, "reperes_mode": "tirets", "reperes_faces": "verso"}, prm
+assert prm == {"taille_mm": [60.0, 90.0], "fond_perdu_mm": 5.0, "dpi": 300, "bord_blanc_mm": 4.0, "coins": "arrondi", "rayon_coin_mm": 3.5, "visuel_rayon_mm": 0.0, "reperes_mode": "tirets", "reperes_faces": "verso"}, prm
 class Vide: manifest = {}; format = (800, 600)
 v = imp.parametres(Vide())
 assert v["fond_perdu_mm"] == imp.FOND_PERDU_MM_DEFAUT and v["dpi"] == 300 and v["taille_mm"] == [67.7, 50.8] and v["bord_blanc_mm"] == 0 and v["coins"] == "simple", v
@@ -88,17 +88,17 @@ assert imp.plan((768, 1152), (60, 90), 5, 300)["visuel"] == (0, 0, 709, 1063), "
 assert imp.plan((768, 1152), (60, 90), 5, 300, 40)["visuel"] == (0, 0, 709, 1063), "bord impossible : ignoré"
 carte = sty.new_card(pk, "evenement_donjon")
 for coins in ("simple", "arrondi"):
-    im, pl = imp.rendre_pour_impression(carte, pk, bord={"mm": 4.5, "coins": coins, "rayon_mm": 3.5})
+    im, pl = imp.rendre_pour_impression(carte, pk, bord={"mm": 4.0, "coins": coins, "rayon_mm": 3.5})
     assert (im.width(), im.height()) == pl["total"] == (827, 1181)
     fx, fy = pl["fond"]
     assert QColor(im.pixel(fx + 8, fy + 8)).name() == "#ffffff", "bord blanc dans l'angle"
     assert QColor(im.pixel(fx + pl["coupe"][0] // 2, fy + 8)).name() == "#ffffff", "bord blanc en haut"
-    arc = [QColor(im.pixel(fx + i, fy + j)).name() for i in range(0, 60) for j in range(0, 60)]
+    arc = [QColor(im.pixel(fx + i, fy + j)).name() for i in range(0, 44) for j in range(0, 44)]
     assert (len(set(arc)) > 1) == (coins == "arrondi"), (coins, len(set(arc)))                     # arc guide seulement en mode arrondi
 sans, _ = imp.rendre_pour_impression(carte, pk, bord={"mm": 0})
 assert (sans.width(), sans.height()) == (827, 1181) and QColor(sans.pixel(70, 70)).name() != "#ffffff", "bord 0 : plein cadre"
 defaut, _ = imp.rendre_pour_impression(carte, pk)
-assert defaut.pixel(300, 300) == imp.rendre_pour_impression(carte, pk, bord={"mm": 4.5, "coins": "arrondi", "rayon_mm": 3.5})[0].pixel(300, 300), "défaut = réglage du pack"
+assert defaut.pixel(300, 300) == imp.rendre_pour_impression(carte, pk, bord={"mm": 4.0, "coins": "arrondi", "rayon_mm": 3.5})[0].pixel(300, 300), "défaut = réglage du pack"
 print("bord blanc OK")
 
 # bord manuel (gauche, haut, droite, bas) et angles du visuel arrondis

@@ -79,8 +79,8 @@
         "taille": 35,
         "gras": true,
         "largeur_max_valeur": [
-          262,
-          166
+          266.1,
+          168.6
         ]
       }
     },
@@ -96,7 +96,7 @@
       "defaut": {
         "taille": 29,
         "gras": true,
-        "largeur_nom": 177
+        "largeur_nom": 179.8
       }
     },
     "chiffres": {
@@ -104,52 +104,52 @@
       "defaut": {
         "taille": 38,
         "gras": true,
-        "pas": 50.55
+        "pas": 51.34
       }
     },
     "mise_en_page": {
       "type": "TABLE",
       "defaut": {
         "mono": {
-          "x_libelle": 249,
-          "x_deux_points": 461,
+          "x_libelle": 252.9,
+          "x_deux_points": 468.2,
           "x_valeur": [
-            481
+            488.5
           ],
-          "base0": 145,
-          "pas": 26,
-          "x_case0": 264.5,
+          "base0": 154.8,
+          "pas": 27.8,
+          "x_case0": 268.6,
           "bases_toucher": [
-            444,
-            487
+            474.1,
+            520
           ],
-          "x_libelle_toucher": 128,
+          "x_libelle_toucher": 130,
           "align_libelle_toucher": "center",
-          "decalage_libelle": -2
+          "decalage_libelle": -2.1
         },
         "multi": {
-          "x_libelle": 56,
-          "x_deux_points": 271,
+          "x_libelle": 56.9,
+          "x_deux_points": 275.2,
           "x_valeur": [
-            291,
-            477
+            295.5,
+            484.5
           ],
-          "base0": 157,
-          "pas": 26,
-          "base_nom": 128,
+          "base0": 167.6,
+          "pas": 27.8,
+          "base_nom": 136.7,
           "cx_nom": [
-            316,
-            502
+            320.9,
+            509.8
           ],
-          "x_case0": 250.5,
+          "x_case0": 254.4,
           "bases_toucher": [
-            429,
-            465,
-            501
+            458,
+            496.5,
+            534.9
           ],
-          "x_libelle_toucher": 203,
+          "x_libelle_toucher": 206.2,
           "align_libelle_toucher": "right",
-          "decalage_libelle": -2
+          "decalage_libelle": -2.1
         }
       }
     }

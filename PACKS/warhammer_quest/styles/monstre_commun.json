@@ -15,10 +15,10 @@
       "couleur": "#000000"
     },
     "titre.zone": [
-      100,
-      3,
-      568,
-      92
+      102,
+      6,
+      577,
+      93
     ],
     "stats.police": "Garamond",
     "regles.peinture": {
@@ -58,9 +58,9 @@
     "regles.taille": null,
     "regles.zone": [
       12,
-      514,
-      744,
-      624
+      549,
+      756,
+      666
     ]
   },
   "etats": {}
