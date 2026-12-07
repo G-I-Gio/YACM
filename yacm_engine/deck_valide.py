@@ -2,15 +2,15 @@
 n'importe quoi). Une valeur de mauvais type ou hors bornes est remplacée par celle du deck neuf ; rien d'autre n'est touché."""
 from __future__ import annotations
 
-import math
+from . import profils_pdf as P, reglages_impression as R
+from .nombres import fini
 
 LIGNES_MIN, LIGNES_MAX = 1, 30         # mêmes bornes que la fenêtre d'export
 ECHELLES = (1.0, 2.0)
 
 
 def _entier(v, defaut: int, mini: int, maxi: int) -> int:
-    ok = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
-    return max(mini, min(maxi, int(v))) if ok else defaut
+    return max(mini, min(maxi, int(v))) if fini(v) else defaut
 
 
 def _texte(v, defaut=""):
@@ -55,9 +55,28 @@ def _export(deck: dict) -> dict:
     return export
 
 
+def _impression(deck: dict) -> dict:
+    """Section « impression » du deck : les quantités par carte y sont déjà (autres clés conservées telles quelles) ; la mémoire des profils est remise
+    en forme : `reglages` (à plat, seulement les clés de profil, valides) et `origines` (section -> identifiant du profil appliqué)."""
+    brut = deck.get("impression") if isinstance(deck.get("impression"), dict) else {}
+    out = dict(brut)
+    if "quantites" in brut and not isinstance(brut["quantites"], dict):
+        del out["quantites"]                                   # (les valeurs, elles, sont filtrées à la lecture : `dos_impression.quantites`)
+    if "reglages" in brut or "origines" in brut:
+        origines = brut.get("origines") if isinstance(brut.get("origines"), dict) else {}
+        out["reglages"] = {k: v for k, v in R.nettoyer(brut.get("reglages")).items() if k in R.SECTION_DE}
+        out["origines"] = {s: i for s, i in origines.items() if s in R.SECTIONS and isinstance(i, str) and i}
+    if "profils" in brut:
+        out["profils"] = P.embarques(brut["profils"])
+    return out
+
+
 def normaliser(deck: dict, defaut: dict) -> dict:
-    """`deck` avec « grille » et « export » de la forme attendue (`defaut` : « grille » d'un deck neuf). « export » n'est ajouté que s'il existait."""
+    """`deck` avec « grille », « export » et « impression » de la forme attendue (`defaut` : « grille » d'un deck neuf). « export » et « impression »
+    ne sont ajoutés que s'ils existaient."""
     out = {**deck, "grille": _grille(deck, defaut)}
     if "export" in deck:
         out["export"] = _export(deck)
+    if "impression" in deck:
+        out["impression"] = _impression(deck)
     return out

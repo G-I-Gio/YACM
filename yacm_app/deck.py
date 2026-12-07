@@ -1,13 +1,13 @@
 """Export du deck : planche unique (grille de cartes) pour Tabletop Simulator & co."""
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QImage, QPainter
 
 from yacm_engine import render_card, section_export
+from yacm_engine.nombres import positif as _nombre
 from yacm_engine.i18n import tr
 
 # Profils d'export de planche : limites d'une plateforme ou d'une impression. Deux profils sont fournis ; un pack en ajoute (ou remplace)
@@ -16,10 +16,6 @@ from yacm_engine.i18n import tr
 PROFIL_TTS = {"id": "tts", "nom": "Tabletop Simulator", "max_px": 8064, "max_lignes": 7, "max_colonnes": 10, "grille": [7, 10],
               "fond": "#000000", "aide": "Dans TTS : largeur {c}, hauteur {r}, nombre de cartes {u}."}
 PROFIL_LIBRE = {"id": "libre", "nom": "Libre (sans limite)"}
-
-
-def _nombre(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
 
 
 def profils_export(pack=None) -> list[dict]:

@@ -1,0 +1,34 @@
+{
+  "id": "wq_papier",
+  "nom": "Warhammer Quest — papier",
+  "genre": "pdf",
+  "ordre": 10,
+  "modifiable": false,
+  "sections": {
+    "carte": {
+      "taille_mm": [60, 90],
+      "fond_perdu_mm": 2,
+      "bord_blanc_mm": 4,
+      "bord_mode": "auto",
+      "visuel_arrondi": true,
+      "visuel_rayon_mm": 2.5,
+      "coins": "simple",
+      "rayon_coin_mm": 3.5,
+      "dpi": 600,
+      "mode_fond": "uni"
+    },
+    "papier": {
+      "format": "feuille",
+      "page": "A4",
+      "marge_mm": 5,
+      "orientation": "portrait",
+      "retournement": "long"
+    },
+    "reperes": {
+      "reperes": true,
+      "reperes_mode": "tirets",
+      "reperes_prolonger": true,
+      "reperes_faces": "verso"
+    }
+  }
+}

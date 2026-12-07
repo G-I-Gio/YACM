@@ -19,6 +19,10 @@ assert binaries(code_files(ext, "extension")) == ["lib/paquet/rapide.pyd"]
 h0 = code_hash(ext, "extension")
 (ext / "lib" / "paquet" / "rapide.pyd").write_bytes(b"MZ\0\1"); assert code_hash(ext, "extension") != h0   # un binaire modifié change l'empreinte
 assert code_hash(ext, "pack") == code_hash(ext, "pack")
+# fins de ligne : un fichier de code en CRLF (copie Windows) et le même en LF ont la même empreinte
+h1 = code_hash(ext, "extension")
+f = next(p for p in ext.rglob("*.py"))
+f.write_bytes(f.read_bytes().replace(b"\n", b"\r\n")); assert code_hash(ext, "extension") == h1
 
 # --- une source sans code n'a rien à autoriser
 vide = tmp / "vide"; vide.mkdir()

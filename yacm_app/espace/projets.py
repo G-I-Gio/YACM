@@ -325,6 +325,7 @@ class ProjetsMixin:
         cartes = {}
         for f in files:
             cartes[f.name] = fichiers.read(f, self.pack)["carte"]
+        deck = self.deck_pour_partage(deck)                    # sans calage, avec les profils d'impression d'origine
         deck["pack"] = self.pack.id
         if slug is not None:                                   # les ressources du projet exporté, pas celles du deck ouvert
             res = self.user / "PROJETS" / slug / "ressources"

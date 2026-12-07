@@ -7,11 +7,11 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from PySide6.QtWidgets import QApplication
 app = QApplication.instance() or QApplication([])
-from yacm_app import deck, impression_reglages
+from yacm_app import deck
 from yacm_app.workspace import Workspace
 from yacm_app.dialogs.export import ExportDialog
 from yacm_app.dialog_impression import ImpressionDialog
-from yacm_engine import check, deck_valide, impression as imp, nommage, section_export
+from yacm_engine import check, deck_valide, impression as imp, nommage, reglages_impression, section_export
 
 INF, NAN = float("inf"), float("nan")
 
@@ -60,8 +60,8 @@ assert deck_valide.normaliser({"grille": {"lignes": 12, "colonnes": 4}}, ws.DECK
 assert "export" not in deck_valide.normaliser({}, ws.DECK_DEFAULT)
 
 # 4. réglages d'impression de config.json : types faux ou non finis retirés, la fenêtre s'ouvre
-assert impression_reglages.nettoyer("x") == {} and impression_reglages.nettoyer({"dpi": "x", "marge_mm": INF, "taille_mm": [1], "coins": 3}) == {}
-assert impression_reglages.nettoyer({"dpi": 600, "taille_mm": [63, 88], "bord_blanc_mm": [1, 2, 3, 4], "dos_projet": None}) == \
+assert reglages_impression.nettoyer("x") == {} and reglages_impression.nettoyer({"dpi": "x", "marge_mm": INF, "taille_mm": [1], "coins": 3}) == {}
+assert reglages_impression.nettoyer({"dpi": 600, "taille_mm": [63, 88], "bord_blanc_mm": [1, 2, 3, 4], "dos_projet": None}) == \
     {"dpi": 600, "taille_mm": [63, 88], "bord_blanc_mm": [1, 2, 3, 4], "dos_projet": None}
 for cfg in ("x", {"dpi": "x", "taille_mm": "ab", "fond_perdu_mm": [], "page_mm": 3, "format": [], "dos_projet": 5, "couleur": 5, "marge_mm": INF},
             {"dpi": INF, "taille_mm": [INF, INF], "fond_perdu_mm": INF, "page_mm": [INF, 5], "calage_mm": [INF, INF]}):

@@ -9,6 +9,9 @@ from .export import ExportDialog
 from .langue import LangueDialog
 from .fichier_pack import PackDialog, SaveOptionsDialog, CorbeilleDialog
 from .palettes_dialog import PalettesDialog
+from .profil_pdf import ConflitProfilDialog
+from .profils_pdf_dialog import ProfilsPdfDialog
+from .profil_pdf import ChoisirProfilDialog, EnregistrerProfilDialog
 from .projets import ProjectsDialog, CodeWarningDialog
 from .series import SerieDialog, SeriePorteeDialog
 from .table_dialog import TableDialog, BibliothequeDialog
@@ -29,6 +32,8 @@ __all__ = [
     "SaveOptionsDialog",
     "CorbeilleDialog",
     "PalettesDialog",
+    "ChoisirProfilDialog",
+    "EnregistrerProfilDialog",
     "ProjectsDialog",
     "CodeWarningDialog",
     "SerieDialog",
@@ -36,5 +41,7 @@ __all__ = [
     "TableDialog",
     "BibliothequeDialog",
     "TypesPersoDialog",
+    "ProfilsPdfDialog",
+    "ConflitProfilDialog",
     "VersionsDialog",
 ]

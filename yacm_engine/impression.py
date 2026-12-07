@@ -13,12 +13,11 @@ d'une seule couleur, calculée depuis les bords haut et bas de la carte rendue (
 """
 from __future__ import annotations
 
-import math
-
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter
 
-from . import section_export
+from . import bibliotheque_profils, section_export
+from .nombres import positif as _positif, positif_ou_nul as _positif_ou_nul
 from .i18n import tr
 
 MODES = ("uni", "couleur")
@@ -31,15 +30,6 @@ COINS = ("simple", "arrondi")
 RAYON_COIN_MM_DEFAUT = 3.5
 
 
-def _positif(v) -> bool:
-    """Nombre fini strictement positif (JSON accepte `Infinity` et `NaN` : ils ne sont jamais des réglages valables)."""
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
-
-
-def _positif_ou_nul(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
-
-
 def borner_dpi(v, defaut: int = DPI_DEFAUT) -> int:
     """Résolution utilisable : entier entre DPI_MIN et DPI_MAX ; valeur absente ou invalide = `defaut`."""
     return max(DPI_MIN, min(DPI_MAX, int(v))) if _positif(v) else defaut
@@ -48,7 +38,7 @@ def borner_dpi(v, defaut: int = DPI_DEFAUT) -> int:
 def parametres(pack, format_px=None) -> dict:
     """Réglages d'impression d'un pack : `taille_mm` (carte coupée), `fond_perdu_mm`, `dpi`. Valeurs absentes ou invalides : défauts neutres
     (la taille retombe sur celle du format du pack à la résolution par défaut)."""
-    brut = section_export.section(pack, "impression") or {}
+    brut = section_export.section(pack, "impression") or bibliotheque_profils.reglages_du_defaut(pack)
     brut = brut if isinstance(brut, dict) else {}
     taille = brut.get("taille_mm")
     if not (isinstance(taille, (list, tuple)) and len(taille) == 2 and all(_positif(v) for v in taille)):

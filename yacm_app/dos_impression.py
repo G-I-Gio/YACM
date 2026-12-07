@@ -92,9 +92,10 @@ def apparier(n_cartes: int, n_dos: int, recto: bool = False) -> dict:
 
 
 # ------------------------------------------------------------------ quantités (enregistrées dans le deck)
+QUANTITE_MAX = 999                                     # bornes du champ de la fenêtre : une valeur plus grande, venue d'un deck modifié à la main, est ignorée
 def quantites(deck: dict) -> dict:
-    q = (deck.get("impression") or {}).get("quantites") or {}
-    return {k: v for k, v in q.items() if isinstance(v, int) and not isinstance(v, bool) and v >= 0}
+    q = (deck.get("impression") or {}).get("quantites")
+    return {k: v for k, v in q.items() if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= QUANTITE_MAX} if isinstance(q, dict) else {}
 
 
 def quantite(deck: dict, nom: str) -> int:

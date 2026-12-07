@@ -54,7 +54,7 @@ class SessionsMixin:
         d = data["deck"]
         deck = deep_merge({"nom": d.get("nom", folder.name), **copy.deepcopy(self.DECK_DEFAULT)}, d)
         deck["pack"] = self.pack.id
-        write_json(folder / "deck.json", deck)
+        write_json(folder / "deck.json", self.ecrire_profils_embarques(folder, deck))
         for name, card in data["cartes"].items():
             fichiers.write_card(folder / name, card, self.pack, "aucun")
 

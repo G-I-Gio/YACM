@@ -18,7 +18,7 @@ top = [a.text() for a in fmenu.actions() if not a.isSeparator()]
 assert len(top) <= 8 and any(t.startswith('Enregistrer sous') for t in top), top
 avance = next(a for a in fmenu.actions() if a.text() == "Avancé").menu()
 av = [a.text() for a in avance.actions() if not a.isSeparator()]
-assert len(av) == 8 and any("Dégradés et couleurs" in t for t in av) and any("Collections" in t for t in av) and any("propos" in t for t in av) and any("Types personnels" in t for t in av) and not any("V3" in t or "extensions" in t for t in av) and any("pack" in t.lower() for t in av), av
+assert len(av) == 9 and any("Profils d'impression" in t for t in av) and any("Dégradés et couleurs" in t for t in av) and any("Collections" in t for t in av) and any("propos" in t for t in av) and any("Types personnels" in t for t in av) and not any("V3" in t or "extensions" in t for t in av) and any("pack" in t.lower() for t in av), av
 assert not any("V3" in t or "Changer de pack" in t for t in top)
 dup = [a for a in w.actions() if a.text() == "Dupliquer la carte"]
 assert dup and dup[0].shortcut().toString() == "Ctrl+D"

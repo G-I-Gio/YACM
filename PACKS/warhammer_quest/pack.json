@@ -61,16 +61,8 @@
     "importeur_xcf": "93c5abdfd5688b39116c6b7f4fcd4fae070374fb5a82eec60e5015756ddbbb58"
   },
   "export": {
-    "impression": {
-      "taille_mm": [
-        60,
-        90
-      ],
-      "fond_perdu_mm": 5,
-      "dpi": 300,
-      "bord_blanc_mm": 4,
-      "coins": "arrondi",
-      "rayon_coin_mm": 3.5
+    "pdf": {
+      "profil_defaut": "wq_papier"
     },
     "nommage": "pos_nom_id"
   },

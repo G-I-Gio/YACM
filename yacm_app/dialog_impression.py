@@ -14,9 +14,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComb
 from yacm_engine import impression as imp, mise_en_page as mp
 from yacm_engine.graph import render_card
 
-from . import dos_impression as di, impression_reglages
+from . import dos_impression as di
 from .impression_bord import BordBlancMixin, _spin
 from .impression_champs import ChampsImpressionMixin
+from .impression_profils import ProfilsImpressionMixin
 from .impression_tableau import remplir_tableau
 from yacm_engine.i18n import tr
 from .erreurs import afficher_erreur
@@ -29,14 +30,14 @@ FORMATS = (("imprimeur", "Imprimeur : une carte par page, recto puis verso"), ("
 _log = logging.getLogger(__name__)
 
 
-class ImpressionDialog(ChampsImpressionMixin, BordBlancMixin, QDialog):
+class ImpressionDialog(ProfilsImpressionMixin, ChampsImpressionMixin, BordBlancMixin, QDialog):
     def __init__(self, ws, parent=None):
         super().__init__(parent)
         self.ws = ws
         self.pack = ws.pack
         self.setWindowTitle(tr("Export impression"))
         self.resize(1180, 760)
-        cfg = impression_reglages.nettoyer(ws.config().get("impression"))
+        cfg, self.origines = self._etat_initial(ws, ws.pack)
         base = imp.parametres(self.pack)
         self.dos: list[dict] = []
         self.dos_dossier = cfg.get("dossier_png", "")
@@ -52,7 +53,7 @@ class ImpressionDialog(ChampsImpressionMixin, BordBlancMixin, QDialog):
 
         # ---------------------------------------------------------------- réglages (colonne de gauche)
         gauche = QWidget()
-        gl = QVBoxLayout(gauche)
+        gl = self._zone_profils(QVBoxLayout(gauche))
         self.cb_format = QComboBox()
         for k, t in FORMATS:
             self.cb_format.addItem(tr(t), k)
@@ -451,6 +452,7 @@ class ImpressionDialog(ChampsImpressionMixin, BordBlancMixin, QDialog):
         self.f4.setRowVisible(self.chk_prolonger, not plie)
         self.sp_vrayon.setEnabled(self.chk_vrond.isChecked())
         self._maj_bord()
+        self._maj_profils()
         self._temporisateur.start()
 
     def _sequence(self):
@@ -535,14 +537,11 @@ class ImpressionDialog(ChampsImpressionMixin, BordBlancMixin, QDialog):
 
     # ------------------------------------------------------------------ export
     def _memoriser(self):
-        v = self._valeurs()
-        self.ws.set_config("impression", {
-            "format": v["format"], "source_dos": self.cb_src.currentData(), "dos_projet": self.cb_dos_projet.currentData() if isinstance(self.cb_dos_projet.currentData(), str) and self.cb_dos_projet.currentData() != self.FICHIER else None, "dossier_png": self.dos_dossier,
-            "taille_mm": list(v["taille_mm"]), "fond_perdu_mm": v["fond_perdu_mm"], **self._bord_memo(),
-            "visuel_arrondi": self.chk_vrond.isChecked(), "visuel_rayon_mm": self.sp_vrayon.value(), "coins": v["bord"]["coins"], "rayon_coin_mm": v["bord"]["rayon_mm"], "dpi": v["dpi"], "mode_fond": v["mode"], "couleur": self.couleur,
-            "page": self.cb_page.currentData(), "page_mm": [self.sp_pw.value(), self.sp_ph.value()], "marge_mm": v["marge_mm"],
-            "orientation": v["orientation"], "retournement": self.cb_bord.currentData(), "reperes": v["reperes"], "reperes_mode": v["reperes_mode"], "reperes_faces": v["reperes_faces"], "reperes_prolonger": v["prolonger"], "calage": self.chk_calage.isChecked(), "pli": v["pli"], "ecart_pli_mm": v["ecart_pli_mm"],
-            "calage_mm": [self.sp_cx.value(), self.sp_cy.value()]})
+        """Derniers réglages de l'utilisateur (config.json, pour les prochains decks) et copie dans le deck ouvert, avec l'origine de chaque section."""
+        plat = self._reglages_plats()
+        dos = self.cb_dos_projet.currentData()
+        self.ws.set_config("impression", {**plat, "source_dos": self.cb_src.currentData(), "dossier_png": self.dos_dossier, "dos_projet": dos if isinstance(dos, str) and dos != self.FICHIER else None})
+        self.ws.memoriser_impression_du_deck(plat, self.origines)
 
     def exporter(self):
         v = self._valeurs()
