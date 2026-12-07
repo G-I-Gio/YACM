@@ -40,7 +40,7 @@ def remplir_tableau(dlg, ap: dict, quant: dict) -> None:
         w.ck = ck
         dlg.table.setCellWidget(i, 3, w)
         sp = QSpinBox()
-        sp.setRange(0, 999)
+        sp.setRange(0, di.QUANTITE_MAX)
         sp.setValue(quant.get(p.name, 1))
         sp.valueChanged.connect(dlg._reglage)
         dlg.table.setCellWidget(i, 4, sp)

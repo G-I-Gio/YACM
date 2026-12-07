@@ -4,20 +4,20 @@ Un pack venu d'ailleurs peut y mettre n'importe quoi (texte, liste, `Infinity` q
 et retombent sur leurs valeurs par défaut ; le contrôleur du pack signale ce qui est ignoré."""
 from __future__ import annotations
 
-import math
-
 from .i18n import tr
+from .nombres import fini
 
 
 def section(pack, sous: str | None = None):
-    """La section `export` du pack (toujours un dict) ; avec `sous`, sa clé (`None` si absente)."""
-    brut = (getattr(pack, "manifest", None) or {}).get("export")
+    """La section `export` du pack ou d'un manifeste (toujours un dict) ; avec `sous`, sa clé (`None` si absente)."""
+    manifeste = pack if isinstance(pack, dict) else getattr(pack, "manifest", None)
+    brut = (manifeste or {}).get("export")
     brut = brut if isinstance(brut, dict) else {}
     return brut.get(sous) if sous else brut
 
 
 def _nombre_invalide(v) -> bool:
-    return isinstance(v, float) and not math.isfinite(v)
+    return isinstance(v, float) and not fini(v)
 
 
 def _non_finis(valeur, chemin: str):

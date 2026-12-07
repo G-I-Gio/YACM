@@ -11,6 +11,7 @@ from yacm_app import ui, dialog_impression as dlg
 from yacm_app.workspace import Workspace
 tmp = Path(tempfile.mkdtemp())
 ws = Workspace(user=tmp)
+ws.set_config("impression", {"format": "imprimeur"})
 ui.apply_theme(app, tmp / "cache")
 w = ui.MainWindow(ws); w.show()
 QMessageBox.information = staticmethod(lambda *a, **k: 0)

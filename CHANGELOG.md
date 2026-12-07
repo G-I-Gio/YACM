@@ -1119,6 +1119,55 @@ Tests : `tests/ui_couleurs_nommees.py` (nouveau), `tests/ui_degrades.py` adapté
 - Cliquet qualité : base réécrite pour les deux garde-fous `except Exception` aux frontières des rappels.
 - Test : `tests/ui_robustesse_palettes.py`.
 
+## Empreinte du code : fins de ligne indifférentes (07/12)
+- `confiance.code_hash` remplace `\r\n` par `\n` dans les fichiers texte avant de calculer l'empreinte (les binaires sont lus tels quels) : une extension ou un pack copié sous Windows (CRLF) et le même en LF ont la même empreinte. Corrige l'extension « Importeur XCF » qui n'était plus reconnue comme livrée avec le pack quand deux de ses fichiers avaient des fins de ligne différentes de celles du dépôt. L'empreinte du pack Warhammer Quest ne change pas ; une autorisation d'un pack tiers dont les fichiers étaient en CRLF devra être redonnée une fois.
+- Test : `tests/test_confiance.py`.
+
+## Profils d'export PDF, lot 6 : audit complet de clôture (07/12)
+- **Robustesse** : 40 profils hostiles dans « mes profils » et dans le deck (valeurs mélangées avec `Infinity`, `NaN`, `../../x`, 10³⁰, listes et objets vides), mémoire d'impression et profils joints hostiles : la bibliothèque, la fenêtre d'impression, la fenêtre de gestion, l'export et la résolution des conflits ne lèvent aucune exception. **Un défaut trouvé et corrigé** (déjà là avant le chantier) : une quantité de carte démesurée dans `deck.json` (10³⁰) faisait planter la fenêtre d'impression ; les quantités sont maintenant bornées comme le champ (0 à 999, `dos_impression.QUANTITE_MAX`) et une liste à la place de l'objet `quantites` est écartée.
+- **Performance** : la fenêtre de gestion relisait la bibliothèque à chaque question de bouton ; elle la lit une fois par rafraîchissement (300 profils : supprimer tout, 0,8 s).
+- **Code mort** : `profil_pdf_modifiable` et `section_de` (seulement utilisés par des tests) supprimés, constante `ORIGINES` inutilisée retirée.
+- **Généricité** : aucun nom de jeu dans les modules moteur du chantier ; le profil Warhammer Quest n'est qu'un fichier du pack.
+- Suite complète 158/158 ; cliquets respectés.
+
+## Profils d'export PDF, lot 5 : partage (07/12)
+- **Calage personnel** : un deck exporté (`.yacmdeck`, tous niveaux d'embarquement) n'emporte plus le calage, ni dans ses réglages ni dans ses origines. Chez l'expéditeur rien ne change.
+- **Profils joints** : les profils d'origine qui sont à moi ou au fichier (pas ceux du pack) voyagent dans `impression.profils`, sans calage ; à l'ouverture (session, import, impression d'un fichier) ils deviennent des fichiers `ressources/profils_pdf/` (profils « du fichier »). `profils_pdf.pour_partage` / `embarques` (nombre borné, ids sûrs, valeurs validées), relus aussi par `deck_valide`.
+- **Conflits à l'ouverture** : même identifiant, autre contenu → fenêtre « Profil d'impression en conflit » (garder le mien / celui du fichier / les deux, « pour tous », « plus tard »), sur le modèle des dégradés ; la boucle de questions est partagée (`_trancher`). Un profil du pack n'est jamais remplacé.
+- Audit rapide : pyflakes, cliquets ; profils joints hostiles (types faux, `Infinity`, `../../`, 500 profils, calage seul) ignorés sans exception ; une règle de partage à un seul endroit. EN/ES ajoutés.
+- Test : `tests/ui_profils_partage.py`.
+
+## Profils d'export PDF, lot 4 : fenêtre de gestion (07/12)
+- **Fenêtre « Profils d'impression »** (`yacm_app/dialogs/profils_pdf_dialog.py`), ouverte par *Fichier › Avancé › Profils d'impression…* et par le bouton **Gérer…** de la fenêtre d'impression : liste par origine, cases à cocher, dupliquer, renommer, supprimer (les miens), importer et exporter ; un bouton refusé dit pourquoi (règles dans `espace/profils.py : raison_refus_profil`).
+- **Fichier d'échange `.yacmprofil`** : `bibliotheque_profils.vers_fichier` / `depuis_fichier` (nom, ordre, sections ; taille bornée, valeurs validées, nouvel identifiant à l'import).
+- Audit rapide : pyflakes, cliquets, fichiers hostiles à l'import (JSON cassé, 300 Ko, `Infinity`/`NaN`, mauvais genre, identifiant `../../`) sans exception ni écriture hors du dossier ; une seule règle de droits pour les boutons et les actions. EN/ES ajoutés.
+- Test : `tests/ui_profils_gestion.py`.
+
+## Profils d'export PDF, lot 3 : fenêtre d'impression (07/12)
+- **Zone « Profils »** dans la fenêtre d'impression : état par section (✓, modifié, introuvable, à la main), **Appliquer un profil…** (choix des sections), **Rétablir les sections modifiées**, **Enregistrer comme profil…** (sections cochées, remplacement d'un de mes profils, calage décoché par défaut). Code : `yacm_app/impression_profils.py`, `yacm_app/dialogs/profil_pdf.py`.
+- **Mémoire par deck** : `deck.json["impression"]` garde `reglages` et `origines` à côté des `quantites` (conservées, `deck_valide` relit chaque partie sans toucher aux autres). État de départ : mémoire du deck, sinon derniers réglages (`config.json`), sinon profil par défaut du pack.
+- Le profil du pack WQ fixe aussi `bord_mode: auto`, pour que l'indicateur « ✓ » soit exact. Fenêtre : les doubles enregistrements de réglages passent par `_reglages_plats()`.
+- Audit rapide : pyflakes, cliquets (`dialog_impression.py` n'a pas grossi), entrées hostiles dans la mémoire du deck ; un bug trouvé et corrigé avant livraison (la mémoire écrasait les quantités par carte). EN/ES ajoutés.
+- Tests : `tests/ui_profils_impression.py` ; `ui_impression*` fixent leurs propres réglages de départ.
+
+## Profils d'export PDF, lot 2 : bibliothèque en trois couches (07/12)
+- **Bibliothèque** : `yacm_engine/bibliotheque_profils.py` lit les profils `profils_pdf/*.json` du pack, de l'utilisateur et du fichier ouvert (`ressources/profils_pdf/`). Un profil de l'utilisateur ou d'un fichier ne remplace jamais celui du pack (même identifiant et autre contenu : `…~perso` / `…~fichier`, nom suivi de « (perso) » / « (fichier) ») ; un profil identique n'apparaît qu'une fois. Fichiers illisibles, sans section, trop gros (200 Ko) ou de genre inconnu : signalés et ignorés ; `Infinity` / `NaN` et valeurs de mauvais type retirés un par un.
+- **Droits du pack** : `export.pdf.profil_defaut` et `export.pdf.ajouter` dans `pack.json` ; `"modifiable": false` dans un profil du pack ; contrôleur de pack (section mal formée, fichier de profil illisible, profil par défaut inconnu). Un pack sans profils en fichier garde le profil implicite « Défaut du pack » déduit de `export.impression`.
+- **Espace de travail** (`yacm_app/espace/profils.py`) : lecture de la bibliothèque, création, remplacement (dans le fichier d'origine), duplication « (copie) », suppression de mes profils ; création refusée (`PermissionError`) quand le pack l'interdit.
+- **Pack Warhammer Quest** : le profil « Warhammer Quest — papier » (carte, papier A4, repères) est désormais un fichier du pack (`profils_pdf/wq_papier.json`, verrouillé, profil par défaut) ; la section `export.impression` de `pack.json` disparaît : une seule source. `impression.parametres` lit le profil par défaut quand `export.impression` est absente.
+- Documentation : `docs/creer/profils-impression.md`, `docs/reference/pack-json.md`. EN/ES ajoutés.
+- Audit rapide du lot : pyflakes, cliquets, mypy sur les fichiers touchés ; un bug trouvé et corrigé (remplacer un de mes profils dont l'identifiant avait reçu un suffixe de conflit écrivait un second fichier) ; fichiers hostiles testés ; coût de lecture mesuré (300 appels de `parametres` : 17 ms).
+- Test : `tests/ui_profils_pdf.py`.
+
+## Profils d'export PDF, lot 1 : moteur (07/12)
+Première étape du chantier « profils d'export » (cahier : `cahier_profils_export_pdf_2026-12-07.md` dans le Project). Pas encore de changement dans la fenêtre d'impression.
+- **Réglages d'impression** : `yacm_engine/reglages_impression.py` est la seule définition des clés mémorisées (carte, papier, repères, calage ; dossier et dos propres au deck), avec leur validation (déplacée de l'interface vers le moteur).
+- **Profils** : `yacm_engine/profils_pdf.py` : un profil est un jeu de réglages nommé en sections facultatives ; l'application ne remplace que les sections du profil, un deck garde une copie et l'origine de chaque section, indicateur « à jour / modifié / introuvable », enregistrement d'un profil depuis les réglages, retrait du calage (personnel) pour le partage, profil implicite « Défaut du pack » déduit de `export.impression`.
+- **Pack Warhammer Quest** : nouveaux défauts d'impression : fond perdu 2 mm, 600 dpi, visuel arrondi (2,5 mm), coins simples, repères en tirets sur le verso.
+- **Un seul contrôle des nombres** (`yacm_engine/nombres.py`) à la place de cinq copies (valeurs finies, ni booléen, ni `Infinity`, ni `NaN`).
+- Audit rapide du lot : pyflakes, cliquets et mypy sans régression ; doublons de validation supprimés ; un test vérifie que chaque clé lue ou écrite par la fenêtre d'impression appartient à une section (ou au deck), pour que la liste ne dérive pas.
+- Tests : `tests/test_profils_pdf.py`.
+
 ## Audit complet avant le chantier « profils d'export » (07/12)
 - **Section `export` de `pack.json` mal formée** (texte, liste, `Infinity`, identifiant non textuel) : les profils, l'impression et le nommage retombent sur leurs valeurs par défaut au lieu de lever une exception (`yacm_engine/section_export.py`) ; le contrôleur de pack signale ce qui est ignoré.
 - **`Infinity` / `NaN` dans les réglages d'impression et de profils** : refusés comme valeurs (ils faisaient échouer le calcul des pages) ; `impression.plan` refuse une taille, un format ou une résolution nuls avec un message clair (au lieu d'une division par zéro).

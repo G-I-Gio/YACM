@@ -16,7 +16,8 @@ assert not pk.errors, pk.errors
 
 # 1. réglages du pack, et défauts neutres sans déclaration
 prm = imp.parametres(pk)
-assert prm == {"taille_mm": [60.0, 90.0], "fond_perdu_mm": 5.0, "dpi": 300, "bord_blanc_mm": 4.0, "coins": "arrondi", "rayon_coin_mm": 3.5, "visuel_rayon_mm": 0.0, "reperes_mode": "tirets", "reperes_faces": "verso"}, prm
+assert prm == {"taille_mm": [60.0, 90.0], "fond_perdu_mm": 2.0, "dpi": 600, "bord_blanc_mm": 4.0, "coins": "simple", "rayon_coin_mm": 3.5, "visuel_rayon_mm": 2.5, "reperes_mode": "tirets", "reperes_faces": "verso"}, prm
+pk.manifest["export"]["impression"] = {"taille_mm": [60, 90], "fond_perdu_mm": 5, "dpi": 300, "bord_blanc_mm": 4, "coins": "arrondi", "rayon_coin_mm": 3.5}          # la suite du test suppose ces réglages (indépendants des défauts du pack)
 class Vide: manifest = {}; format = (800, 600)
 v = imp.parametres(Vide())
 assert v["fond_perdu_mm"] == imp.FOND_PERDU_MM_DEFAUT and v["dpi"] == 300 and v["taille_mm"] == [67.7, 50.8] and v["bord_blanc_mm"] == 0 and v["coins"] == "simple", v

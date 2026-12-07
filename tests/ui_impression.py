@@ -11,6 +11,8 @@ from yacm_app import ui, dialog_impression as dlg, dos_impression as di
 from yacm_app.workspace import Workspace
 tmp = Path(tempfile.mkdtemp())
 ws = Workspace(user=tmp)
+ws.set_config("impression", {"format": "imprimeur"})          # réglages de départ de l'utilisateur : le scénario ne part pas du profil par défaut du pack
+ws.pack.manifest["export"]["impression"] = {"taille_mm": [60, 90], "fond_perdu_mm": 5, "dpi": 300, "bord_blanc_mm": 4, "coins": "arrondi", "rayon_coin_mm": 3.5}          # le scénario suppose ces réglages (indépendants des défauts du pack)
 ui.apply_theme(app, tmp / "cache")
 w = ui.MainWindow(ws); w.show()
 

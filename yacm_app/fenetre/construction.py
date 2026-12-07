@@ -18,7 +18,8 @@ class ConstructionMixin:
         for nom, action, aide in ((tr("Changer de pack…"), self.action_change_pack, tr("Choisir un autre jeu (pack)")),
                 (tr("Types personnels…"), self.action_types_perso, tr("Copier un type de carte pour en faire un autre (copie indépendante, dans vos fichiers), voir ou supprimer vos types")),
                 (tr("Collections…"), self.action_collections, tr("Les listes de choix partagées du pack : vos entrées, celles du fichier ouvert, et pour l'auteur d'un pack installé leurs réglages et leurs droits")),
-                (tr("Dégradés et couleurs…"), self.action_palettes, tr("Gérer vos dégradés et vos couleurs nommées : nouveau, modifier, dupliquer, renommer, supprimer"))):
+                (tr("Dégradés et couleurs…"), self.action_palettes, tr("Gérer vos dégradés et vos couleurs nommées : nouveau, modifier, dupliquer, renommer, supprimer")),
+                (tr("Profils d'impression…"), self.action_profils_pdf, tr("Gérer vos profils d'export PDF : dupliquer, renommer, supprimer, importer et exporter"))):
             entree(menu, nom, action, None, aide)
 
     def _build_toolbar(self):

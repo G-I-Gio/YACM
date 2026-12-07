@@ -37,10 +37,13 @@ def code_files(folder, kind: str = "pack") -> list[str]:
 
 
 def code_hash(folder, kind: str = "pack") -> str:
-    """Empreinte SHA-256 des fichiers de code (chemins + contenus) : change dès qu'un fichier est modifié, ajouté ou retiré."""
+    """Empreinte SHA-256 des fichiers de code (chemins + contenus, fins de ligne normalisées) : change dès qu'un fichier est modifié, ajouté ou retiré."""
     h = hashlib.sha256()
     for rel in code_files(folder, kind):
-        h.update(rel.encode("utf-8") + b"\0" + (Path(folder) / rel).read_bytes() + b"\0")
+        contenu = (Path(folder) / rel).read_bytes()
+        if Path(rel).suffix.lower() not in BINAIRES:
+            contenu = contenu.replace(b"\r\n", b"\n")                  # fins de ligne Windows ou Unix : même empreinte (le dépôt normalise le texte)
+        h.update(rel.encode("utf-8") + b"\0" + contenu + b"\0")
     return h.hexdigest()
 
 

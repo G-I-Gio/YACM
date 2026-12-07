@@ -27,7 +27,18 @@ Cliquez **Exporter**, puis **Impression (PDF)…** (Ctrl+Maj+E). Il faut un proj
 - **Cartes et dos** : sans dos, le recto identique pour toutes les cartes, ou un dos d'un autre projet ou dossier de PNG ; se choisit aussi carte par carte dans le tableau. **Quantité** par carte.
 - **Retourner la feuille** (par le bord long ou court) et **Caler le verso** pour compenser le papier ; **Marge de l'imprimante**.
 
+## Les profils
+Le groupe **Profils**, en haut des réglages, dit pour chaque section (carte, papier, repères, calage) de quel profil elle vient : « nom ✓ » si elle n'a pas bougé, « nom (modifié) » si vous avez changé un réglage depuis, « réglages à la main » sans profil.
+- **Appliquer un profil…** : choisissez un profil et cochez les sections à appliquer ; les autres réglages ne bougent pas.
+- **Rétablir les sections modifiées** : remet les sections « modifiées » comme dans leur profil.
+- **Enregistrer comme profil…** : garde vos réglages sous un nom, section par section, ou remplace un de vos profils. Le **calage** dépend de votre imprimante : il n'est pas coché par défaut.
+- **Gérer…** : ouvre la fenêtre **Profils d'impression** (aussi dans *Fichier › Avancé › Profils d'impression…*). Les profils y sont rangés par origine : du pack, les miens, du fichier ouvert. On peut **Dupliquer** (n'importe lequel), **Renommer…** et **Supprimer…** (les miens seulement), **Exporter…** vers un fichier `.yacmprofil` et **Importer…** un tel fichier. Cochez plusieurs profils pour les dupliquer, les supprimer ou les exporter d'un coup. Un bouton grisé dit pourquoi sous la liste (profil verrouillé par le pack, pack qui n'autorise pas d'ajouter de profils…).
+- Le deck garde une copie de vos réglages et du profil d'origine de chaque section : les modifier plus tard dans le profil ne change pas ce deck tant que vous ne le décidez pas. Un deck sans mémoire repart des derniers réglages utilisés, ou du profil par défaut du pack.
+
 Les valeurs par défaut viennent du pack. **Exporter en PDF…** écrit le fichier ; un aperçu paginé est disponible avant l'écriture.
+
+## Partager un deck avec ses profils
+Un deck exporté (`.yacmdeck`) emporte ses réglages d'impression et les profils qu'il utilise s'ils sont à vous (pas ceux du pack, que le destinataire a déjà). Le **calage** ne voyage jamais : il dépend de l'imprimante, chacun garde le sien. À l'ouverture, les profils reçus apparaissent comme profils « du fichier ». Si le destinataire a déjà un profil de même identifiant mais au contenu différent, YACM demande lequel garder : **Garder ma version**, **Utiliser celle du fichier** ou **Garder les deux** ; *Plus tard* ne tranche rien.
 
 ## Si ça ne marche pas
 - « Aucune carte à imprimer » : le projet est vide.

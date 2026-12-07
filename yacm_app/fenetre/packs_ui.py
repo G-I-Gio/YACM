@@ -124,6 +124,11 @@ class PacksUiMixin:
         from ..dialogs import PalettesDialog
         PalettesDialog(self.data, self).exec()
 
+    def action_profils_pdf(self):
+        """Fenêtre de gestion des profils d'export PDF."""
+        from ..dialogs import ProfilsPdfDialog
+        ProfilsPdfDialog(self.data, self).exec()
+
     def action_revoke_code(self):
         r = QMessageBox.question(self, tr("Autorisations de code"), tr(
             "Oublier toutes les autorisations d'exécuter le code des packs externes (y compris « j'accepte les risques » ) ?\n"
