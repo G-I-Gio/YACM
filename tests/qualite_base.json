@@ -289,12 +289,12 @@
   ],
   "yacm_app/deck.py::profils_export": [
    20,
-   20,
+   18,
    1
   ],
   "yacm_app/dialog_impression.py::ImpressionDialog.__init__": [
    238,
-   13,
+   12,
    3
   ],
   "yacm_app/dialogs/appliquer_style.py::ApplyStyleDialog.__init__": [
@@ -528,8 +528,8 @@
    6
   ],
   "yacm_engine/impression.py::parametres": [
-   22,
-   24,
+   20,
+   17,
    2
   ],
   "yacm_engine/impression.py::rendre_pour_impression": [

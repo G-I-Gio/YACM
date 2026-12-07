@@ -207,10 +207,16 @@ class SessionsMixin:
         return n
 
 
+    def _recents_valides(self) -> list[dict]:
+        """Entrées bien formées de l'historique (config.json peut avoir été modifié à la main) : un type et un identifiant en texte."""
+        brut = self.config().get("recents")
+        return [r for r in brut if isinstance(r, dict) and isinstance(r.get("id"), str) and isinstance(r.get("type"), str)] if isinstance(brut, list) else []
+
+
     def recents(self) -> list[dict]:
         """Projets et fichiers récents du pack actif encore présents, du plus récent au plus ancien."""
         out = []
-        for r in self.config().get("recents", []):
+        for r in self._recents_valides():
             if r.get("pack") not in (None, "", self.pack.id if self.pack else None):
                 continue
             ok = ((self.user / "PROJETS" / r["id"]).is_dir() if r.get("type") == "projet" else Path(r["id"]).is_file())
@@ -220,8 +226,7 @@ class SessionsMixin:
 
 
     def add_recent(self, kind: str, ident: str, nom: str) -> None:
-        cfg = self.config().get("recents", [])
-        cfg = [r for r in cfg if not (r.get("type") == kind and r.get("id") == str(ident))]
+        cfg = [r for r in self._recents_valides() if not (r.get("type") == kind and r.get("id") == str(ident))]
         cfg.insert(0, {"type": kind, "id": str(ident), "nom": nom, "pack": self.pack.id if self.pack else "", "date": time.strftime("%Y-%m-%d %H:%M")})
         self.set_config("recents", cfg[: self.RECENTS_MAX])
 

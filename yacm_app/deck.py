@@ -1,12 +1,13 @@
 """Export du deck : planche unique (grille de cartes) pour Tabletop Simulator & co."""
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QImage, QPainter
 
-from yacm_engine import render_card
+from yacm_engine import render_card, section_export
 from yacm_engine.i18n import tr
 
 # Profils d'export de planche : limites d'une plateforme ou d'une impression. Deux profils sont fournis ; un pack en ajoute (ou remplace)
@@ -18,13 +19,13 @@ PROFIL_LIBRE = {"id": "libre", "nom": "Libre (sans limite)"}
 
 
 def _nombre(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
 
 
 def profils_export(pack=None) -> list[dict]:
     """Profils disponibles : libre, Tabletop Simulator, puis ceux du pack (un identifiant déjà connu est remplacé). Les profils invalides sont ignorés."""
     out = {p["id"]: dict(p) for p in (PROFIL_LIBRE, PROFIL_TTS)}
-    brut = ((getattr(pack, "manifest", None) or {}).get("export") or {}).get("profils") or []
+    brut = section_export.section(pack, "profils") or []
     for p in brut if isinstance(brut, list) else []:
         if not isinstance(p, dict) or not isinstance(p.get("id"), str) or not p["id"]:
             continue
@@ -47,8 +48,8 @@ def profil_defaut(pack, grille: dict | None = None) -> str:
     """Profil d'un deck : celui qu'il a enregistré ; sinon celui du pack ; sinon l'ancien réglage « limite TTS » (vrai par défaut)."""
     grille = grille or {}
     ids = {p["id"] for p in profils_export(pack)}
-    for pid in (grille.get("profil"), ((getattr(pack, "manifest", None) or {}).get("export") or {}).get("profil_defaut")):
-        if pid in ids:
+    for pid in (grille.get("profil"), section_export.section(pack, "profil_defaut")):
+        if isinstance(pid, str) and pid in ids:
             return pid
     return "tts" if grille.get("limite_tts", True) else "libre"
 

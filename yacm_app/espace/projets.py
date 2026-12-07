@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 
-from yacm_engine import fichiers, i18n
+from yacm_engine import deck_valide, fichiers, i18n
 from yacm_engine.i18n import dname, tr
 
 
@@ -105,7 +105,7 @@ class ProjetsMixin:
         d = read_json(f) if f.exists() else {"pack": self.pack.id, **copy.deepcopy(self.DECK_DEFAULT)}
         d["nom"] = nom
         write_json(f, d)
-        cfg = self.config().get("recents", [])
+        cfg = self._recents_valides()
         for r in cfg:
             if r.get("type") == "projet" and r.get("id") == slug:
                 r["nom"] = nom
@@ -267,7 +267,8 @@ class ProjetsMixin:
         except Exception:
             self._sauver_corrompu(f)
         d = deep_merge({"nom": d["nom"], **copy.deepcopy(self.DECK_DEFAULT)}, d)
-        d["ordre"] = d.get("ordre", [])
+        d = deck_valide.normaliser(d, self.DECK_DEFAULT)
+        d["ordre"] = d["ordre"] if isinstance(d.get("ordre"), list) else []
         return d
 
 
