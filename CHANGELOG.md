@@ -1119,6 +1119,15 @@ Tests : `tests/ui_couleurs_nommees.py` (nouveau), `tests/ui_degrades.py` adapté
 - Cliquet qualité : base réécrite pour les deux garde-fous `except Exception` aux frontières des rappels.
 - Test : `tests/ui_robustesse_palettes.py`.
 
+## Audit complet avant le chantier « profils d'export » (07/12)
+- **Section `export` de `pack.json` mal formée** (texte, liste, `Infinity`, identifiant non textuel) : les profils, l'impression et le nommage retombent sur leurs valeurs par défaut au lieu de lever une exception (`yacm_engine/section_export.py`) ; le contrôleur de pack signale ce qui est ignoré.
+- **`Infinity` / `NaN` dans les réglages d'impression et de profils** : refusés comme valeurs (ils faisaient échouer le calcul des pages) ; `impression.plan` refuse une taille, un format ou une résolution nuls avec un message clair (au lieu d'une division par zéro).
+- **`deck.json` reçu avec des types faux** (`grille` ou `export` pas un objet, `lignes` en texte ou infini…) : la fenêtre d'export ne s'ouvrait plus ; les sections sont remises en forme à la lecture (`yacm_engine/deck_valide.py`), un deck valide reste inchangé.
+- **Réglages d'impression de `config.json` mal formés** : retirés avant lecture (`yacm_app/impression_reglages.py`), la fenêtre prend ses valeurs par défaut.
+- **Historique (`recents`) mal formé** dans `config.json` : entrées ignorées, ni plantage au démarrage ni à l'ajout ni au renommage d'un deck.
+- Vérifié sans rien à corriger : rendu des cartes avec des nombres extrêmes (infini, NaN, négatifs, 1e308 : 2 160 essais sur 6 cartes réelles, aucun plantage ni blocage) ; boucles `while True` (toutes à progression garantie) ; import d'archives ; images démesurées (refusées par Qt au-delà de 256 Mo) ; aucun terme du jeu dans le moteur.
+- Test : `tests/ui_robustesse_export.py`.
+
 ## Pack Warhammer Quest 0.3.40 : format 780 × 1230, bord blanc de 4 mm uniforme (06/12)
 - **Format** : le pack passe de 768 × 1152 (2:3) à **780 × 1230 px** (15 px/mm). Une carte de 60 × 90 mm avec 4 mm de blanc sur les quatre côtés laisse un visuel de 52 × 82 mm (rapport 26:41), qu'un format 2:3 ne pouvait pas remplir sans bord inégal ni déformation. `bord_blanc_mm` du pack : 4 (au lieu de 4,5).
 - **Pack** : zones, rectangles et points des styles et des types, valeurs par défaut des nœuds du pack et objets libres des styles sont étirés au nouveau format (largeur ×1,016, hauteur ×1,068) ; les polices gardent leur taille ; les fonds, étirés au rendu, ne changent pas.

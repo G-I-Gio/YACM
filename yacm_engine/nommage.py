@@ -14,6 +14,7 @@ import re
 import secrets
 import string
 
+from . import section_export
 from .fichiers import nom_sur
 
 ALPHABET = string.digits + string.ascii_lowercase
@@ -57,7 +58,7 @@ def modele_valide(texte) -> bool:
 
 def modele_du_pack(pack) -> str:
     """Clé (`MODELES`) ou modèle libre déclaré par le pack ; à défaut ou si invalide : le modèle par défaut."""
-    brut = ((getattr(pack, "manifest", None) or {}).get("export") or {}).get("nommage")
+    brut = section_export.section(pack, "nommage")
     if isinstance(brut, str) and (brut in MODELES or modele_valide(brut)):
         return brut
     return MODELE_DEFAUT

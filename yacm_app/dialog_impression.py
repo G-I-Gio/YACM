@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComb
 from yacm_engine import impression as imp, mise_en_page as mp
 from yacm_engine.graph import render_card
 
-from . import dos_impression as di
+from . import dos_impression as di, impression_reglages
 from .impression_bord import BordBlancMixin, _spin
 from .impression_champs import ChampsImpressionMixin
 from .impression_tableau import remplir_tableau
@@ -36,7 +36,7 @@ class ImpressionDialog(ChampsImpressionMixin, BordBlancMixin, QDialog):
         self.pack = ws.pack
         self.setWindowTitle(tr("Export impression"))
         self.resize(1180, 760)
-        cfg = ws.config().get("impression", {}) or {}
+        cfg = impression_reglages.nettoyer(ws.config().get("impression"))
         base = imp.parametres(self.pack)
         self.dos: list[dict] = []
         self.dos_dossier = cfg.get("dossier_png", "")

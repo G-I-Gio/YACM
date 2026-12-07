@@ -13,8 +13,13 @@ d'une seule couleur, calculée depuis les bords haut et bas de la carte rendue (
 """
 from __future__ import annotations
 
+import math
+
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter
+
+from . import section_export
+from .i18n import tr
 
 MODES = ("uni", "couleur")
 POUCE_MM = 25.4
@@ -27,7 +32,12 @@ RAYON_COIN_MM_DEFAUT = 3.5
 
 
 def _positif(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+    """Nombre fini strictement positif (JSON accepte `Infinity` et `NaN` : ils ne sont jamais des réglages valables)."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
+
+
+def _positif_ou_nul(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
 
 
 def borner_dpi(v, defaut: int = DPI_DEFAUT) -> int:
@@ -38,21 +48,19 @@ def borner_dpi(v, defaut: int = DPI_DEFAUT) -> int:
 def parametres(pack, format_px=None) -> dict:
     """Réglages d'impression d'un pack : `taille_mm` (carte coupée), `fond_perdu_mm`, `dpi`. Valeurs absentes ou invalides : défauts neutres
     (la taille retombe sur celle du format du pack à la résolution par défaut)."""
-    brut = (((getattr(pack, "manifest", None) or {}).get("export") or {}).get("impression")) or {}
+    brut = section_export.section(pack, "impression") or {}
     brut = brut if isinstance(brut, dict) else {}
     taille = brut.get("taille_mm")
     if not (isinstance(taille, (list, tuple)) and len(taille) == 2 and all(_positif(v) for v in taille)):
         W, H = format_px or getattr(pack, "format", None) or (800, 800)
         taille = [round(W * POUCE_MM / DPI_DEFAUT, 1), round(H * POUCE_MM / DPI_DEFAUT, 1)]
     return {"taille_mm": [float(taille[0]), float(taille[1])],
-            "fond_perdu_mm": float(brut["fond_perdu_mm"]) if isinstance(brut.get("fond_perdu_mm"), (int, float)) and brut["fond_perdu_mm"] >= 0
+            "fond_perdu_mm": float(brut["fond_perdu_mm"]) if _positif_ou_nul(brut.get("fond_perdu_mm"))
             else FOND_PERDU_MM_DEFAUT,
             "dpi": borner_dpi(brut.get("dpi")),
             "bord_blanc_mm": (list(_cotes(brut.get("bord_blanc_mm"))) if _cotes(brut.get("bord_blanc_mm")) else
-                              float(brut["bord_blanc_mm"]) if isinstance(brut.get("bord_blanc_mm"), (int, float)) and not isinstance(brut.get("bord_blanc_mm"), bool)
-                              and brut["bord_blanc_mm"] > 0 else 0.0),
-            "visuel_rayon_mm": float(brut["visuel_rayon_mm"]) if isinstance(brut.get("visuel_rayon_mm"), (int, float)) and not isinstance(brut.get("visuel_rayon_mm"), bool)
-            and brut["visuel_rayon_mm"] > 0 else 0.0,
+                              float(brut["bord_blanc_mm"]) if _positif(brut.get("bord_blanc_mm")) else 0.0),
+            "visuel_rayon_mm": float(brut["visuel_rayon_mm"]) if _positif(brut.get("visuel_rayon_mm")) else 0.0,
             "coins": brut["coins"] if brut.get("coins") in COINS else "simple",
             "rayon_coin_mm": float(brut["rayon_coin_mm"]) if _positif(brut.get("rayon_coin_mm")) else RAYON_COIN_MM_DEFAUT,
             "reperes_mode": brut["reperes_mode"] if brut.get("reperes_mode") in ("tirets", "croix", "coins") else "tirets",
@@ -61,9 +69,14 @@ def parametres(pack, format_px=None) -> dict:
 
 def _cotes(bord_mm):
     """Bord manuel (gauche, haut, droite, bas) en mm si `bord_mm` est une suite de 4 nombres positifs ou nuls, sinon None."""
-    if isinstance(bord_mm, (list, tuple)) and len(bord_mm) == 4 and all(isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 for v in bord_mm):
+    if isinstance(bord_mm, (list, tuple)) and len(bord_mm) == 4 and all(_positif_ou_nul(v) for v in bord_mm):
         return tuple(float(v) for v in bord_mm)
     return None
+
+
+def _verifier_positifs(*valeurs) -> None:
+    if not all(_positif(v) for v in valeurs):
+        raise ValueError(tr("format de carte, taille et résolution doivent être des nombres positifs"))
 
 
 def plan(card_px, taille_mm, fond_perdu_mm, dpi, bord_mm=0.0) -> dict:
@@ -74,6 +87,7 @@ def plan(card_px, taille_mm, fond_perdu_mm, dpi, bord_mm=0.0) -> dict:
     `deformation` (écart de proportions du visuel en %, toujours 0 en bord automatique)."""
     W, H = card_px
     tw, th = taille_mm
+    _verifier_positifs(W, H, tw, th, dpi)
     cw, ch = max(1, round(tw * dpi / POUCE_MM)), max(1, round(th * dpi / POUCE_MM))
     px, py = cw / tw, ch / th
     bx, by = round(fond_perdu_mm * px), round(fond_perdu_mm * py)
