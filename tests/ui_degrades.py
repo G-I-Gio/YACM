@@ -6,6 +6,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from PySide6.QtWidgets import QApplication, QInputDialog
 app = QApplication([])
+from yacm_app.liste_degrades import ListeDegrades
 from yacm_app import ui, dialogs, widgets_peinture
 from yacm_app.workspace import Workspace
 from yacm_engine import fichiers
@@ -34,25 +35,29 @@ mine = [k for k, v in ws.degrades.items() if v["_origine"] == "USERDATA"]
 assert len(mine) == 1 and mine[0].startswith("mon_or-") and len(mine[0]) == len("mon_or-") + 6, mine
 assert ws.degrades["or_vif"]["_origine"] == "DATA" and ws.degrades[mine[0]]["nom"] == "Mon or" and d.saved_id == mine[0]
 did = mine[0]
-# même nom deux fois : deux entrées distinctes
-d2 = dialogs.GradientDialog(ws, ws.peinture_degrade(did), mode="nouveau"); d2.ed_name.setText("Mon or"); d2.accept()
-assert len([k for k, v in ws.degrades.items() if v["_origine"] == "USERDATA"]) == 2
-
-# 3. modifier l'un des miens depuis une carte : remplacer ou créer un nouveau
+# même nom deux fois : refusé, on propose de remplacer ou de choisir un autre nom (jamais deux entrées de même nom)
 reponses = []
 class Faux:
     Question, AcceptRole, DestructiveRole, RejectRole = 4, 0, 1, 2
     def __init__(self, *a, **k): self.boutons = {}
     def addButton(self, texte, role): self.boutons[texte] = object(); return self.boutons[texte]
+    def setInformativeText(self, t): pass
     def exec(self): self.reponse = reponses.pop(0)
     def clickedButton(self): return self.boutons[self.reponse]
 dialogs.degrade.QMessageBox = Faux
+dialogs.nom_pris.QMessageBox = Faux
+d2 = dialogs.GradientDialog(ws, ws.peinture_degrade(did), mode="nouveau"); d2.ed_name.setText("mon  OR"); reponses.append("Choisir un autre nom"); d2.accept()
+assert len([k for k, v in ws.degrades.items() if v["_origine"] == "USERDATA"]) == 1 and d2.result() == 0, "autre nom demandé : la fenêtre reste ouverte"
+d2.ed_name.setText("Mon or 2"); d2.accept()
+assert len([k for k, v in ws.degrades.items() if v["_origine"] == "USERDATA"]) == 2
+
+# 3. modifier l'un des miens depuis une carte : remplacer ou créer un nouveau
 d = dialogs.GradientDialog(ws, ws.peinture_degrade(did), mode="copie", cible_id=did)
 assert not d.chk_save.isChecked() and d.ed_name.text() == "Mon or"
 d.stops[1]["couleur"] = "#00ff00"; d.chk_save.setChecked(True); reponses.append("Remplacer l'ancien"); d.accept()
 assert ws.degrades[did]["stops"][1]["couleur"] == "#00ff00" and len([k for k, v in ws.degrades.items() if v["_origine"] == "USERDATA"]) == 2
 d = dialogs.GradientDialog(ws, ws.peinture_degrade(did), mode="copie", cible_id=did)
-d.stops[1]["couleur"] = "#0000ff"; d.chk_save.setChecked(True); reponses.append("Créer un nouveau dégradé"); d.accept()
+d.stops[1]["couleur"] = "#0000ff"; d.chk_save.setChecked(True); d.ed_name.setText("Mon or bis"); reponses.append("Créer un nouveau dégradé"); d.accept()
 assert len([k for k, v in ws.degrades.items() if v["_origine"] == "USERDATA"]) == 3 and ws.degrades[did]["stops"][1]["couleur"] == "#00ff00"
 d = dialogs.GradientDialog(ws, ws.peinture_degrade(did), mode="copie", cible_id=did)
 d.chk_save.setChecked(True); reponses.append("Annuler"); d.accept()
@@ -129,21 +134,25 @@ b.changed.connect(changes.append)
 b.set_value(ws.peinture_degrade("or_vif"))
 b._menu()
 t = [x for sep, x in vus["textes"]]
-assert t.index("Dégradés du pack") < t.index("Or vif") < t.index("Mes dégradés") < t.index("Perso A") < t.index("Couleur unie…") < t.index("Favoris") < t.index("Récentes")
-assert "Modifier ce dégradé…" in t and "Nouveau dégradé…" in t and "Dégradés de ce fichier" not in t
-mon = next(x for x in vus["menu"].actions() if x.text() == "Perso A")
-assert mon.data() == ("degrade", mon.data()[1]) and not next(x for x in vus["menu"].actions() if x.text() == "Or vif").data(), "seuls mes dégradés ont un clic droit"
+assert t.index("Couleur unie…") < t.index("Favoris") < t.index("Récentes")
+assert "Modifier ce dégradé…" in t and "Nouveau dégradé…" in t
+liste = next(x.defaultWidget() for x in vus["menu"].actions() if hasattr(x, "defaultWidget") and isinstance(x.defaultWidget(), ListeDegrades))
+titres = [v for g, v in liste.modele.lignes if g == "titre"]
+assert titres.index("Dégradés du pack") < titres.index("Mes dégradés") and "Dégradés de ce fichier" not in titres, titres
+perso = next(i for i, e in ws.degrades.items() if e["nom"] == "Perso A")
+assert ("degrade", perso) in liste.modele.lignes and ("degrade", "or_vif") in liste.modele.lignes
 # clic sur une couleur de la grille
 vus["agir"] = lambda m: m.choisir_couleur("#abcdef")
 b._menu(); assert changes[-1] == {"type": "couleur", "couleur": "#abcdef"} and ws.couleurs("recentes")[0] == "#abcdef"
 # clic droit sur mon dégradé : renommer
-vus["agir"] = lambda m: setattr(m, "demande", ("degrade", "renommer", mon.data()[1]))
+vus["agir"] = lambda m: setattr(m, "demande", ("degrade", "renommer", perso))
 QInputDialog_orig = QInputDialog.getText
 QInputDialog.getText = staticmethod(lambda *a, **k: ("Nom changé", True))
-b._menu(); assert ws.degrades[mon.data()[1]]["nom"] == "Nom changé"
+b._menu(); assert ws.degrades[perso]["nom"] == "Nom changé"
 QInputDialog.getText = QInputDialog_orig
-# choisir un de mes dégradés : le projet ouvert en garde une copie
-vus["agir"] = None
-b._choisir_degrade(ws.peinture_degrade(mon.data()[1]), mon.data()[1], "USERDATA")
-assert (p / "ressources" / "degrades" / f"{mon.data()[1]}.json").exists() and changes[-1]["type"] == "degrade"
+# choisir un de mes dégradés dans la liste : le projet ouvert en garde une copie, il passe en tête des récents
+vus["agir"] = lambda m: m.choisir_degrade(perso)
+b._menu()
+assert ws.recents_degrades()[0] == perso
+assert (p / "ressources" / "degrades" / f"{perso}.json").exists() and changes[-1]["type"] == "degrade"
 print("OK")

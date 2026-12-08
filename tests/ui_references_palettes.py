@@ -44,10 +44,15 @@ class Faux:
     def exec(self): self.reponse = reponses.pop(0)
     def clickedButton(self): return self.boutons[self.reponse]
 dialogs.degrade.QMessageBox = Faux
+dialogs.nom_pris.QMessageBox = Faux
 
-def modifier(couleur, reponse):
+garde = []                                                # les fenêtres restent vivantes : pas de destruction Qt pendant un ramasse-miettes
+def modifier(couleur, reponse, nom=None):
     d = dialogs.GradientDialog(ws, ws.peinture_degrade(did), mode="copie", cible_id=did)
+    garde.append(d)
     d.stops[1]["couleur"] = couleur
+    if nom:
+        d.ed_name.setText(nom)                                # un nouveau dégradé ne peut pas reprendre le nom de l'ancien
     reponses.append(reponse)
     d.accept()
     return d
@@ -57,7 +62,7 @@ assert "ref" not in d.result_value() and d.result_value()["stops"][1]["couleur"]
 assert ws.degrades[did]["stops"][1]["couleur"] == "#00aa00", "la bibliothèque n'a pas bougé"
 d = modifier("#0000ff", "Annuler")
 assert not d.result() and ws.degrades[did]["stops"][1]["couleur"] == "#00aa00", "annulé : rien ne change"
-d = modifier("#123456", "Créer un nouveau dégradé")
+d = modifier("#123456", "Créer un nouveau dégradé", "Autre dégradé")
 assert d.result_value()["ref"] != did and ws.degrades[did]["stops"][1]["couleur"] == "#00aa00", "un nouveau dégradé, lié à lui"
 d = modifier("#ffcc00", "Pour toutes les cartes")
 assert d.result_value()["ref"] == did and ws.degrades[did]["stops"][1]["couleur"] == "#ffcc00"
@@ -68,6 +73,7 @@ assert "ref" not in ws.load_card(p / "c3.yacmcard")["valeurs"]["titre.peinture"]
 
 # 4. depuis la bibliothèque : modification explicite, tout ce qui référence suit sans question
 d = dialogs.GradientDialog(ws, ws.peinture_degrade(did), mode="bibliotheque", cible_id=did)
+garde.append(d)
 d.stops[0]["couleur"] = "#abcdef"; d.accept()
 assert ws.load_card(p / "c1.yacmcard")["valeurs"]["titre.peinture"]["stops"][0]["couleur"] == "#abcdef"
 assert ws.load_card(p / "c3.yacmcard")["valeurs"]["titre.peinture"]["stops"][0]["couleur"] == "#aa0000"

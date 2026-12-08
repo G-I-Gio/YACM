@@ -4,7 +4,6 @@ from pathlib import Path
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 app = QApplication([])
 from yacm_app import dialogs, ui
@@ -50,10 +49,16 @@ ws.pack.degrades["verrou"] = {"id": "verrou", "nom": "Verrou", "stops": ws.degra
 # 4. la fenêtre : sections par origine, boutons grisés selon la sélection et le droit
 dlg = dialogs.PalettesDialog(ws)
 onglet = dlg.degrades
-textes = [onglet.liste.item(i).text() for i in range(onglet.liste.count())]
-assert "Du pack" in textes and "Les miens" in textes and any("Verrou" in t and "🔒" in t for t in textes), textes
+ids = [i for _, i in onglet.modele.lignes]
+assert "or_vif" in ids and copie in ids and "verrou" in ids and dlg.windowTitle() == "Bibliothèque de dégradés", ids
+k = ids.index("verrou")
+assert "🔒" in onglet.modele.data(onglet.modele.index(k)) and "🔒" not in onglet.modele.data(onglet.modele.index(ids.index("or_vif")))
 assert not onglet.boutons["nouveau"].isEnabled() and "n'autorise pas" in onglet.raison.text(), "ajout fermé : nouveau grisé, raison affichée"
 def choisir(o, ident):
+    if hasattr(o, "selectionner"):
+        o.selectionner(ident)
+        assert o.ident() == ident, ident
+        return
     for i in range(o.liste.count()):
         if o.liste.item(i).data(0x0100) == ident:
             o.liste.setCurrentRow(i); return
@@ -74,33 +79,31 @@ assert ws.couleurs_nommees[cid]["nom"] == "Écarlate"
 # 6. cases à cocher : dupliquer, exporter et supprimer en masse
 pk.reload = lambda *a, **k: relire(pk, *a, **k)           # le pack rouvre l'ajout
 pk.manifest["palettes"] = {}
-for _ in range(3):
-    ws.save_degrade({"stops": ws.degrades["or_vif"]["stops"]}, "Lot")
+for k in range(3):
+    ws.save_degrade({"stops": ws.degrades["or_vif"]["stops"]}, f"Lot {k}")
 dlg = dialogs.PalettesDialog(ws)
 onglet = dlg.degrades
-mes = [i for i, e in ws.degrades.items() if e["_origine"] == "USERDATA" and e["nom"] == "Lot"]
+mes = [i for i, e in ws.degrades.items() if e["_origine"] == "USERDATA" and e["nom"].startswith("Lot ")]
 assert len(mes) == 3
-onglet.tout_cocher(False)
-for i in range(onglet.liste.count()):
-    if onglet.liste.item(i).data(0x0100) in mes[:2] + ["or_vif"]:
-        onglet.liste.item(i).setCheckState(Qt.Checked)
-assert sorted(onglet.cibles()) == sorted(mes[:2] + ["or_vif"]), "cibles = les cochés"
+def selectionner(onglet, *idents):
+    onglet.liste.clearSelection()
+    sm = onglet.liste.selectionModel()
+    for k, (_, i) in enumerate(onglet.modele.lignes):
+        if i in idents:
+            sm.select(onglet.modele.index(k), sm.SelectionFlag.Select)
+selectionner(onglet, *mes[:2], "or_vif")
+assert sorted(onglet.cibles()) == sorted(mes[:2] + ["or_vif"]), "cibles = les sélectionnés"
 assert onglet.boutons["supprimer"].isEnabled(), "le pack n'est pas supprimable mais deux des miens le sont"
 onglet.agir("supprimer")
-assert mes[0] not in ws.degrades and mes[1] not in ws.degrades and mes[2] in ws.degrades and "or_vif" in ws.degrades, "seuls les miens cochés partent"
-assert not onglet._cochees & set(mes[:2])
-onglet.tout_cocher(True)
+assert mes[0] not in ws.degrades and mes[1] not in ws.degrades and mes[2] in ws.degrades and "or_vif" in ws.degrades, "seuls les miens sélectionnés partent"
+onglet.liste.selectAll()
 assert len(onglet.cibles()) == len(ws.degrades) and onglet.boutons["supprimer"].isEnabled()
-onglet.tout_cocher(False)
+onglet.liste.clearSelection()
 choisir(onglet, "or_vif")
-assert onglet.cibles() == ["or_vif"] and not onglet.boutons["supprimer"].isEnabled(), "sans case : l'entrée choisie"
+assert onglet.cibles() == ["or_vif"] and not onglet.boutons["supprimer"].isEnabled(), "l'entrée choisie"
 nb = len(ws.degrades)
-onglet.tout_cocher(False)
-for i in range(onglet.liste.count()):
-    if onglet.liste.item(i).data(0x0100) == "or_vif":
-        onglet.liste.item(i).setCheckState(Qt.Checked)
 onglet.agir("dupliquer")
-assert len(ws.degrades) == nb + 1, "dupliquer un coché du pack"
+assert len(ws.degrades) == nb + 1, "dupliquer un dégradé du pack"
 assert ws.exporter_degrades_csv(tmp / "sel.csv", idents=["or_vif", mes[2]]) == 2
 dlg.deleteLater(); del dlg, onglet
 app.processEvents()

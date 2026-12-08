@@ -1,4 +1,4 @@
-"""Sélecteur de peinture (couleur unie ou dégradé) : bouton, menu en sections (pack / miens / fichier), couleurs nommées, récentes."""
+"""Sélecteur de peinture (couleur unie ou dégradé) : bouton, menu (liste cherchable de dégradés, couleurs nommées, récentes)."""
 from __future__ import annotations
 
 from PySide6.QtCore import QRectF, QSize, Qt, QTimer, Signal
@@ -6,6 +6,8 @@ from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPen, QPixma
 from PySide6.QtWidgets import (QColorDialog, QGridLayout, QInputDialog, QLabel, QMenu, QMessageBox, QPushButton, QToolButton, QWidget, QWidgetAction)
 
 from yacm_engine.i18n import dname, tr
+
+from .liste_degrades import ListeDegrades
 
 
 def swatch_pixmap(peinture: dict | None, w=44, h=22) -> QPixmap:
@@ -60,15 +62,16 @@ class PeintureButton(QPushButton):
         self._refresh()
         self.changed.emit(v)
 
-    def _sections_degrades(self, m) -> None:
-        for origine, titre in (() if self.couleur_seule else (("DATA", tr("Dégradés du pack")), ("USERDATA", tr("Mes dégradés")), ("FICHIER", tr("Dégradés de ce fichier")))):
-            liste = [(did, d) for did, d in self.data.degrades.items() if d.get("_origine") == origine]
-            if liste:
-                _titre_de_section(m, titre)
-            for did, d in liste:
-                a = m.addAction(QIcon(swatch_pixmap(pe := self.data.peinture_degrade(did), 44, 18)), dname(d))
-                a.setData(("degrade", did) if origine == "USERDATA" else None)
-                a.triggered.connect(lambda _=False, pe=pe, did=did, o=origine: self._choisir_degrade(pe, did, o))
+    def _liste_degrades(self, m) -> None:
+        """Les dégradés : un champ de recherche et une liste (favoris, récents, groupes) dans le menu ; le choix ou la demande est lu après la fermeture du menu."""
+        if self.couleur_seule:
+            return
+        liste = ListeDegrades(self.data)
+        liste.choisi.connect(lambda did, m=m: m.choisir_degrade(did))
+        liste.demande.connect(lambda action, did, m=m: m.demander("degrade", action, did))
+        w = QWidgetAction(m)
+        w.setDefaultWidget(liste)
+        m.addAction(w)
 
     def _sections_couleurs(self, m) -> None:
         """Couleurs nommées : celles du pack, puis les miennes (« Favoris »), avec leur nom ; clic droit sur une des miennes : Renommer / Supprimer."""
@@ -99,7 +102,7 @@ class PeintureButton(QPushButton):
         if self.with_text:
             a_txt = m.addAction(tr("Dégradé du texte"))
             a_txt.triggered.connect(lambda: self._emit({"type": "texte"}))
-        self._sections_degrades(m)
+        self._liste_degrades(m)
         m.addSeparator()
         a_col = m.addAction(tr("Couleur unie…"))
         courant = self.data.degrade_de(self.value) if self.value.get("type") == "degrade" else None
@@ -114,19 +117,32 @@ class PeintureButton(QPushButton):
         w.setDefaultWidget(grille)
         m.addAction(w)
         m.addSeparator()
-        a_gerer = m.addAction(tr("Dégradés et couleurs…"))
+        a_gerer = m.addAction(tr("Bibliothèque de dégradés…")) if not self.couleur_seule else m.addAction(tr("Dégradés et couleurs…"))
         r = m.exec(self.mapToGlobal(self.rect().bottomLeft()))
-        if m.demande:                                                       # clic droit sur l'un de mes dégradés ou de mes couleurs
+        if m.demande:                                                       # clic droit sur un dégradé ou sur l'une de mes couleurs
             self._gerer(*m.demande)
+        elif m.degrade:
+            pe = self.data.peinture_degrade(m.degrade)
+            if pe:
+                self._choisir_degrade(pe, m.degrade, self.data.degrades[m.degrade].get("_origine", ""))
         elif m.couleur:
             self._emit_couleur(m.couleur)
         elif r is not None and r == a_col:
             self._couleur_unie()
         elif r is not None and r == a_gerer:
-            from .dialogs import PalettesDialog
-            PalettesDialog(self.data, self).exec()
+            self._bibliotheque()
         elif r is not None and r in (a_edit, a_new):
             self._editer_degrade(r == a_edit, courant)
+
+    def _bibliotheque(self):
+        """Ouvre la bibliothèque : en mode choix pour une peinture qui accepte les dégradés (le dégradé choisi s'applique), en gestion pour une couleur seule."""
+        from .dialogs import PalettesDialog
+        dlg = PalettesDialog(self.data, self, mode="gestion" if self.couleur_seule else "choix")
+        if dlg.exec() and dlg.choix():
+            did = dlg.choix()
+            pe = self.data.peinture_degrade(did)
+            if pe:
+                self._choisir_degrade(pe, did, self.data.degrades[did].get("_origine", ""))
 
     def _actions_degrade(self, m, courant):
         """« Modifier ce dégradé… » et « Nouveau dégradé… », grisés (avec la raison) quand le pack les interdit."""
@@ -165,6 +181,7 @@ class PeintureButton(QPushButton):
             self._emit(v)
 
     def _choisir_degrade(self, pe: dict, did: str, origine: str):
+        self.data.noter_degrade(did)                                        # en tête des récents
         if origine == "USERDATA":
             self.data.copier_degrade_dans_projet(did)                       # le projet ouvert garde une copie de ce dégradé
         self._emit(pe)
@@ -221,7 +238,12 @@ class PeintureButton(QPushButton):
         elif action == "renommer":
             nom, ok = QInputDialog.getText(self, tr("Renommer le dégradé"), tr("Nom :"), text=d.get("nom", ""))
             if ok and nom.strip():
-                self.data.renommer_degrade(did, nom.strip())
+                from .dialogs import nom_pris
+                nom_pris.enregistrer(self, self.data, nom.strip(), lambda n, remp: self.data.renommer_degrade(did, n, remp))
+        elif action == "etiquettes":
+            texte, ok = QInputDialog.getText(self, tr("Étiquettes du dégradé"), tr("Étiquettes, séparées par des virgules :"), text=", ".join(self.data.etiquettes_perso_degrade(did)))
+            if ok:
+                self.data.definir_etiquettes_degrade(did, [t for t in texte.split(",")])
         elif action == "supprimer":
             if QMessageBox.question(self, tr("Supprimer le dégradé"), tr("Supprimer « {n} » de vos dégradés ? Les cartes qui l'utilisent ne changent pas.", n=d.get("nom", did)),
                                     QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes:
@@ -239,12 +261,21 @@ def _titre_de_section(m: QMenu, texte: str):
 
 
 class _MenuPeinture(QMenu):
-    """Menu des couleurs : un clic droit sur l'un de mes dégradés (Modifier / Renommer / Supprimer) ou de mes couleurs (Renommer / Supprimer)."""
+    """Menu des couleurs : un clic droit sur l'une de mes couleurs (Renommer / Supprimer) ; la liste des dégradés (voir `ListeDegrades`) y transmet son choix ou sa demande."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.demande = None
         self.couleur = None
+        self.degrade = None
+
+    def choisir_degrade(self, did: str):
+        self.degrade = did
+        self.close()
+
+    def demander(self, genre: str, action: str, ident: str):
+        self.demande = (genre, action, ident)
+        self.close()
 
     def choisir_couleur(self, c: str):
         self.couleur = c
@@ -258,8 +289,6 @@ class _MenuPeinture(QMenu):
                 genre, ident = cible
                 sous = QMenu(self)
                 actions = {}
-                if genre == "degrade":
-                    actions[sous.addAction(tr("Modifier…"))] = "modifier"
                 actions[sous.addAction(tr("Renommer…"))] = "renommer"
                 actions[sous.addAction(tr("Supprimer…"))] = "supprimer"
                 r = sous.exec(e.globalPos())
@@ -276,8 +305,9 @@ class _GrilleCouleurs(QWidget):
     choisie = Signal(str)
     bascule = Signal(str)
 
-    def __init__(self, couleurs: list[str], favorites: list[str], parent=None):
+    def __init__(self, couleurs: list[str], favorites: list[str], parent=None, favoris_modifiables: bool = True):
         super().__init__(parent)
+        self._modifiables = favoris_modifiables                 # faux : le clic droit ne propose pas d'ajouter aux favoris (éditeur de dégradé)
         self._lay = QGridLayout(self)
         self._lay.setContentsMargins(10, 2, 10, 4)
         self._lay.setSpacing(3)
@@ -298,8 +328,9 @@ class _GrilleCouleurs(QWidget):
             b.setFixedSize(22, 22)
             fav = c in favorites
             b.setStyleSheet(f"QToolButton{{background:{c}; border:{'2px solid #f0c040' if fav else '1px solid #5a544c'}; border-radius:4px;}}")
-            b.setToolTip(c.upper() + ("  ★" if fav else "") + tr("\nClic droit : ajouter aux favoris / retirer des favoris"))
-            b.setContextMenuPolicy(Qt.CustomContextMenu)
+            b.setToolTip(c.upper() + ("  ★" if fav else "") + (tr("\nClic droit : ajouter aux favoris / retirer des favoris") if self._modifiables else ""))
             b.clicked.connect(lambda _=False, c=c: self.choisie.emit(c))
-            b.customContextMenuRequested.connect(lambda _pos, c=c: self.bascule.emit(c))
+            if self._modifiables:
+                b.setContextMenuPolicy(Qt.CustomContextMenu)
+                b.customContextMenuRequested.connect(lambda _pos, c=c: self.bascule.emit(c))
             self._lay.addWidget(b, i // 10, i % 10)
