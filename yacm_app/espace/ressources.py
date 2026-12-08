@@ -12,6 +12,7 @@ from PySide6.QtGui import QFontDatabase, QImage
 
 from .commun import IMG_EXTS, _log, read_json, slugify, write_json
 from yacm_engine import droits_palettes
+from yacm_engine import recherche_palette as rech
 from yacm_engine.i18n import tr
 
 
@@ -176,16 +177,35 @@ class RessourcesMixin:
             raise PermissionError(f"Le pack n'autorise pas d'ajouter de {genre}")
 
 
-    def save_degrade(self, peinture: dict, nom: str, did: str | None = None) -> str:
-        """Enregistre un dégradé dans « mes dégradés » : un nouveau (identifiant généré) ou, avec `did`, le remplacement d'un des vôtres.
-        Un dégradé du pack n'est jamais écrasé. Si un projet est ouvert, il en garde une copie (il voyage avec lui).
-        Lève PermissionError si c'est une création et que le pack l'interdit."""
+    def save_degrade(self, peinture: dict, nom: str, did: str | None = None, remplacer: bool = False, meta: dict | None = None) -> str:
+        """Enregistre un dégradé dans « mes dégradés » : un nouveau (identifiant généré) ou, avec `did`, le remplacement d'un des vôtres. Le groupe, les étiquettes,
+        le nuancier et l'ordre d'un dégradé qu'on remplace sont conservés, sauf ceux que `meta` (`{"groupe": …, "tags": …}`) donne. Un dégradé du pack n'est jamais écrasé.
+        Un nom déjà pris par une autre entrée lève `NomPrisError` ; avec `remplacer=True` et si l'entrée est à moi, c'est elle qui est écrasée (les cartes qui la citent la
+        suivent, l'entrée qu'on éditait reste telle quelle). Lève PermissionError si c'est une création et que le pack l'interdit."""
         self._verifie_droit("degrades", self.degrades.get(did))
-        if did is None or (self.degrades.get(did) or {}).get("_origine") != "USERDATA":
+        a_moi = (self.degrades.get(did) or {}).get("_origine") == "USERDATA"
+        jumeaux = {i: e for i, e in self.degrades.items() if not (a_moi and i.startswith(f"{did}~"))}        # version du fichier du même dégradé (conflit) : pas un autre nom
+        mien, verrou = rech.nom_pris(jumeaux, nom, did if a_moi else None)
+        if verrou or (mien and not remplacer):
+            raise rech.NomPrisError(nom, verrou or mien, bool(verrou))
+        return self._sauver_degrade(peinture, nom, mien or did, meta)
+
+
+    def _sauver_degrade(self, peinture: dict, nom: str, did: str | None, meta: dict | None = None) -> str:
+        """Écriture sans contrôle du nom (réparations internes : migration, conflit entre calques) ; `save_degrade` en est la porte d'entrée."""
+        if (self.degrades.get(did) or {}).get("_origine") != "USERDATA":
             did = self.degrade_id_libre(nom)
-        ancien = (self.degrades.get(did) or {}).get("_chemin")
-        cible = Path(ancien) if ancien else self.pack.user / "degrades" / f"{did}.json"
-        write_json(cible, {"id": did, "nom": nom, "ordre": 500, "stops": copy.deepcopy(peinture["stops"])})
+        ancien = self.degrades[did] if did in self.degrades else {}
+        cible = Path(ancien["_chemin"]) if ancien.get("_chemin") else self.pack.user / "degrades" / f"{did}.json"
+        contenu = {k: copy.deepcopy(v) for k, v in ancien.items() if not k.startswith("_")}
+        contenu.update({"id": did, "nom": nom, "stops": copy.deepcopy(peinture["stops"])})
+        contenu.setdefault("ordre", 500)
+        for cle, valide in (("groupe", rech.groupe_valide), ("tags", rech.etiquettes_valides)):
+            if cle in (meta or {}):
+                contenu[cle] = valide(meta[cle])
+            if not contenu.get(cle):
+                contenu.pop(cle, None)
+        write_json(cible, contenu)
         self.pack.reload()
         self.copier_degrade_dans_projet(did)
         return did
@@ -197,7 +217,8 @@ class RessourcesMixin:
         if not d or d.get("_origine") != "USERDATA" or self.project is None:
             return
         f = self.project / "ressources" / "degrades" / f"{did}.json"
-        contenu = {"id": did, "nom": d.get("nom", did), "ordre": d.get("ordre", 500), "stops": copy.deepcopy(d["stops"])}
+        contenu = {k: copy.deepcopy(v) for k, v in d.items() if not k.startswith("_")}
+        contenu.update({"id": did, "nom": d.get("nom", did), "ordre": d.get("ordre", 500)})
         try:
             if f.exists() and read_json(f) == contenu:
                 return
@@ -207,10 +228,11 @@ class RessourcesMixin:
         self.pack.reload()
 
 
-    def renommer_degrade(self, did: str, nom: str) -> None:
+    def renommer_degrade(self, did: str, nom: str, remplacer: bool = False) -> None:
+        """Renomme un des miens (`NomPrisError` si le nom est pris, voir `save_degrade`)."""
         d = self.degrades.get(did)
         if d and d.get("_origine") == "USERDATA":
-            self.save_degrade({"stops": d["stops"]}, nom, did)
+            self.save_degrade({"stops": d["stops"]}, nom, did, remplacer)
 
 
     def supprimer_degrade(self, did: str) -> None:
@@ -219,6 +241,7 @@ class RessourcesMixin:
         if d and d.get("_origine") == "USERDATA" and d.get("_chemin"):
             Path(d["_chemin"]).unlink(missing_ok=True)
             self.pack.reload()
+            self.oublier_degrade(did)
 
 
     @staticmethod

@@ -1,106 +1,23 @@
-"""Éditeur de dégradé : barre d'arrêts, aperçu et enregistrement dans la bibliothèque de peintures."""
+"""Éditeur de dégradé : barre et liste des repères, couleur choisie sur place, outils, annuler / rétablir, « Partir de… », fiche (nom, groupe, étiquettes) et enregistrement
+dans la bibliothèque."""
 from __future__ import annotations
 
 import copy
 
-from PySide6.QtCore import QRectF, Signal
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QCheckBox, QColorDialog, QDialog, QDialogButtonBox, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QIcon, QKeySequence, QPixmap, QShortcut
+from PySide6.QtWidgets import (QCheckBox, QCompleter, QDialog, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout)
 
+from yacm_engine import degrade_edition as ed
+from yacm_engine import recherche_palette as rech
 from yacm_engine.i18n import tr
 
-from ..widgets import GOLD
+from . import nom_pris
 from .apercus import SamplePreview
+from .panneau_couleur import PanneauCouleur
+from .stopbar import StopBar
 
-
-class StopBar(QWidget):
-    """Barre verticale (haut des lettres → bas) avec des repères déplaçables."""
-
-    changed = Signal()
-    selectionChanged = Signal(int)
-
-    def __init__(self, stops, parent=None):
-        super().__init__(parent)
-        self.stops = stops
-        self.sel = 0
-        self.setFixedWidth(70)
-        self.setMinimumHeight(230)
-        self.setMouseTracking(True)
-        self._drag = False
-
-    def _bar(self):
-        return QRectF(8, 12, 30, self.height() - 24)
-
-    def _y(self, pos):
-        b = self._bar()
-        return b.top() + pos * b.height()
-
-    def paintEvent(self, _e):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        b = self._bar()
-        g = QLinearGradient(0, b.top(), 0, b.bottom())
-        for st in sorted(self.stops, key=lambda s: s["pos"]):
-            g.setColorAt(st["pos"], QColor(st["couleur"]))
-        p.setPen(QPen(QColor("#5a544c"), 1))
-        p.setBrush(g)
-        p.drawRoundedRect(b, 5, 5)
-        for i, st in enumerate(self.stops):
-            y = self._y(st["pos"])
-            tri = QPainterPath()
-            tri.moveTo(b.right() + 4, y)
-            tri.lineTo(b.right() + 18, y - 8)
-            tri.lineTo(b.right() + 18, y + 8)
-            tri.closeSubpath()
-            p.setPen(QPen(QColor(GOLD) if i == self.sel else QColor("#8d8576"), 2 if i == self.sel else 1))
-            p.setBrush(QColor(st["couleur"]))
-            p.drawPath(tri)
-
-    def _nearest(self, y):
-        best, bd = None, 12
-        for i, st in enumerate(self.stops):
-            d = abs(self._y(st["pos"]) - y)
-            if d < bd:
-                best, bd = i, d
-        return best
-
-    def mousePressEvent(self, e):
-        y = e.position().y()
-        i = self._nearest(y)
-        if i is None:
-            b = self._bar()
-            pos = min(1.0, max(0.0, (y - b.top()) / b.height()))
-            self.stops.append({"pos": round(pos, 3), "couleur": self.color_at(pos)})
-            i = len(self.stops) - 1
-            self.changed.emit()
-        self.sel = i
-        self._drag = True
-        self.selectionChanged.emit(i)
-        self.update()
-
-    def mouseMoveEvent(self, e):
-        if self._drag:
-            b = self._bar()
-            self.stops[self.sel]["pos"] = round(min(1.0, max(0.0, (e.position().y() - b.top()) / b.height())), 3)
-            self.changed.emit()
-            self.update()
-
-    def mouseReleaseEvent(self, _e):
-        self._drag = False
-
-    def color_at(self, pos):
-        st = sorted(self.stops, key=lambda s: s["pos"])
-        if pos <= st[0]["pos"]:
-            return st[0]["couleur"]
-        if pos >= st[-1]["pos"]:
-            return st[-1]["couleur"]
-        for a, b in zip(st, st[1:]):
-            if a["pos"] <= pos <= b["pos"]:
-                t = (pos - a["pos"]) / max(1e-6, b["pos"] - a["pos"])
-                ca, cb = QColor(a["couleur"]), QColor(b["couleur"])
-                return QColor(int(ca.red() + (cb.red() - ca.red()) * t), int(ca.green() + (cb.green() - ca.green()) * t),
-                              int(ca.blue() + (cb.blue() - ca.blue()) * t)).name()
-        return st[0]["couleur"]
+__all__ = ["StopBar", "GradientDialog"]
 
 
 class GradientDialog(QDialog):
@@ -110,104 +27,235 @@ class GradientDialog(QDialog):
 
     def __init__(self, data, peinture: dict, parent=None, mode: str = "nouveau", cible_id: str | None = None):
         super().__init__(parent)
-        self.data = data
-        self.mode = mode
-        self.cible_id = cible_id
+        self.data, self.mode, self.cible_id = data, mode, cible_id
         self.origine = (data.degrades.get(cible_id) or {}).get("_origine") if cible_id else None
         peinture = copy.deepcopy(peinture)
         if mode == "copie" and self.origine in ("DATA", "FICHIER") and peinture.get("nom"):
             peinture["nom"] = tr("{n} (perso)", n=peinture["nom"])
         self.setWindowTitle(tr("Éditeur de dégradé"))
-        self.setMinimumSize(640, 440)
+        self.setMinimumSize(820, 600)
         self.value = copy.deepcopy(peinture)
         self.stops = self.value["stops"]
+        self.histo = ed.Historique(self.stops)
         lay = QVBoxLayout(self)
-        top = QHBoxLayout()
+        lay.addLayout(self._corps(), 1)
+        lay.addLayout(self._outils())
+        lay.addLayout(self._fiche())
+        lay.addLayout(self._pied())
+        QShortcut(QKeySequence.Undo, self, self.annuler)
+        QShortcut(QKeySequence.Redo, self, self.retablir)
+        for b in self.findChildren(QPushButton):
+            b.setAutoDefault(False)                              # Entrée dans un champ (code couleur, position, nom…) valide le champ, jamais la fenêtre
+        self._remplir_liste()
+        self._sel(0)
+
+    # ------------------------------------------------------------------ construction
+    def _corps(self) -> QHBoxLayout:
+        corps = QHBoxLayout()
         self.bar = StopBar(self.stops)
         self.bar.changed.connect(self._changed)
         self.bar.selectionChanged.connect(self._sel)
-        top.addWidget(self.bar)
-        col = QVBoxLayout()
+        self.bar.released.connect(self._noter)
+        corps.addWidget(self.bar)
+        liste = QVBoxLayout()
+        liste.addWidget(QLabel(tr("Repères")))
+        self.liste = QListWidget()
+        self.liste.setMaximumWidth(210)
+        self.liste.currentRowChanged.connect(self._ligne_choisie)
+        liste.addWidget(self.liste, 1)
+        rang = QHBoxLayout()
+        self.b_dup, self.b_del = QPushButton(tr("Dupliquer le repère")), QPushButton(tr("Supprimer le repère"))
+        self.b_dup.clicked.connect(self._dupliquer_repere)
+        self.b_del.clicked.connect(self._del)
+        for b in (self.b_dup, self.b_del):
+            rang.addWidget(b)
+        liste.addLayout(rang)
+        corps.addLayout(liste)
+        droite = QVBoxLayout()
         self.sample = SamplePreview(lambda: self.value)
-        col.addWidget(self.sample, 1)
-        info = QLabel(tr("Le haut de la barre = le haut des lettres. Cliquez sur la barre pour ajouter un repère, "
-                      "glissez pour le déplacer."))
+        droite.addWidget(self.sample, 1)
+        info = QLabel(tr("Le haut de la barre = le haut des lettres. Cliquez sur la barre pour ajouter un repère, glissez pour le déplacer."))
         info.setObjectName("muted")
         info.setWordWrap(True)
-        col.addWidget(info)
-        row = QHBoxLayout()
-        self.btn_col = QPushButton(tr("Couleur du repère…"))
-        self.btn_col.clicked.connect(self._pick)
+        droite.addWidget(info)
+        pos = QHBoxLayout()
+        pos.addWidget(QLabel(tr("Position :")))
         self.sp_pos = QDoubleSpinBox()
         self.sp_pos.setRange(0, 100)
         self.sp_pos.setSuffix(" %")
         self.sp_pos.valueChanged.connect(self._pos_edit)
-        b_del = QPushButton(tr("Supprimer le repère"))
-        b_del.clicked.connect(self._del)
-        b_inv = QPushButton(tr("Inverser"))
-        b_inv.clicked.connect(self._invert)
-        for w in (self.btn_col, self.sp_pos, b_del, b_inv):
-            row.addWidget(w)
-        col.addLayout(row)
-        top.addLayout(col, 1)
-        lay.addLayout(top, 1)
-        nm = QHBoxLayout()
-        nm.addWidget(QLabel(tr("Nom :")))
+        self.sp_pos.editingFinished.connect(self._noter)
+        pos.addWidget(self.sp_pos)
+        pos.addStretch()
+        droite.addLayout(pos)
+        self.couleur = PanneauCouleur(self.data)
+        self.couleur.choisie.connect(self._couleur_choisie)
+        droite.addWidget(self.couleur)
+        corps.addLayout(droite, 1)
+        return corps
+
+    def _outils(self) -> QHBoxLayout:
+        rang = QHBoxLayout()
+        self.b_annuler, self.b_retablir = QPushButton(tr("Annuler")), QPushButton(tr("Rétablir"))
+        self.b_annuler.clicked.connect(self.annuler)
+        self.b_retablir.clicked.connect(self.retablir)
+        rang.addWidget(self.b_annuler)
+        rang.addWidget(self.b_retablir)
+        for texte, fn in ((tr("Inverser"), ed.inverser), (tr("Répartir"), ed.repartir), (tr("Miroir"), ed.miroir)):
+            b = QPushButton(texte)
+            b.clicked.connect(lambda _=False, f=fn: self._outil(f))
+            rang.addWidget(b)
+        self.b_partir = QPushButton(tr("Partir de…"))
+        self.b_partir.clicked.connect(self._partir_de)
+        rang.addWidget(self.b_partir)
+        rang.addStretch()
+        return rang
+
+    def _fiche(self) -> QHBoxLayout:
+        """Nom, groupe et étiquettes (avec complétion sur ce qui existe déjà)."""
+        src = self.data.degrades.get(self.cible_id) or {} if self.cible_id else {}
+        rang = QHBoxLayout()
+        rang.addWidget(QLabel(tr("Nom :")))
         self.ed_name = QLineEdit(self.value.get("nom", tr("Mon dégradé")))
-        nm.addWidget(self.ed_name, 1)
+        rang.addWidget(self.ed_name, 2)
+        rang.addWidget(QLabel(tr("Groupe :")))
+        self.ed_groupe = QLineEdit(rech.groupe_valide(src.get("groupe")))
+        groupes = sorted({rech.groupe_valide(e.get("groupe")) for e in self.data.degrades.values()} - {""}, key=rech.normaliser)
+        self.ed_groupe.setCompleter(QCompleter(groupes, self.ed_groupe))
+        rang.addWidget(self.ed_groupe, 1)
+        rang.addWidget(QLabel(tr("Étiquettes :")))
+        self.ed_tags = QLineEdit(", ".join(rech.etiquettes_valides(src.get("tags"))))
+        self.ed_tags.setPlaceholderText(tr("séparées par des virgules"))
+        self.ed_tags.setCompleter(QCompleter([t for t, _ in self.data.etiquettes_connues_degrades()], self.ed_tags))
+        rang.addWidget(self.ed_tags, 2)
+        return rang
+
+    def _pied(self) -> QHBoxLayout:
+        rang = QHBoxLayout()
         self.chk_save = QCheckBox(tr("Enregistrer dans mes dégradés"))
         self._regler_case_enregistrer()
-        nm.addWidget(self.chk_save)
-        lay.addLayout(nm)
-        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        bb.accepted.connect(self.accept)
-        bb.rejected.connect(self.reject)
-        lay.addWidget(bb)
-        self._sel(0)
+        self.chk_save.toggled.connect(lambda *_: self._texte_ok())
+        rang.addWidget(self.chk_save)
+        rang.addStretch()
+        self.b_ok = QPushButton()
+        self.b_ok.clicked.connect(self.accept)
+        annuler = QPushButton(tr("Annuler les modifications"))
+        annuler.clicked.connect(self.reject)
+        rang.addWidget(self.b_ok)
+        rang.addWidget(annuler)
+        self._texte_ok()
+        return rang
 
-    def _changed(self):
+    def _texte_ok(self) -> None:
+        """Le bouton principal dit ce qu'il fait : enregistrer dans la bibliothèque, ou appliquer à la carte."""
+        if self.mode == "bibliotheque" or self.chk_save.isChecked():
+            self.b_ok.setText(tr("Enregistrer") if self.mode == "bibliotheque" else tr("Enregistrer et appliquer"))
+        else:
+            self.b_ok.setText(tr("Appliquer à la carte"))
+
+    # ------------------------------------------------------------------ repères
+    def _remplir_liste(self) -> None:
+        self.liste.blockSignals(True)
+        self.liste.clear()
+        for i in sorted(range(len(self.stops)), key=lambda k: self.stops[k]["pos"]):
+            st = self.stops[i]
+            pm = QPixmap(16, 16)
+            pm.fill(QColor(st["couleur"]))
+            it = QListWidgetItem(QIcon(pm), f"{st['couleur']}   {st['pos'] * 100:.1f} %")
+            it.setData(Qt.UserRole, i)
+            self.liste.addItem(it)
+            if i == self.bar.sel:
+                self.liste.setCurrentItem(it)
+        self.liste.blockSignals(False)
+
+    def _ligne_choisie(self, row: int) -> None:
+        it = self.liste.item(row)
+        if it is not None:
+            self.bar.sel = it.data(Qt.UserRole)
+            self._sel(self.bar.sel, relister=False)
+
+    def _changed(self) -> None:
         self.sample.update()
         self._sel(self.bar.sel)
 
-    def _sel(self, i):
+    def _sel(self, i: int, relister: bool = True) -> None:
         if i >= len(self.stops):
             return
         st = self.stops[i]
         self.sp_pos.blockSignals(True)
         self.sp_pos.setValue(st["pos"] * 100)
         self.sp_pos.blockSignals(False)
-        self.btn_col.setStyleSheet(f"border-left: 22px solid {st['couleur']};")
+        self.couleur.definir(st["couleur"])
+        if relister:
+            self._remplir_liste()
+        self.b_del.setEnabled(len(self.stops) > 2)
+        self.b_dup.setEnabled(len(self.stops) < ed.MAX_REPERES)
+        self.b_annuler.setEnabled(self.histo.peut_annuler())
+        self.b_retablir.setEnabled(self.histo.peut_retablir())
         self.bar.update()
 
-    def _pick(self):
-        st = self.stops[self.bar.sel]
-        c = QColorDialog.getColor(QColor(st["couleur"]), self, tr("Couleur du repère"))
-        if c.isValid():
-            st["couleur"] = c.name()
-            self._changed()
+    def _noter(self) -> None:
+        """Une modification est finie : l'état entre dans l'historique."""
+        self.histo.noter(self.stops)
+        self._sel(self.bar.sel)
 
-    def _pos_edit(self, v):
+    def _couleur_choisie(self, c: str) -> None:
+        self.stops[self.bar.sel]["couleur"] = c
+        self.sample.update()
+        self._noter()
+
+    def _pos_edit(self, v: float) -> None:
         self.stops[self.bar.sel]["pos"] = round(v / 100, 3)
         self.sample.update()
         self.bar.update()
 
-    def _del(self):
+    def _del(self) -> None:
         if len(self.stops) > 2:
             del self.stops[self.bar.sel]
             self.bar.sel = 0
-            self._changed()
+            self.sample.update()
+            self._noter()
 
-    def _invert(self):
-        for st in self.stops:
-            st["pos"] = round(1 - st["pos"], 3)
-        self._changed()
+    def _dupliquer_repere(self) -> None:
+        i = ed.dupliquer(self.stops, self.bar.sel)
+        if i >= 0:
+            self.bar.sel = i
+            self.sample.update()
+            self._noter()
+
+    def _outil(self, fn) -> None:
+        fn(self.stops)
+        self.sample.update()
+        self._noter()
+
+    def _restaurer(self, etat: list | None) -> None:
+        if etat is not None:
+            self.stops[:] = etat
+            self.bar.sel = min(self.bar.sel, len(self.stops) - 1)
+            self.sample.update()
+            self._sel(self.bar.sel)
+
+    def annuler(self) -> None:
+        self._restaurer(self.histo.annuler())
+
+    def retablir(self) -> None:
+        self._restaurer(self.histo.retablir())
+
+    def _partir_de(self) -> None:
+        """Remplace les repères par ceux d'un dégradé de la bibliothèque (on peut annuler)."""
+        from .palettes_dialog import PalettesDialog
+        dlg = PalettesDialog(self.data, self, mode="choix")
+        if dlg.exec() and dlg.choix() in self.data.degrades:
+            self.stops[:] = copy.deepcopy(self.data.degrades[dlg.choix()]["stops"])
+            self.bar.sel = 0
+            self.sample.update()
+            self._noter()
 
     def _regler_case_enregistrer(self):
         """La case « Enregistrer… » : cochée sauf pour une copie ; absente en mode bibliothèque ou si le pack interdit de créer ses propres dégradés (il ne vaut alors que pour la carte)."""
         permis = self.data.peut_ajouter("degrades")
         self.chk_save.setChecked(self.mode != "copie" and permis)
         self.chk_save.setVisible(self.mode != "bibliotheque" and permis)
-
 
     def result_value(self) -> dict:
         """Le dégradé tel qu'appliqué à la carte : lié (`ref`) à celui de la bibliothèque qu'il suit, sans lien si c'est « seulement cette carte »."""
@@ -218,6 +266,10 @@ class GradientDialog(QDialog):
         if getattr(self, "saved_id", None) and (self.data.degrades.get(self.saved_id) or {}).get("_origine") == "USERDATA":
             v["ref"] = self.saved_id
         return v
+
+    def meta(self) -> dict:
+        """Groupe et étiquettes de la fiche, tels qu'enregistrés avec le dégradé."""
+        return {"groupe": self.ed_groupe.text(), "tags": self.ed_tags.text().split(",")}
 
     def _portee(self) -> str | None:
         """Modification d'un de mes dégradés depuis une carte : « toutes » (il change pour toutes les cartes qui l'utilisent), « carte » (copie détachée),
@@ -234,20 +286,27 @@ class GradientDialog(QDialog):
         box.exec()
         return {b_all: "toutes", b_one: "carte", b_new: "nouveau"}.get(box.clickedButton())
 
+    def _enregistrer(self, v: dict, did: str | None) -> bool:
+        """Enregistre dans la bibliothèque (remplacement de `did` ou nouveau dégradé) ; faux si l'utilisateur renonce ou veut changer le nom (la fenêtre reste ouverte)."""
+        fait, self.saved_id = nom_pris.enregistrer(self, self.data, v["nom"], lambda nom, remp: self.data.save_degrade(v, nom, did, remp, self.meta()))
+        return fait
+
     def accept(self):
         v = self.result_value()
         if self.mode == "bibliotheque":
-            self.saved_id = self.data.save_degrade(v, v["nom"], self.cible_id)
+            if not self._enregistrer(v, self.cible_id):
+                return
             self.data.propager_degrade(self.saved_id)                        # modification explicite de la bibliothèque : tout ce qui la référence suit
         elif self.mode == "copie" and self.origine == "USERDATA":
             portee = self._portee()
             if portee is None:
                 return
             if portee == "toutes":
-                self.saved_id = self.data.save_degrade(v, v["nom"], self.cible_id)
+                if not self._enregistrer(v, self.cible_id):
+                    return
                 self.data.propager_degrade(self.saved_id)
-            elif portee == "nouveau":
-                self.saved_id = self.data.save_degrade(v, v["nom"])
-        elif self.chk_save.isChecked():
-            self.saved_id = self.data.save_degrade(v, v["nom"])
+            elif portee == "nouveau" and not self._enregistrer(v, None):
+                return
+        elif self.chk_save.isChecked() and not self._enregistrer(v, None):
+            return
         super().accept()

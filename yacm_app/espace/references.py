@@ -74,7 +74,7 @@ class ReferencesMixin:
             self.copier_degrade_dans_projet(did)
             self.propager_degrade(did)
         elif choix == "fichier":
-            self.save_degrade({"stops": c["fichier"]["stops"]}, c["fichier"].get("nom", did), did)
+            self._sauver_degrade({"stops": c["fichier"]["stops"]}, c["fichier"].get("nom", did), did)
         else:
             self._garder_les_deux(did, c["fichier"], copie)
 

@@ -25,6 +25,8 @@ Une couleur (`couleurs/sang.json`) :
 ```
 - `stops` : au moins deux repères ; `pos` va de 0 (haut de la forme ou des lettres) à 1 (bas). Les positions sont relatives : elles suivent la taille de la carte.
 - `ordre` règle la place dans le menu ; sans lui, l'ordre est alphabétique.
+- `groupe` (facultatif, un texte) range le dégradé sous une rubrique ; `tags` (facultatif, une liste de mots) sert à la recherche : `"tags": ["chaud", "métal"]`. Vingt étiquettes de quarante caractères au plus, accents et majuscules ignorés. L'utilisateur peut y ajouter les siennes, même sur vos dégradés, sans les modifier. Une valeur du mauvais type est signalée par le contrôleur et ignorée.
+- Deux de vos dégradés ne devraient pas porter le même nom : l'utilisateur qui enregistre sous un nom déjà pris par un de vos dégradés ne peut pas le remplacer, on lui propose le nom suivi de « (perso) ».
 - Le nom du fichier sans `.json` est l'identifiant (ou la clé `id`). Ne le changez pas dans une mise à jour : les cartes de l'utilisateur s'y réfèrent.
 - Un fichier mal écrit est signalé par le contrôleur de pack et ignoré, sans empêcher le pack de se charger : dégradé sans au moins deux repères, `pos` hors de 0 à 1, couleur illisible, JSON cassé. Un `id` qui contient `/`, `\\` ou `..` est remplacé par le nom du fichier.
 
@@ -38,7 +40,7 @@ Dans `pack.json`, la clé `palettes` :
 - Une entrée du pack n'est jamais écrasée : modifier un de vos dégradés en fait une copie à l'utilisateur, dont le nom se termine par « (perso) ».
 
 ## Ce que voit l'utilisateur
-Le menu de chaque pastille de couleur range les entrées par origine : **Dégradés du pack**, **Mes dégradés**, **Dégradés de ce fichier**, puis **Couleurs du pack**, **Favoris** (ses couleurs nommées) et **Récentes**. La fenêtre *Fichier › Avancé › Dégradés et couleurs…* les liste aussi, avec les mêmes origines : nouveau, modifier, dupliquer, renommer, supprimer, chaque refus étant expliqué sous la liste.
+Le menu de chaque pastille de couleur s'ouvre sur une liste de dégradés avec un champ de recherche : on tape quelques lettres (le nom, le groupe ou une étiquette, sans tenir compte des accents ni des majuscules) et la liste se réduit ; les flèches et Entrée suffisent. Sans recherche, elle range les dégradés sous **Favoris** et **Récents** (ceux que l'utilisateur marque ou vient d'employer), puis par `groupe` ; un dégradé sans `groupe` va sous **Dégradés du pack**, **Mes dégradés** ou **Dégradés de ce fichier** selon son origine. Un clic droit permet de marquer un favori et d'ajouter ses propres étiquettes, même sur vos dégradés. Suivent les **Couleurs du pack**, les **Favoris** (ses couleurs nommées) et les **Récentes**. La fenêtre *Fichier › Avancé › Dégradés et couleurs…* les liste aussi, avec les mêmes origines : nouveau, modifier, dupliquer, renommer, supprimer, chaque refus étant expliqué sous la liste.
 
 ## Écrire des dégradés dans un tableur
 Pour préparer beaucoup de dégradés, écrivez-les dans un tableur et enregistrez en CSV (séparateur « ; ») : `NOM_DU_DEGRADE;VALEUR1;POSITION_DU_SLIDER_VALEUR_1;VALEUR2;POSITION_DU_SLIDER_VALEUR_2`. L'utilisateur les importe (onglet Dégradés de la fenêtre ; 5000 lignes et 2 Mo au plus) ; pour les livrer dans le pack, créez un fichier `degrades/<id>.json` par ligne.

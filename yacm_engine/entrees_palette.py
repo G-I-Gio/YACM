@@ -34,12 +34,15 @@ def _repere_valide(r) -> bool:
 def degrades_valides(entrees: dict, erreurs: list) -> dict:
     """Garde les dégradés qui ont au moins deux repères lisibles (`pos` de 0 à 1, `couleur` `#rgb`, `#rrggbb` ou `#aarrggbb`) ; les autres sont signalés
     dans `erreurs` et écartés. Un `nom` qui n'est pas du texte devient l'identifiant."""
+    from . import recherche_palette                            # import tardif : ce module-là s'appuie sur celui-ci
     ok = {}
     for did, e in entrees.items():
         stops = e.get("stops")
         if isinstance(stops, list) and len(stops) >= 2 and all(_repere_valide(r) for r in stops):
             if not isinstance(e.get("nom", ""), str):
                 e["nom"] = did
+            recherche_palette.nettoyer_entree(e, lambda cle, f=Path(e.get("_chemin", did)).name: erreurs.append(
+                tr("Dégradé {f} : « {c} » n'est pas valide (texte pour « groupe », liste de mots pour « tags ») ; la valeur est corrigée ou ignorée", f=f, c=cle)))
             ok[did] = e
         else:
             erreurs.append(tr("Dégradé invalide {f} : « stops » doit avoir au moins deux repères (pos de 0 à 1, couleur #rrggbb)", f=Path(e.get("_chemin", did)).name))

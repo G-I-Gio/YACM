@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from yacm_engine import degrades_csv, droits_palettes
+from yacm_engine import recherche_palette as rech
 from yacm_engine.i18n import tr
 
 GENRES = ("degrades", "couleurs")
@@ -46,9 +47,10 @@ class PalettesMixin:
         if refus:
             raise PermissionError(refus)
         e = dict(self.entrees_palette(genre))[ident]
-        nom = tr("{n} (copie)", n=e.get("nom", ident))
+        base = e.get("nom", ident)
+        nom = rech.nom_libre(dict(self.entrees_palette(genre)), base, tr("{n} (copie)"), tr("{n} (copie {k})"))
         if genre == "degrades":
-            return self.save_degrade({"stops": e["stops"]}, nom)
+            return self.save_degrade({"stops": e["stops"]}, nom, meta={"groupe": e.get("groupe"), "tags": e.get("tags")})
         return self.save_couleur(e["couleur"], nom)
 
     def modifier_couleur(self, cid: str, couleur: str) -> None:
@@ -79,20 +81,25 @@ class PalettesMixin:
         lus, erreurs = degrades_csv.lire(texte)
         return [{**d, "deja": self._deja_a_moi(d)} for d in lus], erreurs
 
-    def importer_degrades(self, lus: list[dict]) -> dict:
-        """Ajoute à mes dégradés ceux de `lus` (voir `lire_degrades_csv`). Un dégradé déjà à moi (même nom, mêmes couleurs) est ignoré ; un autre de même nom
-        est ajouté sous « … (importé) ». Renvoie {"ajoutes", "ignores"} ; PermissionError si le pack interdit d'ajouter des dégradés."""
+    def importer_degrades(self, lus: list[dict], conflit: str = "renommer") -> dict:
+        """Ajoute à mes dégradés ceux de `lus` (voir `lire_degrades_csv`). Un dégradé déjà à moi (mêmes couleurs, même nom ou ce nom suivi d'une parenthèse : « … (importé) ») est ignoré.
+        Un autre qui porte un nom déjà pris selon `conflit` : « renommer » (défaut) l'ajoute sous « … (importé) », « remplacer » écrase le mien du même nom,
+        « ignorer » le laisse de côté. Un nom pris par un dégradé du pack ou du fichier est toujours renommé (on ne remplace pas ces entrées).
+        Renvoie {"ajoutes", "ignores", "remplaces"} ; PermissionError si le pack interdit d'ajouter des dégradés."""
         refus = self.raison_refus("degrades", "nouveau")
         if refus:
             raise PermissionError(refus)
-        ajoutes = ignores = 0
+        ajoutes = ignores = remplaces = 0
         for d in lus:
-            if self._deja_a_moi(d):
+            mien, verrou = rech.nom_pris(self.degrades, d["nom"])
+            if self._deja_a_moi(d) or (mien and not verrou and conflit == "ignorer"):
                 ignores += 1
                 continue
-            self.save_degrade({"stops": d["stops"]}, self._nom_libre_degrade(d["nom"]))
-            ajoutes += 1
-        return {"ajoutes": ajoutes, "ignores": ignores}
+            remplace = bool(mien) and not verrou and conflit == "remplacer"
+            nom = d["nom"] if remplace or not (mien or verrou) else self._nom_libre_degrade(d["nom"])
+            self.save_degrade({"stops": d["stops"]}, nom, remplacer=remplace)
+            ajoutes, remplaces = ajoutes + (not remplace), remplaces + remplace
+        return {"ajoutes": ajoutes, "ignores": ignores, "remplaces": remplaces}
 
     def importer_degrades_csv(self, chemin) -> dict:
         """Tout un CSV d'un coup : {"ajoutes", "ignores", "erreurs"} (voir `lire_degrades_csv` et `importer_degrades`)."""
@@ -115,13 +122,8 @@ class PalettesMixin:
         return [e for e in self.degrades.values() if e.get("_origine") == "USERDATA"]
 
     def _deja_a_moi(self, d: dict) -> bool:
-        cle = self._cle_stops(d["stops"])
-        return any(e.get("nom") == d["nom"] and self._cle_stops(e["stops"]) == cle for e in self._mes_degrades())
+        cle, nom = self._cle_stops(d["stops"]), rech.normaliser(d["nom"])
+        return any(self._cle_stops(e["stops"]) == cle and (rech.normaliser(e.get("nom")) == nom or rech.normaliser(e.get("nom")).startswith(nom + " (")) for e in self._mes_degrades())
 
     def _nom_libre_degrade(self, nom: str) -> str:
-        pris = {e.get("nom") for e in self._mes_degrades()}
-        candidat, n = nom, 1
-        while candidat in pris:
-            candidat = tr("{n} (importé)", n=nom) if n == 1 else tr("{n} (importé {k})", n=nom, k=n)
-            n += 1
-        return candidat
+        return rech.nom_libre(self.degrades, nom, tr("{n} (importé)"), tr("{n} (importé {k})"))

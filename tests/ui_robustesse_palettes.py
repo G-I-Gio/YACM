@@ -42,7 +42,8 @@ ws.pack.reload()
 assert "b2" in ws.degrades and ws.degrades["b2"]["nom"] == "b2" and not any(k in ws.degrades for k in ("b1", "b3", "b4", "b5"))
 assert len([e for e in ws.pack.errors if "b1.json" in e or "b3.json" in e or "b4.json" in e or "b5.json" in e]) == 4, ws.pack.errors
 dialogs.PalettesDialog(ws).deleteLater()
-m = QMenu(); wp.PeintureButton(ws)._sections_degrades(m)
+from yacm_app.liste_degrades import ListeDegrades
+ListeDegrades(ws).deleteLater()                        # la liste affiche aussi les dégradés aux données bizarres
 proj = ws.create_project("P"); ws.open_project(proj.name)
 rd = proj / "ressources" / "degrades"
 rd.mkdir(parents=True, exist_ok=True)
@@ -88,8 +89,8 @@ ws2 = Workspace(user=tempfile.mkdtemp())
 ws2.pack = Pack(src, user=Path(tempfile.mkdtemp()))
 assert ws2.degrades == {} and ws2.couleurs_nommees == {}
 dlg = dialogs.PalettesDialog(ws2)
-assert dlg.degrades.liste.count() == 0 and dlg.degrades.boutons["nouveau"].isEnabled() and not dlg.degrades.boutons["supprimer"].isEnabled()
-m = QMenu(); b = wp.PeintureButton(ws2); b._sections_degrades(m); b._sections_couleurs(m)
+assert dlg.degrades.modele.rowCount() == 0 and dlg.degrades.boutons["nouveau"].isEnabled() and not dlg.degrades.boutons["supprimer"].isEnabled()
+m = QMenu(); b = wp.PeintureButton(ws2); b._liste_degrades(wp._MenuPeinture()); ListeDegrades(ws2).deleteLater(); b._sections_couleurs(m)
 f = tmp / "d.csv"; f.write_text("A;#ffffff;0;#000000;1\n", encoding="utf-8")
 assert ws2.importer_degrades_csv(f)["ajoutes"] == 1 and ws2.exporter_degrades_csv(tmp / "o.csv", ("DATA", "USERDATA")) == 1
 dlg.deleteLater(); del dlg

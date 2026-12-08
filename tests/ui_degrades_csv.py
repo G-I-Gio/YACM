@@ -38,13 +38,14 @@ ui.apply_theme(app, tmp / "cache")
 f = tmp / "d.csv"
 f.write_text(EXEMPLE, encoding="utf-8-sig")
 r = ws.importer_degrades_csv(f)
-assert r == {"ajoutes": 3, "ignores": 0, "erreurs": []}, r
-assert sorted(e["nom"] for e in ws._mes_degrades()) == ["Or vif", "Rubis vif", "Émeraude vive"] and all(e["_origine"] == "USERDATA" for e in ws._mes_degrades())
-assert ws.importer_degrades_csv(f) == {"ajoutes": 0, "ignores": 3, "erreurs": []}, "deuxième import : rien de nouveau"
+assert r == {"ajoutes": 3, "ignores": 0, "remplaces": 0, "erreurs": []}, r
+# « Or vif » existe dans le pack (verrouillé) : l'import ne le remplace pas, il l'ajoute sous « Or vif (importé) »
+assert sorted(e["nom"] for e in ws._mes_degrades()) == ["Or vif (importé)", "Rubis vif", "Émeraude vive"] and all(e["_origine"] == "USERDATA" for e in ws._mes_degrades())
+assert ws.importer_degrades_csv(f) == {"ajoutes": 0, "ignores": 3, "remplaces": 0, "erreurs": []}, "deuxième import : rien de nouveau"
 f.write_text("Or vif;#000000;0.0;#ffffff;1.0\nOr vif;#111111;0.0;#eeeeee;1.0\n", encoding="utf-8")
 r = ws.importer_degrades_csv(f)
 noms = sorted(e["nom"] for e in ws._mes_degrades() if e["nom"].startswith("Or vif"))
-assert r["ajoutes"] == 2 and noms == ["Or vif", "Or vif (importé 2)", "Or vif (importé)"], noms
+assert r["ajoutes"] == 2 and noms == ["Or vif (importé 2)", "Or vif (importé 3)", "Or vif (importé)"], noms
 f.write_bytes("Émeraude;#00ff00;0.0;#003300;1.0\n".encode("cp1252"))
 assert ws.importer_degrades_csv(f)["ajoutes"] == 1 and any(e["nom"] == "Émeraude" for e in ws._mes_degrades()), "codage Windows"
 
@@ -76,7 +77,7 @@ assert dlg.degrades.b_import.isEnabled()
 dlg.deleteLater(); del dlg
 app.processEvents()
 # 6. choix des dégradés à importer : lecture, case par dégradé (déjà présents décochés), import des seuls cochés
-from yacm_app.dialogs.palettes_dialog import ImportDegradesDialog
+from yacm_app.dialogs.bibliotheque_degrades import ImportDegradesDialog
 f.write_text(EXEMPLE + "Nouveau;#010203;0.0;#040506;1.0\nBad;#zzz;0;#000000;1\n", encoding="utf-8")
 lus, erreurs = ws.lire_degrades_csv(f)
 assert [d["deja"] for d in lus] == [True, True, True, False] and len(erreurs) == 1, (lus, erreurs)
@@ -90,6 +91,6 @@ dlg2._tous(True)
 assert len(dlg2.choisis()) == 4
 dlg2.liste.item(0).setCheckState(Qt.Unchecked)
 avant = len(ws._mes_degrades())
-assert ws.importer_degrades([lus[3]]) == {"ajoutes": 1, "ignores": 0} and len(ws._mes_degrades()) == avant + 1
+assert ws.importer_degrades([lus[3]]) == {"ajoutes": 1, "ignores": 0, "remplaces": 0} and len(ws._mes_degrades()) == avant + 1
 dlg2.deleteLater(); del dlg2
 print("OK degrades csv")

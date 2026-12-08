@@ -1119,6 +1119,51 @@ Tests : `tests/ui_couleurs_nommees.py` (nouveau), `tests/ui_degrades.py` adapté
 - Cliquet qualité : base réécrite pour les deux garde-fous `except Exception` aux frontières des rappels.
 - Test : `tests/ui_robustesse_palettes.py`.
 
+## Bibliothèque de dégradés, lot 5 : filtre par teinte et audit de clôture (08/12)
+- **Filtre par teinte** dans la bibliothèque (`yacm_engine/teintes.py`) : la couleur moyenne du dégradé (16 échantillons sur sa longueur) rangée en neuf familles ; calculée une fois par dégradé et recalculée seulement si ses repères changent ; 3 000 dégradés filtrés en quelques secondes.
+- **Entrée dans l'éditeur** : appuyer sur Entrée dans le champ du code couleur (ou la position, le nom, le groupe, les étiquettes) valide le champ, plus la fenêtre (aucun bouton n'est « par défaut » ; le test rouvre le bug avec l'ancien réglage).
+- **Audit de clôture** : pyflakes propre, cliquets qualité respectés, mypy sans erreur propre aux nouveaux modules (le reste est du bruit des types Qt et des mixins, comme avant), généricité (aucun terme de jeu dans le moteur), code mort retiré (branches « dégradés » de l'ancien onglet, `_sections_degrades`), typage de `annotations_palette`.
+- **Sondes hostiles** (`tests/ui_robustesse_bibliotheque.py`) : 300 fichiers aux champs de tous types (nom, groupe, étiquettes, ordre… nombres démesurés, `NaN`, texte de 5 000 caractères, caractères de contrôle, JSON cassé), toutes les recherches et tous les filtres, éditeur sur chaque dégradé lisible, noms d'enregistrement et d'import hostiles, configuration abîmée : aucun plantage, aucun dégradé valide perdu.
+- Reste à faire (hors chantier, cahier §8) : distinguer visuellement étiquettes d’auteur et étiquettes personnelles, ordre manuel, aperçu sur la carte, dégradés d’angle et radiaux.
+- Tests : `tests/test_teintes.py`, `tests/ui_bibliotheque_degrades.py` (filtre de teinte), `tests/ui_editeur_degrade.py` (Entrée).
+
+## Bibliothèque de dégradés, lot 4 : le nouvel éditeur (08/12)
+- **Liste des repères** à côté de la barre (couleur, position, rangés par position), synchronisée avec la barre ; **Dupliquer le repère** ; Supprimer grisé à deux repères.
+- **Couleur sur place** (`yacm_app/dialogs/panneau_couleur.py`) : code hexadécimal (`#abc`, `abc`, `#aabbcc`) validé à la saisie avec message clair, couleurs récentes et nommées (pack et favoris), « Autre couleur… » pour le sélecteur du système ; plus de fenêtre modale obligatoire.
+- **Outils** (`yacm_engine/degrade_edition.py`, sans Qt) : Inverser, Répartir, Miroir (64 repères au plus), Dupliquer ; **Annuler / Rétablir** (Ctrl+Z, Ctrl+Y, 100 étapes ; le glissement ou la saisie d'une position compte pour une étape) ; **Partir de…** reprend les repères d'un dégradé de la bibliothèque.
+- **Fiche** nom, groupe (complétion sur les groupes existants), étiquettes (complétion sur les étiquettes connues), préremplie depuis le dégradé dont on part et enregistrée avec lui ; la vider retire groupe et étiquettes.
+- **Boutons explicites** : *Enregistrer* (bibliothèque), *Enregistrer et appliquer*, *Appliquer à la carte*, *Annuler les modifications*.
+- `StopBar` déplacée dans `yacm_app/dialogs/stopbar.py` (toujours importable depuis `dialogs`) ; grille de couleurs réutilisable sans le clic droit « favoris ».
+- Tests : `tests/test_degrade_edition.py` (moteur), `tests/ui_editeur_degrade.py` (éditeur : hex hostile, historique, outils, clic sur la barre, Partir de…, fiche, nom déjà pris).
+
+## Bibliothèque de dégradés, lot 3 : la fenêtre (08/12)
+- **Une seule fenêtre, « Bibliothèque de dégradés »**, deux modes : *gestion* (Fichier › Avancé › Dégradés et couleurs…) et *choix* (en bas du menu de la pastille, **Bibliothèque de dégradés…** : *Utiliser ce dégradé* ou double-clic applique le dégradé). Onglets Dégradés et Couleurs (`yacm_app/dialogs/palettes_dialog.py`, `bibliotheque_degrades.py`).
+- **Onglet des dégradés** : grille de pastilles (même modèle virtualisé que la liste du sélecteur), recherche et filtres origine, groupe, étiquette, favoris ; détail du dégradé choisi ; sélection multiple (Ctrl/Maj, *Tout sélectionner*) pour supprimer, dupliquer ou exporter ; boutons Nouveau, Modifier, Dupliquer, Renommer, Supprimer, ★ Favori, Étiquettes… tous grisés avec leur raison quand c'est refusé ; 🔒 sur les dégradés du pack non modifiables.
+- **Import CSV** : la fenêtre de choix propose, pour les noms déjà pris, d'ajouter sous « (importé) », de remplacer le mien ou d'ignorer (valable pour tout le lot) ; le bilan compte les remplacés.
+- Essai avec 3 000 dégradés : ouverture et filtrage en quelques secondes, moins de 300 pastilles dessinées.
+- Reste : édition du groupe depuis l'interface (prévue avec la fiche du nouvel éditeur, lot 4).
+- Tests : `tests/ui_bibliotheque_degrades.py` ; `ui_palettes_gestion`, `ui_degrades_csv`, `ui_robustesse_palettes` adaptés.
+
+## Bibliothèque de dégradés, lot 2 : liste cherchable (08/12)
+- **Le menu plat des dégradés est remplacé** (il débordait de l'écran avec quelques dizaines d'entrées) par une liste avec champ de recherche dans le menu de la pastille (`yacm_app/liste_degrades.py`) : recherche sur le nom, le groupe et les étiquettes (accents et casse ignorés, tous les mots doivent correspondre), résultats à plat avec les favoris d'abord ; sans recherche, **Favoris** (★), **Récents** (8 derniers) puis les groupes, chacun dans son origine (pack, miens, fichier).
+- **Clavier** : on tape dès l'ouverture ; flèches, Page haut/bas et Entrée dans le champ ; la sélection s'arrête aux bords et ignore les titres.
+- **Clic droit** : ajouter aux favoris / retirer (tous les dégradés), Étiquettes… (tous : sur les miens elles sont écrites dans le fichier, sur ceux du pack ou du fichier elles restent privées), Modifier…, Renommer…, Supprimer… (les miens seulement).
+- **Fluidité** : modèle de liste dessinant les pastilles à la demande ; essai avec 3 000 dégradés (ouverture et recherche en quelques secondes au plus, moins de 250 pastilles dessinées).
+- Choisir un dégradé le met en tête des récents. `couleur_seule` n'affiche pas la liste.
+- Tests : `tests/ui_liste_degrades.py` ; `ui_degrades` adapté.
+
+## Bibliothèque de dégradés, lot 1 : données, recherche, nom unique (08/12)
+Premier lot du chantier « Bibliothèque de dégradés » (cahier du 08/12) : la base de données et les règles, avant les nouveaux écrans.
+- **Groupe et étiquettes** : un dégradé peut porter un `groupe` (une rubrique) et des `tags` (mots libres pour la recherche) ; nettoyés à la lecture (texte, 20 étiquettes de 40 caractères au plus, doublons sans tenir compte des accents ni de la casse), valeurs fausses signalées par le contrôleur de pack mais jamais bloquantes (`yacm_engine/recherche_palette.py`).
+- **Enregistrer ne perd plus rien** : remplacer un de mes dégradés gardait seulement nom et repères ; il conserve maintenant groupe, étiquettes, nuancier et ordre, et la copie du projet aussi (`save_degrade`, `copier_degrade_dans_projet`).
+- **Nom unique** : enregistrer ou renommer sous le nom d'un de mes dégradés (accents, casse et espaces ignorés) propose **Remplacer** (les cartes qui l'utilisent suivent), **Choisir un autre nom** ; le nom d'un dégradé du pack ou du fichier n'est jamais remplacé : on propose « … (perso) ». Fenêtre commune `yacm_app/dialogs/nom_pris.py`, utilisée par l'éditeur de dégradé, le renommage de la fenêtre Dégradés et couleurs et celui du menu de la pastille. Les dégradés déjà en double ne sont pas modifiés.
+- **Dupliquer** : « … (copie) », « … (copie 2) »… (plus de doublon de nom) et la copie garde groupe et étiquettes.
+- **Import CSV** : `importer_degrades(lus, conflit)` accepte « renommer » (défaut, « … (importé) »), « remplacer » ou « ignorer » pour les noms déjà pris ; un nom du pack est toujours renommé. Le bilan donne aussi le nombre de remplacés.
+- **Favoris, récents, étiquettes personnelles** : dans `config.json` (clé `palette_degrades`, jamais exportée), y compris des étiquettes que l'on ajoute à un dégradé du pack ou du fichier ; 500 favoris, 30 récents ; valeurs fausses ou démesurées ignorées ; annotations d'un dégradé supprimé oubliées, celles d'un dégradé simplement absent (deck fermé) conservées (`yacm_engine/annotations_palette.py`, `yacm_app/espace/annotations_degrades.py`).
+- **Recherche** : `chercher_degrades(requête)` (chaque mot dans le nom, le groupe ou une étiquette ; favoris d'abord), prête pour la liste du lot 2.
+- Audit rapide : une entrée qui n'est pas un objet faisait planter la liste des étiquettes (corrigé, test) ; un nom contenant `{n}` ou `{k}` ne perturbe pas les noms « (copie) » ; flux internes (résolution de conflit de calques) sans contrôle de nom.
+- Tests : `tests/test_recherche_palette.py` (moteur), `tests/ui_degrades_biblio.py` (espace de travail, valeurs hostiles, fenêtre « nom déjà pris »).
+
 ## Empreinte du code : fins de ligne indifférentes (07/12)
 - `confiance.code_hash` remplace `\r\n` par `\n` dans les fichiers texte avant de calculer l'empreinte (les binaires sont lus tels quels) : une extension ou un pack copié sous Windows (CRLF) et le même en LF ont la même empreinte. Corrige l'extension « Importeur XCF » qui n'était plus reconnue comme livrée avec le pack quand deux de ses fichiers avaient des fins de ligne différentes de celles du dépôt. L'empreinte du pack Warhammer Quest ne change pas ; une autorisation d'un pack tiers dont les fichiers étaient en CRLF devra être redonnée une fois.
 - Test : `tests/test_confiance.py`.
