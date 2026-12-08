@@ -18,7 +18,8 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from . import changement_format, collections_fichiers, migrations
+from . import changement_format, collections_fichiers, json_sur, migrations
+from .noms_portables import NOMS_RESERVES, chemin_admis
 
 SAFE_ID = re.compile(r"[A-Za-z0-9_\-]{1,64}")
 SAFE_VERSION = re.compile(r"[A-Za-z0-9_.+\-]{0,32}")
@@ -194,7 +195,7 @@ def pack_files(pack, embarque: str, cards: list[dict]) -> dict[str, Path]:
         for p in _files_under(base, "degrades"):
             if p.suffix == ".json":
                 try:
-                    if _cle_degrade(json.loads(p.read_text(encoding="utf-8"))) in utilises:
+                    if _cle_degrade(json_sur.loads(p.read_text(encoding="utf-8"))) in utilises:
                         add(p, base)
                 except Exception:
                     continue
@@ -203,7 +204,7 @@ def pack_files(pack, embarque: str, cards: list[dict]) -> dict[str, Path]:
 
 def _json_id(p: Path):
     try:
-        return json.loads(p.read_text(encoding="utf-8")).get("id")
+        return json_sur.loads(p.read_text(encoding="utf-8")).get("id")
     except Exception:
         return None
 
@@ -272,7 +273,7 @@ def format_de(path) -> int | None:
         with zipfile.ZipFile(path) as zf:
             if zf.getinfo(CONTENU).file_size > MAX_JSON:
                 return None
-            v = json.loads(zf.read(CONTENU).decode("utf-8")).get("format")
+            v = json_sur.loads(zf.read(CONTENU).decode("utf-8")).get("format")
         return v if isinstance(v, int) else None
     except Exception:
         return None
@@ -286,7 +287,7 @@ def read(path, pack=None) -> dict:
             try:
                 if zf.getinfo(CONTENU).file_size > MAX_JSON:
                     raise FichierInvalide(f"{path.name} : « {CONTENU} » démesuré")
-                data = json.loads(zf.read(CONTENU).decode("utf-8"))
+                data = json_sur.loads(zf.read(CONTENU).decode("utf-8"))
             except KeyError as exc:
                 raise FichierInvalide(f"{path.name} : « {CONTENU} » manquant") from exc
             except ValueError as exc:                          # JSON ou UTF-8 invalide
@@ -295,7 +296,7 @@ def read(path, pack=None) -> dict:
             raise FichierInvalide(f"{path.name} : contenu inattendu")
         return changement_format.adapter(_migrer(data, path.name), pack)
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json_sur.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
         raise FichierInvalide(f"{path.name} : fichier illisible ({exc})") from exc
     if isinstance(raw, dict) and isinstance(raw.get("format"), int):      # JSON brut d'une carte (ex. fichier édité à la main)
@@ -343,12 +344,13 @@ def extract_assets(path, dest, pack) -> list[str]:
         return added
     bases = [b for b in (pack.dir, pack.user) if b is not None]
     with zipfile.ZipFile(path) as zf:
+        check_zip_limits(zf)                                   # archive démesurée refusée avant de rien décompresser
         for info in zf.infolist():
             if info.is_dir() or not info.filename.startswith("pack/"):
                 continue
             rel = info.filename[len("pack/"):]
             parts = rel.split("/")
-            if parts[0] not in ("images", "polices", "degrades", collections_fichiers.DOSSIER_FICHIER) or ".." in parts:
+            if not chemin_admis(parts, ("images", "polices", "degrades", collections_fichiers.DOSSIER_FICHIER)):
                 continue
             data = zf.read(info)
             if any((b / rel).is_file() and (parts[0] == "images" or (b / rel).read_bytes() == data) for b in bases):
@@ -376,14 +378,12 @@ def cartes_dans(dossier) -> list[Path]:
     return sorted((p for p in d.iterdir() if p.is_file() and p.suffix.lower() in EXTS_CARTE), key=lambda p: p.name) if d.is_dir() else []
 
 
-NOMS_RESERVES = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}     # interdits sous Windows, même avec une extension
 LONGUEUR_NOM = 60
 
 
 def nom_sur(texte: str, repli: str = "carte", longueur: int = LONGUEUR_NOM) -> str:
     """Texte -> nom de fichier sûr (minuscules, a-z 0-9 et « _ », au plus `longueur` caractères, jamais un nom réservé de Windows).
     Un seul algorithme pour les decks, les cartes et les images (l'application et l'importeur l'utilisent tous deux)."""
-    import re
     import unicodedata
     t = unicodedata.normalize("NFKD", texte or "").encode("ascii", "ignore").decode()
     t = re.sub(r"[^A-Za-z0-9]+", "_", t).strip("_").lower()[:longueur].strip("_") or repli

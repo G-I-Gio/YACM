@@ -1,4 +1,4 @@
-"""Conflit de dégradé à l'ouverture d'un projet : détection (`~fichier`), trois résolutions, « plus tard », boîte de dialogue."""
+"""Conflit de dégradé à l'ouverture d'un projet : détection (`_jumeau_de`), trois résolutions, « plus tard », boîte de dialogue."""
 import json, os, sys, tempfile
 from pathlib import Path
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
@@ -11,8 +11,9 @@ from yacm_app.workspace import Workspace
 from yacm_engine import conflits_palettes
 
 # 1. module
-d = {"a": {"_origine": "USERDATA", "stops": [1]}, "a~fichier": {"_origine": "FICHIER", "stops": [2]}, "b~fichier": {"_origine": "FICHIER"}, "p": {"_origine": "DATA"}, "p~fichier": {"_origine": "FICHIER"}}
-assert [c["id"] for c in conflits_palettes.conflits(d)] == ["a"], "seul un dégradé à moi peut être en conflit (pas celui du pack, pas un orphelin)"
+d = {"a": {"_origine": "USERDATA", "stops": [1]}, "a~fichier": {"_origine": "FICHIER", "stops": [2], "_jumeau_de": "a"}, "b~fichier": {"_origine": "FICHIER", "_jumeau_de": "b"},
+     "p": {"_origine": "DATA"}, "p~fichier": {"_origine": "FICHIER", "_jumeau_de": "p"}, "c": {"_origine": "USERDATA"}, "c~fichier": {"_origine": "FICHIER"}}
+assert [c["id"] for c in conflits_palettes.conflits(d)] == ["a"], "seul un dégradé à moi peut être en conflit (pas celui du pack, pas un orphelin, pas un dégradé du fichier qui s'appelle vraiment « ~fichier »)"
 
 # 2. un projet dont la copie du dégradé diffère de la mienne
 S_MIEN = [{"pos": 0, "couleur": "#aa0000"}, {"pos": 1, "couleur": "#00aa00"}]

@@ -11,10 +11,13 @@ le modifier sur place (on le duplique). Un pack sans profils en fichier garde un
 Tout est lu avec tolérance : un fichier illisible ou sans section utilisable est signalé dans la liste d'erreurs et ignoré."""
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from pathlib import Path
 
-from . import droits_palettes, profils_pdf, section_export
+from . import json_sur
+from . import droits_palettes, fichiers, profils_pdf, section_export
 from .i18n import tr
 
 DOSSIER = "profils_pdf"
@@ -32,7 +35,7 @@ def _couches(pack) -> list[tuple[Path, str]]:
 def _lire(chemin: Path):
     if chemin.stat().st_size > MAX_OCTETS:
         raise ValueError(tr("fichier trop gros"))
-    return json.loads(chemin.read_text(encoding="utf-8"))
+    return json_sur.loads(chemin.read_text(encoding="utf-8"))
 
 
 def _contenu(p: dict) -> tuple:
@@ -46,44 +49,74 @@ def _lister(base: Path, origine: str, erreurs: list[str]) -> list[dict]:
             p = profils_pdf.profil(_lire(chemin), chemin.stem)
             if p is None:
                 raise ValueError(tr("aucune section utilisable"))
-            out.append({**p, "_origine": origine, "_chemin": str(chemin)})
+            out.append({**p, "_origine": origine, "_chemin": str(chemin), "_id_fichier": p["id"]})
         except (OSError, ValueError) as exc:
             erreurs.append(tr("Profil d'impression invalide {f} : {e}", f=chemin.name, e=exc))
     return out
 
 
+def _poser(res: dict[str, dict], p: dict, origine: str) -> None:
+    """Range `p` dans `res` : de même identifiant et de contenu différent qu'un profil déjà là, il prend un identifiant `…~perso` ou `…~fichier` (numéroté s'il est lui-même
+    déjà pris : aucun profil n'en écrase un autre), garde dans `_jumeau_de` l'identifiant d'origine, et un nom différent ; identique, il n'apparaît pas."""
+    ancien = res.get(p["id"])
+    if ancien is not None:
+        if _contenu(ancien) == _contenu(p):
+            return                                                    # identique : on garde la première origine
+        suffixe = SUFFIXES.get(origine, origine.lower())
+        origine_id, n = p["id"], 1
+        p["_jumeau_de"] = origine_id
+        p["id"] = f"{origine_id}~{suffixe}"
+        while p["id"] in res:
+            n += 1
+            p["id"] = f"{origine_id}~{suffixe}{n}"
+        if p["nom"] == ancien["nom"]:
+            p["nom"] = f'{p["nom"]} ({suffixe})'
+    res[p["id"]] = p
+
+
 def charger(pack) -> tuple[dict[str, dict], list[str]]:
-    """({identifiant: profil}, erreurs) de toutes les couches, triés par `ordre` puis `nom`. Chaque profil porte `_origine` et `_chemin` (vide pour l'implicite)."""
+    """({identifiant: profil}, erreurs) de toutes les couches, triés par `ordre` puis `nom`. Chaque profil porte `_origine` et `_chemin` (vide pour l'implicite) ; celui dont
+    l'identifiant a dû changer porte aussi `_jumeau_de` (l'identifiant d'origine), et chacun `_id_fichier` (l'identifiant écrit dans son fichier)."""
     res: dict[str, dict] = {}
     erreurs: list[str] = []
-    for base, origine in _couches(pack):
+    couches = _couches(pack)
+    if not any(o == "DATA" for _, o in couches):
+        res.update(_du_pack(pack))                                    # pas de dossier de pack : le profil implicite, s'il y en a un
+    for base, origine in couches:
         for p in _lister(base, origine, erreurs):
-            ancien = res.get(p["id"])
-            if ancien is not None:
-                if _contenu(ancien) == _contenu(p):
-                    continue                                          # identique : on garde la première origine
-                suffixe = SUFFIXES.get(origine, origine.lower())
-                p["id"] = f'{p["id"]}~{suffixe}'
-                if p["nom"] == ancien["nom"]:
-                    p["nom"] = f'{p["nom"]} ({suffixe})'
-            res[p["id"]] = p
-    if not any(p["_origine"] == "DATA" for p in res.values()):
-        res.update({i: p for i, p in _du_pack(pack).items() if i not in res})              # profil implicite « Défaut du pack »
-    return dict(sorted(res.items(), key=lambda kv: (kv[1]["ordre"], kv[1]["nom"].lower()))), erreurs
-
-
-SUFFIXE_FICHIER = "~fichier"                    # un profil du fichier qui porte l'identifiant d'un autre, avec un autre contenu, est rangé sous `<id>~fichier`
+            _poser(res, p, origine)
+        if origine == "DATA" and not any(p["_origine"] == "DATA" for p in res.values()):
+            res.update(_du_pack(pack))                                # profil implicite « Défaut du pack » : posé avant les couches suivantes, qu'un profil du
+    return dict(sorted(res.items(), key=lambda kv: (kv[1]["ordre"], kv[1]["nom"].lower()))), erreurs      # fichier de même identifiant ne peut donc pas masquer
 
 
 def conflits(biblio: dict) -> list[dict]:
-    """[{"id", "mien", "fichier"}] : les profils (du pack ou de l'utilisateur) dont le fichier ouvert porte une autre version. Rien n'est tranché ici."""
+    """[{"id", "mien", "fichier"}] : les profils (du pack ou de l'utilisateur) dont le fichier ouvert porte une autre version. Rien n'est tranché ici.
+    Un profil du fichier est « l'autre version » d'un des miens seulement si `charger` l'a rangé comme son jumeau (`_jumeau_de`) : son identifiant seul n'en décide pas."""
     out = []
-    for cle, fichier in biblio.items():
-        base = cle[:-len(SUFFIXE_FICHIER)] if cle.endswith(SUFFIXE_FICHIER) else None
+    for fichier in biblio.values():
+        base = fichier.get("_jumeau_de")
         mien = biblio.get(base) if base else None
         if mien and mien.get("_origine") in ("DATA", "USERDATA") and fichier.get("_origine") == "FICHIER":
             out.append({"id": base, "mien": mien, "fichier": fichier})
     return out
+
+
+_NOM_SIMPLE = re.compile(r"[A-Za-z0-9_~-]{1,80}")
+
+
+def nom_de_fichier(ident: str, deja: set[str]) -> str:
+    """Nom (sans extension) sous lequel ranger un profil dont on ne maîtrise pas l'identifiant (deck reçu) : l'identifiant lui-même s'il fait un nom de fichier sûr sur tous les
+    systèmes, sinon un nom dérivé (lettres et chiffres, plus une empreinte de l'identifiant). Jamais deux noms égaux à la casse près (Windows et macOS ne les distinguent pas) :
+    `deja` (noms en minuscules déjà pris, mis à jour ici) le garantit. L'identifiant, lui, reste écrit dans le fichier."""
+    simple = _NOM_SIMPLE.fullmatch(ident) and ident.split("~")[0].lower() not in fichiers.NOMS_RESERVES
+    nom = ident if simple else f"{fichiers.nom_sur(ident, 'profil', 40)}-{hashlib.sha1(ident.encode('utf-8', 'surrogatepass')).hexdigest()[:8]}"
+    base, n = nom, 1
+    while nom.lower() in deja:
+        n += 1
+        nom = f"{base}-{n}"
+    deja.add(nom.lower())
+    return nom
 
 
 def vers_fichier(p: dict) -> dict:

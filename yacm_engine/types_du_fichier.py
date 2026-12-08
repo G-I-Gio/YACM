@@ -11,6 +11,7 @@ import time
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from . import json_sur
 from . import collections_auteur as ca
 from . import collections_pack as cp
 from . import fichiers
@@ -39,7 +40,7 @@ def _entrees_du_fichier(zf: zipfile.ZipFile, pack, cid: str) -> list[dict]:
     if nom not in zf.namelist():
         return []
     entrees = []
-    for e in json.loads(zf.read(nom).decode("utf-8")).get("entrees", []):
+    for e in json_sur.loads(zf.read(nom).decode("utf-8")).get("entrees", []):
         rel = e.get("image")
         if rel and not _image_de_collection(rel, cid):                  # un chemin qui sort du dossier de la collection n'est jamais suivi
             e = {k: v for k, v in e.items() if k != "image"}
@@ -60,13 +61,13 @@ def _recreer_collections(zf: zipfile.ZipFile, pack, type_json: dict) -> None:
     for cid in sorted(_collections_lues(type_json) - set(pack.collections_def)):
         nom = f"pack/{cp.DOSSIER}/{cid}.json"
         if nom in zf.namelist() and ca.modifiable(pack):
-            definition = json.loads(zf.read(nom).decode("utf-8"))
+            definition = json_sur.loads(zf.read(nom).decode("utf-8"))
             definition["entrees"] = list(definition.get("entrees") or []) + _entrees_du_fichier(zf, pack, cid)
             ca._ecrire(pack, cid, definition)
 
 
 def _archive(zf: zipfile.ZipFile, pack, tid: str, dest: Path) -> Path:
-    t = json.loads(zf.read(f"pack/types/{tid}.json").decode("utf-8"))
+    t = json_sur.loads(zf.read(f"pack/types/{tid}.json").decode("utf-8"))
     chemin = dest / f"{tid}{tp.EXT_TYPE}"
     manifeste = {"format": FORMAT_TYPE, "id": tid, "nom": t.get("nom", tid), "pack": pack.id, "pack_version": pack.manifest.get("version", ""),
                  "exporte": time.strftime("%Y-%m-%d %H:%M")}
@@ -75,7 +76,7 @@ def _archive(zf: zipfile.ZipFile, pack, tid: str, dest: Path) -> Path:
         out.writestr("type/type.json", json.dumps(t, ensure_ascii=False, indent=2))
         for n in zf.namelist():
             rel = n[len("pack/"):] if n.startswith("pack/") else ""
-            if rel.startswith("styles/") and rel.endswith(".json") and json.loads(zf.read(n).decode("utf-8")).get("type") == tid:
+            if rel.startswith("styles/") and rel.endswith(".json") and json_sur.loads(zf.read(n).decode("utf-8")).get("type") == tid:
                 out.writestr("type/" + rel, zf.read(n))
             elif rel.startswith(ENTRANTS) and not rel.endswith("/") and not rel[rel.index("/") + 1:].startswith(COLLECTIONS_PLUS) and not (Path(pack.dir) / rel).is_file():
                 out.writestr("type/" + rel, zf.read(n))
@@ -87,5 +88,5 @@ def importer_types(path, pack, ids: list[str]) -> list[str]:
     with zipfile.ZipFile(path) as zf, tempfile.TemporaryDirectory() as tmp:
         fichiers.check_zip_limits(zf)                                   # archive démesurée refusée avant de rien lire
         for tid in ids:
-            _recreer_collections(zf, pack, json.loads(zf.read(f"pack/types/{tid}.json").decode("utf-8")))
+            _recreer_collections(zf, pack, json_sur.loads(zf.read(f"pack/types/{tid}.json").decode("utf-8")))
         return [tp.importer(pack, _archive(zf, pack, tid, Path(tmp))) for tid in ids]

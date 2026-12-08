@@ -9,6 +9,8 @@ import shutil
 import time
 from pathlib import Path
 
+from .. import json_sur
+
 
 IMG_EXTS = (".png", ".webp", ".jpg", ".jpeg", ".bmp")
 
@@ -125,7 +127,7 @@ def rapatrier_images(pack, obj, dest: Path) -> list[str]:
 
 # --------------------------------------------------------------------------- modifier le modèle (mode éditeur)
 def _lire(chemin: Path) -> dict:
-    return json.loads(chemin.read_text(encoding="utf-8"))
+    return json_sur.loads(chemin.read_text(encoding="utf-8"))
 
 
 def _nom_image_libre(dossier: Path, base: str) -> str:

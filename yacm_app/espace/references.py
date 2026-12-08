@@ -66,7 +66,7 @@ class ReferencesMixin:
         c = next((x for x in self.conflits_degrades() if x["id"] == did), None)
         if c is None or choix not in conflits_palettes.CHOIX:
             return
-        copie = self.project / "ressources" / "degrades" / f"{did}.json" if self.project else None
+        copie = Path(c["fichier"]["_chemin"]) if self.project and c["fichier"].get("_chemin") else None            # le fichier du projet lui-même (son nom n'est pas forcément l'identifiant)
         if choix == "miens":
             if copie:
                 copie.unlink(missing_ok=True)

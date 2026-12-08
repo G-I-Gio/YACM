@@ -11,6 +11,7 @@ import json
 import zipfile
 from pathlib import Path
 
+from . import json_sur
 from . import collections_edition as ce, collections_pack as cp, fichiers
 from .i18n import tr
 
@@ -43,7 +44,7 @@ def exporter(pack, cid: str, chemin) -> Path:
 def _lire(zf: zipfile.ZipFile, pack) -> dict:
     fichiers.check_zip_limits(zf)
     try:
-        brut = json.loads(zf.read(CONTENU))
+        brut = json_sur.loads(zf.read(CONTENU))
     except (KeyError, ValueError) as exc:
         raise ValueError(tr("ce fichier n'est pas une collection YACM exportée")) from exc
     if not isinstance(brut, dict) or brut.get("format") != FORMAT:

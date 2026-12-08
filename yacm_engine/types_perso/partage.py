@@ -9,6 +9,7 @@ import time
 import zipfile
 from pathlib import Path
 
+from .. import json_sur
 from .archive import FORMAT_TYPE, verifier_archive
 from .fichiers import _ecrire, _identifiant_libre, _lire, dossier_de, racine
 
@@ -67,7 +68,7 @@ def _extraire(z, noms: list, tmp: Path, ancien: str, nid: str, fiche: dict) -> N
             dest.write_bytes(brut)
             continue
         try:
-            obj = _remplacer(json.loads(brut.decode("utf-8")), ancien, nid)
+            obj = _remplacer(json_sur.loads(brut.decode("utf-8")), ancien, nid)
         except ValueError as exc:
             raise ValueError(f"{n} illisible") from exc
         if rel == "type.json":

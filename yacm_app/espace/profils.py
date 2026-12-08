@@ -46,7 +46,8 @@ class ProfilsMixin:
         if not mien and not self.peut_ajouter_profil_pdf():
             raise PermissionError(tr("Ce pack ne permet pas de créer ses propres profils d'impression."))
         chemin = Path(existant["_chemin"]) if mien and existant else self._dossier_profils() / f"{self._id_profil_libre(nom)}.json"
-        p = profils_pdf.profil({"id": chemin.stem, "nom": nom, "ordre": ordre, "sections": sections}, chemin.stem)
+        ident = existant["_id_fichier"] if mien and existant and existant.get("_id_fichier") else chemin.stem            # l'identifiant écrit dans le fichier ne change pas
+        p = profils_pdf.profil({"id": ident, "nom": nom, "ordre": ordre, "sections": sections}, chemin.stem)
         if p is None:
             raise ValueError(tr("Aucun réglage à enregistrer dans ce profil."))
         write_json(chemin, {k: p[k] for k in ("id", "nom", "genre", "ordre", "sections")})
@@ -120,8 +121,9 @@ class ProfilsMixin:
         memo = deck.get("impression")
         if not isinstance(memo, dict) or "profils" not in memo:
             return deck
+        pris: set[str] = set()
         for ident, p in profils_pdf.embarques(memo["profils"]).items():
-            write_json(Path(dossier) / "ressources" / bib.DOSSIER / f"{ident}.json", {k: p[k] for k in ("id", "nom", "ordre", "sections")})
+            write_json(Path(dossier) / "ressources" / bib.DOSSIER / f"{bib.nom_de_fichier(ident, pris)}.json", {k: p[k] for k in ("id", "nom", "ordre", "sections")})
         return {**deck, "impression": {k: v for k, v in memo.items() if k != "profils"}}
 
     # ------------------------------------------------------------------ conflits à l'ouverture d'un deck

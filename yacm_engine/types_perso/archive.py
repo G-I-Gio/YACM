@@ -1,10 +1,10 @@
 """Contrôle des archives `.yacmtype` (partage d'un type personnel) : tout est vérifié avant la moindre écriture sur le disque."""
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
+from .. import json_sur
 from .fichiers import IMG_EXTS
 
 
@@ -31,7 +31,7 @@ def _fichiers_du_type(infos) -> list:
 
 def _lire_json(z, nom: str, erreur: str):
     try:
-        return json.loads(z.read(nom).decode("utf-8"))
+        return json_sur.loads(z.read(nom).decode("utf-8"))
     except (KeyError, ValueError) as exc:
         raise ValueError(erreur) from exc
 

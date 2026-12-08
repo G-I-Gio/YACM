@@ -240,7 +240,7 @@ class Pack(LanguesPack, CollectionsMixin):
     def _load_dir(self, sub: str, label: str, with_user: bool = False, distinct: bool = False) -> dict:
         """Fichiers JSON d'un sous-dossier du pack (puis de celui de l'utilisateur, qui les remplace), triés par `ordre`, `nom`.
         `distinct` (dégradés) : un ajout de l'utilisateur ou d'un fichier ne remplace jamais une entrée du pack ; s'il porte le même identifiant avec un
-        autre contenu, il garde sa place à part (identifiant `…~perso` ou `…~fichier`, nom suivi de « (perso) » ou « (fichier) »)."""
+        autre contenu, il garde sa place à part (identifiant `…~userdata` ou `…~fichier`, nom suivi de « (perso) » ou « (fichier) »)."""
         res: dict[str, dict] = {}
         for base, origin in [(self.dir, "DATA"), (self.user, "USERDATA")] + [(l, "FICHIER") for l in reversed(self.layers)]:
             if base is None or (origin != "DATA" and not with_user):
@@ -252,12 +252,9 @@ class Pack(LanguesPack, CollectionsMixin):
                     obj["_origine"] = origin
                     obj["_chemin"] = str(p)
                     if distinct and obj["id"] in res:
-                        ancien = res[obj["id"]]
-                        if (ancien.get("nom"), ancien.get("stops"), ancien.get("couleur")) == (obj.get("nom"), obj.get("stops"), obj.get("couleur")):
+                        if entrees_palette.identique(res[obj["id"]], obj):
                             continue                                  # identique : on garde la première origine
-                        obj["id"] = f'{obj["id"]}~{origin.lower() if origin != "FICHIER" else "fichier"}'
-                        if obj.get("nom") == ancien.get("nom"):
-                            obj["nom"] = f'{obj.get("nom", p.stem)} ({"perso" if origin == "USERDATA" else "fichier"})'
+                        entrees_palette.mettre_a_part(res, obj, origin, p.stem)
                     res[obj["id"]] = obj
                 except Exception as exc:
                     self.errors.append(tr("{l} invalide {f} : {e}", l=label, f=p.name, e=exc))

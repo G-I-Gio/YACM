@@ -10,12 +10,36 @@ from .i18n import tr
 _COULEUR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
 
+MAX_ID = 120
+
+
 def id_sur(ident, repli: str) -> str:
     """L'identifiant d'une entrée : celui du fichier s'il est un simple nom (texte, sans séparateur de chemin ni `..`), sinon le nom du fichier.
-    Un identifiant sert à fabriquer des chemins (copie dans un projet, suppression) : il ne doit jamais en sortir."""
-    if isinstance(ident, str) and ident.strip() and not any(c in ident for c in "/\\\0") and ".." not in ident and ident.strip() not in (".", "~"):
+    Un identifiant sert à fabriquer des chemins (copie dans un projet, suppression) : il ne doit jamais en sortir. Pas de caractère de contrôle, ni plus de 120 caractères."""
+    if (isinstance(ident, str) and ident.strip() and len(ident) <= MAX_ID and not any(c in ident for c in "/\\") and ".." not in ident
+            and not any(ord(c) < 32 for c in ident) and ident.strip() not in (".", "~")):
         return ident
     return repli
+
+
+def identique(ancien: dict, obj: dict) -> bool:
+    """Deux entrées (dégradé, couleur nommée) de même identifiant sont-elles la même ? (nom, repères, couleur)"""
+    return (ancien.get("nom"), ancien.get("stops"), ancien.get("couleur")) == (obj.get("nom"), obj.get("stops"), obj.get("couleur"))
+
+
+def mettre_a_part(res: dict, obj: dict, origin: str, stem: str) -> None:
+    """`obj` porte l'identifiant d'une entrée déjà dans `res`, avec un autre contenu : il prend `<id>~userdata` ou `<id>~fichier` (numéroté s'il est lui-même pris : aucune entrée
+    n'en écrase une autre), garde l'identifiant d'origine dans `_jumeau_de` (c'est ce signe, non la forme de l'identifiant, qui désigne un conflit) et un nom suivi de
+    « (perso) » ou « (fichier) »."""
+    ancien, base, n = res[obj["id"]], obj["id"], 1
+    suffixe = "fichier" if origin == "FICHIER" else origin.lower()
+    obj["_jumeau_de"] = base
+    obj["id"] = f"{base}~{suffixe}"
+    while obj["id"] in res:
+        n += 1
+        obj["id"] = f"{base}~{suffixe}{n}"
+    if obj.get("nom") == ancien.get("nom"):
+        obj["nom"] = f'{obj.get("nom", stem)} ({"perso" if origin == "USERDATA" else "fichier"})'
 
 
 def cle_tri(e: dict) -> tuple:
