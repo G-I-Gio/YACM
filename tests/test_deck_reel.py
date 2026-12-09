@@ -14,7 +14,7 @@ import verifier_installation as vi
 from yacm_engine.draw import families
 
 if "Arial Black" not in families():                  # les références ont été rendues avec Arial Black (pastilles d'or)
-    print("OK (ignoré : police Arial Black absente de cette machine)"); raise SystemExit(0)
+    print("IGNORÉ : police Arial Black absente de cette machine"); raise SystemExit(77)          # 77 = ignoré (voir tests/run_all.py)
 
 n = 0
 for i, (nom, img, avert) in enumerate(vi.rendre_deck()):

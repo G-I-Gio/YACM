@@ -1119,6 +1119,16 @@ Tests : `tests/ui_couleurs_nommees.py` (nouveau), `tests/ui_degrades.py` adapté
 - Cliquet qualité : base réécrite pour les deux garde-fous `except Exception` aux frontières des rappels.
 - Test : `tests/ui_robustesse_palettes.py`.
 
+## Dépendances déclarées, version du pack, tests ignorés (09/12)
+
+Un audit indépendant a relevé trois points : NumPy utilisé sans être déclaré, la version du pack inchangée malgré un rendu différent, un test pouvant être ignoré sans que le bilan le dise.
+- L'application n'a jamais eu besoin que de PySide6. Mais `tests/test_pastille_or.py` importait NumPy : sur une installation propre (PySide6 seul), la suite de tests échouait. Le test s'en passe désormais (lecture des pixels via Qt).
+- Les outils `tools/recadrer_images_pack.py` (Pillow, NumPy) et `tools/alleger_deck.py` (Pillow) ont leurs dépendances dans le nouveau `requirements-dev.txt`, et s'arrêtent sur un message clair si elles manquent au lieu d'une trace d'erreur.
+- Nouveau garde-fou `tests/test_dependances.py` : tout import tiers hors `tools/` doit figurer dans `requirements.txt`, ceux de `tools/` dans `requirements-dev.txt`.
+- Le pack Warhammer Quest passe en **0.3.41** : la pastille d'or change l'aspect des cartes, et deux installations de même version doivent donner les mêmes PNG. La règle est écrite dans `docs/contribuer/publier-une-version.md`.
+- Un test qui ne peut pas s'exécuter (police Arial Black absente) n'est plus compté « réussi » : il sort avec le code 77, `tests/run_all.py` l'affiche « IGNORÉ » et le liste dans le bilan. Concerne `test_pastille_or.py` et `test_deck_reel.py`.
+- `test_pastille_or.py` vérifie désormais aussi le rendu avec la police de secours (police introuvable) : trois lignes sans chevauchement, centrées, dans la pièce, avec et sans paliers. Seules les mesures sur les calques d'origine dépendent d'Arial Black.
+
 ## Pastille d'or : la valeur reprend le tracé d'origine (09/12)
 La valeur de la pastille d'or (cartes d'équipement et de trésor, pièces des monstres) est maintenant dessinée comme dans les XCF d'origine. Mesuré sur les calques « valeur d'or » des XCF : Arial Black **sans gras artificiel**, **interlettrage serré** (−4 px pour les valeurs longues) et une **taille par palier** selon la longueur de la valeur, au lieu d'une seule taille réduite jusqu'à 112 px de large (d'où un « 100/200 » petit et espacé, un VAUT et un OR plus lourds que l'original).
 - **Paliers** (nouvelle entrée `paliers` des nœuds `piece_or` et `pieces_monstres`, une ligne par palier : longueur maximale, taille de la valeur, interlettrage, positions de VAUT, de la valeur et de OR) : jusqu'à 3 caractères (« 100 ») 50 px ; 4 ou 5 (« 40/20 ») 50 px, interlettrage −1 ; 6 ou 7 (« 300/100 ») 39 px, −4 ; 8 (« 1000/400 ») 32 px, −4. Au-delà, la valeur rapetisse pour tenir dans la pièce (`largeur_max`, 145 px au lieu de 112). Le texte est centré sur son encre, comme le calque d'origine.

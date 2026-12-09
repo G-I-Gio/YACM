@@ -17,7 +17,7 @@ Vos données sont dans `USERDATA/` (projets, exports, styles, configuration).
 - Historique des versions : `CHANGELOG.md`.
 
 ## Pour les développeurs
-Tests : `python tests/run_all.py`. Voir `docs/contribuer/` (architecture, règles, publication).
+Tests : `python tests/run_all.py` (PySide6 seul suffit). Les outils du dossier `tools/` (recadrage d'images, allègement de deck) demandent aussi Pillow et NumPy : `pip install -r requirements-dev.txt`. Voir `docs/contribuer/` (architecture, règles, publication).
 
 ## Licence et mentions
 Code sous licence **MIT** (`LICENSE`). Le contenu du pack d'exemple `PACKS/warhammer_quest/` (images, polices, textes) n'est pas sous licence MIT. YACM est un projet de fans, sans lien avec Games Workshop : voir `MENTIONS.md` (mentions légales, procédure de retrait).

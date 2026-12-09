@@ -2,7 +2,7 @@
   "id": "warhammer_quest",
   "nom": "Warhammer Quest (1995)",
   "description": "Cartes de trésor, d'équipement et d'événement du jeu de plateau Warhammer Quest (1995).",
-  "version": "0.3.40",
+  "version": "0.3.41",
   "langues": [
     {
       "code": "en",

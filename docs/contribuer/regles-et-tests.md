@@ -33,7 +33,7 @@ Ce qui dépasse déjà est listé dans `tests/qualite_base.json` avec sa valeur 
 - **Tout texte visible passe par `tr("…")`** ; `tests/test_langues.py` refuse les nouveaux textes hors `tr()`.
 
 ## Tests
-- Un test est un script autonome : `tests/test_*.py` (moteur, données) ou `tests/ui_*.py` (fenêtre hors écran). Il affiche `OK …` et échoue par `assert`.
+- Un test est un script autonome : `tests/test_*.py` (moteur, données) ou `tests/ui_*.py` (fenêtre hors écran). Il affiche `OK …` et échoue par `assert`. S'il dépend de quelque chose d'absent de la machine (une police, par exemple), il se termine par `raise SystemExit(77)` : `run_all.py` l'affiche « IGNORÉ » et le signale dans le bilan, au lieu de le compter réussi.
 - Lancez la suite entière : `python tests/run_all.py` (environ quatre minutes). **Jamais deux fois en même temps** : les dossiers temporaires sont partagés.
 - Les comparaisons de rendu de la V3.6 (`p1_compare.py`, `p4_compare.py`) doivent rester vertes : un changement de rendu doit être voulu et neutralisé dans ces comparaisons.
 - `python tests/test_documentation.py` vérifie la documentation : en-têtes, liens, images, et libellés cités présents dans l'application.

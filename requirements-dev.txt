@@ -1,0 +1,5 @@
+# Outils de développement (dossier tools/), inutiles pour lancer YACM ni pour ses tests :
+# recadrer_images_pack.py (Pillow, NumPy) et alleger_deck.py (Pillow).
+-r requirements.txt
+Pillow>=10
+numpy>=1.26

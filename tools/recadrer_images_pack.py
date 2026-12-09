@@ -9,8 +9,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageDraw
+try:
+    import numpy as np
+    from PIL import Image, ImageDraw
+except ImportError as exc:                           # outil de développement : dépendances dans requirements-dev.txt
+    raise SystemExit(f"Dépendance manquante ({exc.name}) : pip install -r requirements-dev.txt")
 
 ANCIEN, NOUVEAU = (768, 1152), (780, 1230)
 SX, SY = NOUVEAU[0] / ANCIEN[0], NOUVEAU[1] / ANCIEN[1]

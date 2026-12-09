@@ -11,6 +11,14 @@ def _longueur(carte) -> int:
     return sum(len(str(v)) for v in (carte.get("valeurs") or {}).values())
 
 
+def _pil():
+    try:
+        from PIL import Image
+    except ImportError:                                 # outil de développement : dépendances dans requirements-dev.txt
+        raise SystemExit("Dépendance manquante (PIL) : pip install -r requirements-dev.txt")
+    return Image
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("sortie")
@@ -18,7 +26,7 @@ def main() -> int:
     ap.add_argument("--par-deck", type=int, default=2)
     ap.add_argument("--cote-max", type=int, default=160)
     a = ap.parse_args()
-    from PIL import Image
+    Image = _pil()
     cartes, ressources, base = {}, {}, None
     for src in a.sources:
         with zipfile.ZipFile(src) as z:

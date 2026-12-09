@@ -13,7 +13,8 @@ version_logiciel: 20261128-2018
 ## Étapes
 1. **Tests** : `python tests/run_all.py` entièrement vert, et `python tools/qualite.py` indique « cliquet respecté ».
 2. **Journal** : une entrée par lot dans `CHANGELOG.md` ; `BILAN_ETAT.md` si l'état du projet change.
-3. **Extension modifiée** : après toute modification d'un fichier d'une extension livrée avec un pack, recalculez son empreinte : `python tools/extension_hash.py PACKS/<pack>/extensions/<id> --ecrire`, et incrémentez les versions. `tests/test_extensions.py` le rappelle.
+3. **Version du pack** : tout changement qui modifie l'aspect des cartes d'un pack livré (mise en page, police, interlettrage, image, couleur) incrémente `version` dans son `pack.json` : deux installations de même version doivent produire les mêmes PNG. (`historique_format` garde, lui, la version où le format a changé.)
+3b. **Extension modifiée** : après toute modification d'un fichier d'une extension livrée avec un pack, recalculez son empreinte : `python tools/extension_hash.py PACKS/<pack>/extensions/<id> --ecrire`, et incrémentez les versions. `tests/test_extensions.py` le rappelle.
 4. **Copie propre** : travaillez sur une copie du dépôt, sans `USERDATA`, sans dossiers `__pycache__` ni `.pytest_cache`.
 5. **Version** : `python tools/horodater.py <copie>` écrit l'heure de Paris (`AAAAMMJJ-HHMM`) dans `VERSION`.
 6. **Archive** : lancez `CREER_RELEASE.bat` (menu). Les options **USER** et **DEV** écrivent `RELEASES\YACM_<VERSION>_USER.zip` ou `_DEV.zip`, avec un dossier `YACM` à la racine. La release USER omet `ref_v36`, `tests/` et les outils de migration V3.6 ; la DEV garde tout. Le dossier `exemples/` (pack d'exemple, données du test d'installation) est dans les deux.
