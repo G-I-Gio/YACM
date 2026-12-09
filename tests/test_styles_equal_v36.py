@@ -38,6 +38,10 @@ for _t in pack.types:                       # écart voulu (P6.I6) : le bas suit
     if "bas" in pack.types[_t]["graphe"]:
         pack.types[_t]["graphe"]["bas"]["entrees"].update(suit_actif=False, deux_lignes_auto=False)
 pack.types["evenement"]["graphe"]["bas"]["entrees"]["taille_max"] = 46      # écart voulu (P6.I6b) : le pied prend la plus grande taille possible ; la V3.6 plafonne à 46
+for _t in pack.types.values():                  # écart voulu (pastille d'or) : valeur à taille et interlettrage par palier, comme les XCF d'origine ; la V3.6 la réduit seule jusqu'à 112 px
+    for _n in _t["graphe"].values():
+        if _n.get("noeud") in ("piece_or", "pieces_monstres"):
+            _n.setdefault("entrees", {}).update(largeur_max=112, paliers=[])
 draw.COUNT_DESCENDERS = False      # la V3.6 ignore les jambages : on désactive la correction pour comparer (après le chargement : le pack la réinitialise)
 def _masque(img):
     from PySide6.QtCore import QRect

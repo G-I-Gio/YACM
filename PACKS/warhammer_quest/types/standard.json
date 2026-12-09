@@ -36,29 +36,6 @@
     },
     "pastille": {
       "noeud": "piece_or",
-      "entrees": {
-        "police": "Arial Black",
-        "police_secours": "Arial",
-        "etirement_secours": 118,
-        "largeur_max": 112,
-        "lignes": [
-          [
-            "VAUT",
-            55,
-            35
-          ],
-          [
-            null,
-            93,
-            50
-          ],
-          [
-            "OR",
-            121,
-            35
-          ]
-        ]
-      },
       "etat": "option",
       "ui": {
         "section": "Pastille d'or",

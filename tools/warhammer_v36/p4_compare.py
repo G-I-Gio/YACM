@@ -39,6 +39,10 @@ pack.manifest["defauts"]["interligne_auto"] = False      # écart voulu (P6.F3) 
 pack.manifest["defauts"].pop("marge", None)                  # écart voulu (P6.I5b) : marge des cartes, absente de la V3.6
 for _s in pack.styles.values():
     _s.pop("marge", None)
+for _t in pack.types.values():                  # écart voulu (pastille d'or) : valeur à taille et interlettrage par palier, comme les XCF d'origine ; la V3.6 la réduit seule jusqu'à 112 px
+    for _n in _t["graphe"].values():
+        if _n.get("noeud") in ("piece_or", "pieces_monstres"):
+            _n.setdefault("entrees", {}).update(largeur_max=112, paliers=[])
 draw.COUNT_DESCENDERS = False      # la V3.6 ignore les jambages (après le chargement du pack, qui lit son réglage)
 
 STATS = dict(pv="3", mouvement="4", combat="3", tir="-", force="3", endurance="4", initiative="2", attaques="1", armure="1", dommages="2")
