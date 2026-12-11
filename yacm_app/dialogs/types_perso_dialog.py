@@ -7,6 +7,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout
 
 from yacm_engine.i18n import dname, tr
+from ..confirmations import confirmer
 from ..erreurs import afficher_erreur
 
 
@@ -164,9 +165,9 @@ class TypesPersoDialog(QDialog):
         i = self._cur()
         if i is None:
             return
-        if QMessageBox.question(self, tr("Supprimer un type"),
-                                tr("Supprimer « {n} » et ses variantes ? Les cartes qui l'utilisent ne sont pas effacées : elles s'ouvriront avec le type d'origine "
-                                   "si celui-ci existe.", n=i["nom"])) != QMessageBox.Yes:
+        if not confirmer(self, tr("Supprimer un type"),
+                         tr("Supprimer « {n} » et ses variantes ? Les cartes qui l'utilisent ne sont pas effacées : elles s'ouvriront avec le type d'origine "
+                            "si celui-ci existe.", n=i["nom"])):
             return
         try:
             self.data.supprimer_type_perso(i["id"])

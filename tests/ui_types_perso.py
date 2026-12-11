@@ -117,7 +117,7 @@ from PySide6.QtWidgets import QDialog
 
 def biblio(recette, reponses):
     class Faux:
-        def __init__(self, recettes, parent=None, contexte=None):
+        def __init__(self, recettes, parent=None, contexte=None, data=None):
             assert {"texte_riche", "texte_libre", "pastille", "rectangle", "image_fixe"} <= set(recettes)
             self.recette, self.reponses = recette, reponses
         def exec(self):

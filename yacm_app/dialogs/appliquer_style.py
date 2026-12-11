@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QRadioButton, QVBoxLayout
 
 from yacm_engine.i18n import dname, tr
+from ..couleurs_ui import AVERTISSEMENT
 
 from ..workspace import CATEGORIES
 
@@ -42,7 +43,7 @@ class ApplyStyleDialog(QDialog):
         lay.addWidget(info)
         self.warn = QLabel()
         self.warn.setWordWrap(True)
-        self.warn.setStyleSheet("color:#f0a25a;")
+        self.warn.setStyleSheet(f"color:{AVERTISSEMENT};")
         lay.addWidget(self.warn)
         lay.addSpacing(6)
         diffs = data.style_diff(card, origin.get("id"))
@@ -57,7 +58,7 @@ class ApplyStyleDialog(QDialog):
             r.addWidget(chk)
             if diffs.get(cid):
                 w = QLabel()
-                w.setStyleSheet("color:#f0a25a;")
+                w.setStyleSheet(f"color:{AVERTISSEMENT};")
                 w.setToolTip(tr("Modifiés dans cette carte :") + "\n• " + "\n• ".join(data.path_label(card.get("type"), p) for p in diffs[cid]))
                 self._warn_labels[cid] = w
                 r.addWidget(w)

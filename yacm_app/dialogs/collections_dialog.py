@@ -10,6 +10,7 @@ from yacm_engine import collections_auteur as ca
 from yacm_engine import collections_edition as ce
 from yacm_engine import collections_pack as cp
 from yacm_engine.i18n import tr
+from ..confirmations import confirmer
 
 from ..choix_collection import valeurs_utilisees
 from .collection_auteur_dialog import CollectionAuteurDialog
@@ -154,7 +155,7 @@ class CollectionsDialog(QDialog):
     def _entrees(self) -> None:
         cid = self._cid()
         if cid:
-            CollectionDialog(self.pack, cid, self, utilisees=self._utilisees).exec()
+            CollectionDialog(self.pack, cid, self, utilisees=self._utilisees, data=self.win.data).exec()
             self._remplir()
 
     def _utilisees(self) -> set:
@@ -199,8 +200,8 @@ class CollectionsDialog(QDialog):
         cid = self._cid()
         if not cid:
             return
-        rep = QMessageBox.question(self, self.windowTitle(), tr("Supprimer la collection « {n} » du pack ? Les entrées que l'utilisateur y a ajoutées restent sur son disque.", n=self.pack.collection(cid)["nom"]))
-        if rep == QMessageBox.Yes and self._faire(lambda: ca.supprimer_collection(self.pack, cid)):
+        rep = confirmer(self, self.windowTitle(), tr("Supprimer la collection « {n} » du pack ? Les entrées que l'utilisateur y a ajoutées restent sur son disque.", n=self.pack.collection(cid)["nom"]))
+        if rep and self._faire(lambda: ca.supprimer_collection(self.pack, cid)):
             self._remplir()
 
     def modifiee(self) -> bool:

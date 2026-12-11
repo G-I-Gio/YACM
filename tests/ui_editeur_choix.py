@@ -16,7 +16,7 @@ u = Path(tempfile.mkdtemp())
 try:
     pk = Pack(ROOT / "PACKS" / "warhammer_quest", user=u)
     nid = tp.dupliquer(pk, "equipement", "Editeur choix", "editeur_choix")
-    d = BibliothequeDialog(rc.charger(pk))
+    d = BibliothequeDialog(rc.charger(pk), None, None, object())            # `data` : seulement transmis à la bibliothèque d'images, remplacée plus bas
 
     def choisir(rid):
         for i in range(d.arbre.topLevelItemCount()):
@@ -57,11 +57,15 @@ try:
     png = []
     for n, coul in (("a", "#ff0000"), ("b", "#00ff00")):
         im = QImage(30, 30, QImage.Format_ARGB32); im.fill(QColor(coul)); f = u / f"{n}.png"; im.save(str(f)); png.append(str(f))
-    QFileDialog.getOpenFileNames = staticmethod(lambda *_a, **_k: (png, ""))
+    import yacm_app.dialogs.bibliotheque_styles as bs
+    appels = []
+    bs.choisir_images = lambda data, parent, titre="", multiple=False: (appels.append(multiple), png)[1]       # la bibliothèque d'images, pas le sélecteur de fichiers
+    QFileDialog.getOpenFileNames = staticmethod(lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("sélecteur de fichiers : la bibliothèque d'images est le seul chemin")))
     choisir("image_au_choix")
     ei = d._champs["options"][1]
     assert ei.genre == "image" and ei.rangees == []
     ei.ajouter()
+    assert appels == [True], "plusieurs images à la fois, depuis la bibliothèque"
     assert [r["libelle"] for r in ei.rangees] == ["a", "b"]
     assert not ei._grille.itemAtPosition(0, 0).widget().pixmap().isNull(), "aperçu en face du nom"
     ei.bouger(0, 1)

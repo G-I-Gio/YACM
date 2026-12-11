@@ -170,7 +170,7 @@ class SeriesUiMixin:
             QMessageBox.information(self, tr("Export impression"), tr("Ouvrez ou créez un projet : l'impression part des cartes d'un projet."))
             return
         if self.dirty and QMessageBox.question(self, tr("Exporter"), tr("Enregistrer la carte en cours avant d'exporter ?"),
-                                               QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes:
+                                               QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
             self.action_save()
         from ..dialog_impression import ImpressionDialog
         ImpressionDialog(self.data, self).exec()
@@ -180,7 +180,7 @@ class SeriesUiMixin:
         if stem is None:
             stem = self.path.stem if self.path else strip_markup(self.data.card_title(self.card)) or "carte"
         if self.dirty and QMessageBox.question(self, tr("Exporter"), tr("Enregistrer la carte en cours avant d'exporter ?"),
-                                               QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes:
+                                               QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
             self.action_save()
         ExportDialog(self.data, self.data.card_files(), card, stem, self).exec()
         self._update_count()

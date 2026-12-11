@@ -5,9 +5,11 @@ import logging
 from pathlib import Path
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QPainter, QColor, QIcon, QPixmap
-from PySide6.QtWidgets import QListWidgetItem, QMenu, QMessageBox, QInputDialog
+from PySide6.QtWidgets import QListWidgetItem, QMenu, QInputDialog
 from yacm_engine import fichiers, render_card
 from yacm_engine.i18n import tr
+from ..couleurs_ui import AVERTISSEMENT
+from ..confirmations import confirmer
 from ..erreurs import afficher_erreur
 from .commun import slugify
 
@@ -135,7 +137,7 @@ class GalerieMixin:
                 pt = QPainter(pm)
                 pt.setRenderHint(QPainter.Antialiasing)
                 pt.setPen(QColor("#1b1814"))
-                pt.setBrush(QColor("#f0a25a" if badge == "ecart" else "#5aa0f0"))
+                pt.setBrush(QColor(AVERTISSEMENT if badge == "ecart" else "#5aa0f0"))
                 r = max(10, pm.width() // 8)
                 pt.drawEllipse(pm.width() - r - 4, 4, r, r)
                 pt.end()
@@ -201,7 +203,7 @@ class GalerieMixin:
         elif r == a_png:
             self.action_export(self.data.load_card(p), p.stem)
         elif r == a_del:
-            if QMessageBox.question(self, tr("Supprimer"), tr("Supprimer définitivement « {t} » ?", t=it.data(Qt.UserRole + 1))) == QMessageBox.Yes:
+            if confirmer(self, tr("Supprimer"), tr("Supprimer définitivement « {t} » ?", t=it.data(Qt.UserRole + 1))):
                 self.data.delete_card(p)
                 if self.path and p.resolve() == self.path.resolve():
                     self.path = None

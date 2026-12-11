@@ -5,13 +5,14 @@ import copy
 from pathlib import Path
 from PySide6.QtCore import Slot
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QApplication, QLineEdit, QPlainTextEdit, QColorDialog
+from PySide6.QtWidgets import QApplication, QLineEdit, QPlainTextEdit
 from yacm_engine.i18n import tr
 from ..workspace import CARD_EXTS
 from ..dialogs import LibraryDialog
 from yacm_engine import ordre
 from yacm_engine.draw import strip_markup
 from ..widgets import RichEdit
+from ..widgets_peinture import choisir_couleur
 
 
 class ObjetsMixin:
@@ -154,10 +155,11 @@ class ObjetsMixin:
         if not o:
             return
         cad = o.setdefault("cadre", {})
-        cur = QColor(cad.get("couleur", "#000000") if which == "couleur" else (cad.get("fond") or "#ffffffff"))
-        c = QColorDialog.getColor(cur, self, tr("Couleur"), QColorDialog.ShowAlphaChannel)
-        if c.isValid():
-            cad[which] = c.name() if which == "couleur" else c.name(QColor.HexArgb)
+        cur = cad.get("couleur", "#000000") if which == "couleur" else (cad.get("fond") or "#ffffffff")
+        bouton = self.o_cadre_col if which == "couleur" else self.o_fond_col
+        c = choisir_couleur(self.data, bouton, cur, tr("Couleur du cadre") if which == "couleur" else tr("Couleur de fond"), alpha=which == "fond")
+        if c:
+            cad[which] = c if which == "couleur" else QColor(c).name(QColor.HexArgb)
             if which == "fond":
                 self.o_fond.setChecked(True)
             self.commit()

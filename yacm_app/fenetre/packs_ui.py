@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 from PySide6.QtWidgets import QMessageBox
 from yacm_engine.i18n import dname, tr
+from ..confirmations import confirmer
 from ..dialogs import CodeWarningDialog, PackDialog, TypesPersoDialog
 from ..erreurs import afficher_erreur
 
@@ -30,9 +31,9 @@ class PacksUiMixin:
             return False
         choice = "installe"
         if st == "version_seule":
-            if QMessageBox.question(self, tr("Autre version du pack"), tr(
+            if not confirmer(self, tr("Autre version du pack"), tr(
                     "Ce fichier demande la version {v} du pack « {p} », mais la version {i} est installée.\n\nL'ouvrir avec la version installée ?",
-                    v=chk["pack_version"], p=nom, i=chk["version_installee"])) != QMessageBox.Yes:
+                    v=chk["pack_version"], p=nom, i=chk["version_installee"])):
                 return False
         elif st in ("embarque", "autre_version") or chk.get("types_absents"):
             choice = self._demander_choix_pack(chk, st, nom)

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxL
 from yacm_engine import recherche_palette as rech
 from yacm_engine import teintes
 from yacm_engine.i18n import N_, tr
+from ..confirmations import confirmer
 
 from ..liste_degrades import ROLE_ID, ModeleDegrades
 from ..widgets_peinture import swatch_pixmap
@@ -240,7 +241,7 @@ class BibliothequeDegrades(QWidget):
     def _supprimer(self, _ident) -> None:
         sup = [i for i in self.cibles() if self.data.raison_refus("degrades", "supprimer", i) is None]
         qui = self.data.degrades[sup[0]].get("nom", sup[0]) if len(sup) == 1 else tr("{k} entrées", k=len(sup))
-        if sup and QMessageBox.question(self, tr("Supprimer"), tr("Supprimer « {n} » de vos entrées ? Les cartes qui l'utilisent ne changent pas.", n=qui)) == QMessageBox.Yes:
+        if sup and confirmer(self, tr("Supprimer"), tr("Supprimer « {n} » de vos entrées ? Les cartes qui l'utilisent ne changent pas.", n=qui)):
             self.data.supprimer_entrees("degrades", sup)
 
     def _favori(self) -> None:

@@ -12,10 +12,10 @@ version_logiciel: 20261128-1834
 
 ## La barre d'outils (en haut)
 - **Nouvelle carte** : crée une carte ; la flèche à côté choisit le type et la variante.
-- **Enregistrer le projet**, puis le menu **Fichier** (ouvrir, fermer, enregistrer, *Avancé*) et le menu **Extensions**.
+- **Enregistrer le projet**, puis le menu **Fichier** (ouvrir, fermer, enregistrer, *Avancé*) le menu **Gérer** (pack, types personnels, collections, dégradés et couleurs, profils d'impression) et le menu **Extensions**.
 - **Annuler** / **Rétablir** (Ctrl+Z / Ctrl+Y).
 - **Exporter** : PNG et planches pour Tabletop Simulator, ou PDF pour l'impression.
-- **Langue**, **Dossiers** (ouvre `USERDATA`) et **Recharger** (F5 : relit polices, styles et ressources).
+- **Langue**, **Dossiers** (ouvre `USERDATA`), **Recharger** (F5 : relit polices, styles et ressources) et **Aide** (documentation sur F1, glossaire, raccourcis, version).
 
 ## À gauche : le deck
 La **galerie** montre les cartes du deck ouvert, avec une recherche. Sans deck, des boutons proposent **Nouveau deck…**, **Bibliothèque de projets…**, **Ouvrir le deck exemple** et **Ouvrir un fichier…**.

@@ -1,13 +1,12 @@
 """Fenêtre « Export impression » : PDF pour l'imprimeur (une carte par page) ou feuilles à imprimer chez soi (A4…), avec aperçu."""
 from __future__ import annotations
 import logging
-
 import shutil
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QColor, QPixmap
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
                                QGroupBox, QHBoxLayout, QHeaderView, QLabel, QMessageBox, QProgressDialog, QPushButton, QScrollArea, QSplitter,
                                QTableWidget, QVBoxLayout, QWidget)
 
@@ -20,7 +19,9 @@ from .impression_champs import ChampsImpressionMixin
 from .impression_profils import ProfilsImpressionMixin
 from .impression_tableau import remplir_tableau
 from yacm_engine.i18n import tr
+from .couleurs_ui import AVERTISSEMENT
 from .erreurs import afficher_erreur
+from .widgets_peinture import choisir_couleur
 
 APERCU_DPI = 50                 # résolution minimale de l'aperçu
 APERCU_DPI_MAX = 150            # et maximale : l'aperçu est rendu à la taille où il s'affiche, pour que les repères restent lisibles
@@ -133,7 +134,7 @@ class ImpressionDialog(ProfilsImpressionMixin, ChampsImpressionMixin, BordBlancM
         f2.addRow(tr("Couleur du fond perdu"), r)
         self.lbl_defo = QLabel("")
         self.lbl_defo.setWordWrap(True)
-        self.lbl_defo.setStyleSheet("color:#f0a25a;")
+        self.lbl_defo.setStyleSheet(f"color:{AVERTISSEMENT};")
         f2.addRow(self.lbl_defo)
         gl.addWidget(g2)
 
@@ -234,7 +235,7 @@ class ImpressionDialog(ProfilsImpressionMixin, ChampsImpressionMixin, BordBlancM
         dl.addWidget(self.apercu, 3)
         self.lbl_appar = QLabel("")
         self.lbl_appar.setWordWrap(True)
-        self.lbl_appar.setStyleSheet("color:#f0a25a;")
+        self.lbl_appar.setStyleSheet(f"color:{AVERTISSEMENT};")
         dl.addWidget(self.lbl_appar)
         self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels([tr("Recto"), tr("Carte"), tr("Dos"), tr("Inclure"), tr("Quantité")])
@@ -332,9 +333,9 @@ class ImpressionDialog(ProfilsImpressionMixin, ChampsImpressionMixin, BordBlancM
             self._recharger()
 
     def _choisir_couleur(self):
-        c = QColorDialog.getColor(QColor(self.couleur), self, tr("Couleur du fond perdu"))
-        if c.isValid():
-            self.couleur = c.name()
+        c = choisir_couleur(self.ws, self.btn_coul, self.couleur, tr("Couleur du fond perdu"))
+        if c:
+            self.couleur = c
             self.cb_coul.setCurrentIndex(self.cb_coul.findData("couleur"))
             self._reglage()
 
@@ -445,7 +446,7 @@ class ImpressionDialog(ProfilsImpressionMixin, ChampsImpressionMixin, BordBlancM
             self.f4.setRowVisible(w, not plie)
         self.row_perso.setVisible(self.cb_page.currentData() == "perso")
         self.row_calage.setEnabled(self.chk_calage.isChecked())
-        self.btn_coul.setStyleSheet(f"background:{self.couleur};")
+        self.btn_coul.setStyleSheet(f"QPushButton{{background:{self.couleur};}}")
         self.btn_coul.setEnabled(self.cb_coul.currentData() == "couleur")
         self.sp_rayon.setEnabled(self.cb_coins.currentData() == "arrondi")
         self.cb_rep_mode.setEnabled(self.chk_reperes.isChecked()); self.cb_rep_faces.setEnabled(self.chk_reperes.isChecked()); self.chk_prolonger.setEnabled(self.chk_reperes.isChecked())

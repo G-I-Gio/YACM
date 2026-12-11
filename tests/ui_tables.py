@@ -88,12 +88,12 @@ try:
 
     # --- images au choix nommées
     png1 = u / "PNG1.png"; QImage(20, 20, QImage.Format_ARGB32).save(str(png1))
-    bib3 = BibliothequeDialog(ws.recettes(), None, ctx)
+    bib3 = BibliothequeDialog(ws.recettes(), None, ctx, ws)
     bib3.arbre.setCurrentItem(next(bib3.arbre.invisibleRootItem().child(i).child(j) for i in range(bib3.arbre.invisibleRootItem().childCount())
                                    for j in range(bib3.arbre.invisibleRootItem().child(i).childCount())
                                    if bib3.arbre.invisibleRootItem().child(i).child(j).data(0, Qt.UserRole) == "image_au_choix"))
-    import PySide6.QtWidgets as qw
-    qw.QFileDialog.getOpenFileNames = staticmethod(lambda *_a, **_k: ([str(png1)], ""))
+    import yacm_app.dialogs.bibliotheque_styles as bs
+    bs.choisir_images = lambda data, parent, titre="", multiple=False: [str(png1)]                    # la bibliothèque d'images (chemins complets)
     liste = bib3._champs["options"][1]
     liste.ajouter()
     assert liste.rangees[0]["champ"].text() == "PNG1"

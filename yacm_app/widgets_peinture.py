@@ -6,6 +6,7 @@ from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPen, QPixma
 from PySide6.QtWidgets import (QColorDialog, QGridLayout, QInputDialog, QLabel, QMenu, QMessageBox, QPushButton, QToolButton, QWidget, QWidgetAction)
 
 from yacm_engine.i18n import dname, tr
+from .confirmations import confirmer
 
 from .liste_degrades import ListeDegrades
 
@@ -37,6 +38,7 @@ class PeintureButton(QPushButton):
         super().__init__(parent)
         self.data = data
         self.with_text, self.couleur_seule = with_text, couleur_seule      # « Dégradé du texte » (contours) ; une couleur unie seulement (sans dégradés)
+        self.alpha, self.titre = False, ""                                  # couleur unie : avec transparence ; titre de la fenêtre « Couleur unie… »
         self.value: dict = {"type": "couleur", "couleur": "#000000"}
         self.setMinimumWidth(150)
         self.setStyleSheet("text-align:left; padding:4px 8px;")
@@ -95,7 +97,12 @@ class PeintureButton(QPushButton):
             self.data.noter_couleur(pe["couleur"])
             self._emit(pe)
 
-    def _menu(self):
+    def _sous(self, ancre):
+        """Point global sous le bouton (ou sous `ancre`) où s'ouvre le menu."""
+        w = ancre or self
+        return w.mapToGlobal(w.rect().bottomLeft())
+
+    def _menu(self, ancre=None):
         m = _MenuPeinture(self)
         m.couleur = None
         a_txt = None
@@ -117,8 +124,8 @@ class PeintureButton(QPushButton):
         w.setDefaultWidget(grille)
         m.addAction(w)
         m.addSeparator()
-        a_gerer = m.addAction(tr("Bibliothèque de dégradés…")) if not self.couleur_seule else m.addAction(tr("Dégradés et couleurs…"))
-        r = m.exec(self.mapToGlobal(self.rect().bottomLeft()))
+        a_gerer = m.addAction(tr("Dégradés et couleurs…"))
+        r = m.exec(self._sous(ancre))
         if m.demande:                                                       # clic droit sur un dégradé ou sur l'une de mes couleurs
             self._gerer(*m.demande)
         elif m.degrade:
@@ -135,14 +142,20 @@ class PeintureButton(QPushButton):
             self._editer_degrade(r == a_edit, courant)
 
     def _bibliotheque(self):
-        """Ouvre la bibliothèque : en mode choix pour une peinture qui accepte les dégradés (le dégradé choisi s'applique), en gestion pour une couleur seule."""
+        """Ouvre la bibliothèque en mode choix : le dégradé (ou, pour une couleur seule, la couleur nommée) choisi s'applique."""
         from .dialogs import PalettesDialog
-        dlg = PalettesDialog(self.data, self, mode="gestion" if self.couleur_seule else "choix")
-        if dlg.exec() and dlg.choix():
-            did = dlg.choix()
-            pe = self.data.peinture_degrade(did)
-            if pe:
-                self._choisir_degrade(pe, did, self.data.degrades[did].get("_origine", ""))
+        dlg = PalettesDialog(self.data, self, mode="couleur" if self.couleur_seule else "choix")
+        if not (dlg.exec() and dlg.choix()):
+            return
+        did = dlg.choix()
+        if self.couleur_seule:
+            e = dict(self.data.entrees_palette("couleurs")).get(did)
+            if e:
+                self._emit_couleur(e["couleur"])
+            return
+        pe = self.data.peinture_degrade(did)
+        if pe:
+            self._choisir_degrade(pe, did, self.data.degrades[did].get("_origine", ""))
 
     def _actions_degrade(self, m, courant):
         """« Modifier ce dégradé… » et « Nouveau dégradé… », grisés (avec la raison) quand le pack les interdit."""
@@ -160,9 +173,9 @@ class PeintureButton(QPushButton):
 
     def _couleur_unie(self):
         depart = QColor(self.value.get("couleur", "#000000")) if self.value.get("type") == "couleur" else QColor("#000000")
-        c = QColorDialog.getColor(depart, self, tr("Couleur unie"))
+        c = QColorDialog.getColor(depart, self, self.titre or tr("Couleur unie"), QColorDialog.ShowAlphaChannel if self.alpha else QColorDialog.ColorDialogOptions())
         if c.isValid():
-            self._emit_couleur(c.name())
+            self._emit_couleur(c.name(QColor.HexArgb) if self.alpha and c.alpha() < 255 else c.name())
 
     def _editer_degrade(self, modifier: bool, courant):
         """« Modifier ce dégradé… » (copie du dégradé appliqué) ou « Nouveau dégradé… » : ouvre l'éditeur et applique le résultat."""
@@ -187,7 +200,7 @@ class PeintureButton(QPushButton):
         self._emit(pe)
 
     def _emit_couleur(self, c: str):
-        self.data.noter_couleur(c)
+        self.data.noter_couleur("#" + c[-6:])                                # les récentes ne gardent pas la transparence
         self._emit({"type": "couleur", "couleur": c})
 
     def _basculer_depuis_menu(self, c: str, menu):
@@ -201,8 +214,7 @@ class PeintureButton(QPushButton):
             QMessageBox.information(self, tr("Ajouter aux favoris"), tr("Ce pack n'autorise pas d'ajouter des couleurs."))
             return
         if c in self.data.couleurs("favorites"):
-            if QMessageBox.question(self, tr("Retirer des favoris"), tr("Retirer {c} de vos favoris ? Les cartes qui l'utilisent ne changent pas.", c=c.upper()),
-                                    QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes:
+            if confirmer(self, tr("Retirer des favoris"), tr("Retirer {c} de vos favoris ? Les cartes qui l'utilisent ne changent pas.", c=c.upper())):
                 self.data.basculer_favorite(c)
             return
         nom, ok = QInputDialog.getText(self, tr("Ajouter aux favoris"), tr("Nom de cette couleur :"), text=c.upper())
@@ -224,8 +236,7 @@ class PeintureButton(QPushButton):
             if ok and nom.strip():
                 self.data.renommer_couleur(cid, nom.strip())
         elif action == "supprimer":
-            if QMessageBox.question(self, tr("Supprimer la couleur"), tr("Supprimer « {n} » de vos favoris ? Les cartes qui l'utilisent ne changent pas.", n=c.get("nom", cid)),
-                                    QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes:
+            if confirmer(self, tr("Supprimer la couleur"), tr("Supprimer « {n} » de vos favoris ? Les cartes qui l'utilisent ne changent pas.", n=c.get("nom", cid))):
                 self.data.supprimer_couleur(cid)
 
     def _gerer_degrade(self, action: str, did: str):
@@ -245,8 +256,7 @@ class PeintureButton(QPushButton):
             if ok:
                 self.data.definir_etiquettes_degrade(did, [t for t in texte.split(",")])
         elif action == "supprimer":
-            if QMessageBox.question(self, tr("Supprimer le dégradé"), tr("Supprimer « {n} » de vos dégradés ? Les cartes qui l'utilisent ne changent pas.", n=d.get("nom", did)),
-                                    QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes:
+            if confirmer(self, tr("Supprimer le dégradé"), tr("Supprimer « {n} » de vos dégradés ? Les cartes qui l'utilisent ne changent pas.", n=d.get("nom", did))):
                 self.data.supprimer_degrade(did)
 
 
@@ -334,3 +344,16 @@ class _GrilleCouleurs(QWidget):
                 b.setContextMenuPolicy(Qt.CustomContextMenu)
                 b.customContextMenuRequested.connect(lambda _pos, c=c: self.bascule.emit(c))
             self._lay.addWidget(b, i // 10, i % 10)
+
+
+def choisir_couleur(data, ancre, depart: str, titre: str = "", alpha: bool = False) -> str | None:
+    """Le geste unique pour choisir une couleur unie hors des styles : le même menu que les sélecteurs de peinture (couleurs du pack, vos favoris, récentes), puis
+    « Couleur unie… » pour les autres. `ancre` : le bouton sous lequel le menu s'ouvre. Renvoie « #rrggbb » (« #aarrggbb » si `alpha` et transparente), ou None si on annule."""
+    b = PeintureButton(data, ancre.window() if ancre is not None else None, couleur_seule=True)       # pas fille de `ancre` : elle hériterait de sa feuille de style (menu et fenêtres teintés)
+    b.alpha, b.titre = alpha, titre
+    b.set_value({"type": "couleur", "couleur": depart})
+    choix: list = []
+    b.changed.connect(lambda v: choix.append(v.get("couleur")))
+    b._menu(ancre)
+    b.deleteLater()
+    return choix[-1] if choix else None

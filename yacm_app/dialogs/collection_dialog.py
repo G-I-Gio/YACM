@@ -14,14 +14,16 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayo
 from yacm_engine import collections_edition as ce
 from yacm_engine import collections_partage as cs
 from yacm_engine.i18n import tr
+from ..confirmations import confirmer
 
 
 
 class EntreeDialog(QDialog):
     """Nom, texte et image d'une entrée. Résultat : `libelle`, `texte`, `image` (chemin du fichier choisi, ou None si inchangée)."""
 
-    def __init__(self, entree: dict | None, pack, parent=None):
+    def __init__(self, entree: dict | None, pack, parent=None, data=None):
         super().__init__(parent)
+        self._data = data                                   # l'espace de travail : « Choisir une image… » ouvre la bibliothèque d'images
         self.setWindowTitle(tr("Modifier l'entrée") if entree else tr("Nouvelle entrée"))
         self.image = None
         lay = QVBoxLayout(self)
@@ -58,10 +60,13 @@ class EntreeDialog(QDialog):
             self.apercu.setPixmap(pm.scaled(92, 92, Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
     def _choisir(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, tr("Choisir une image"), "", tr("Images (*.png *.webp *.jpg *.jpeg *.bmp)"))
-        if f:
-            self.image = f
-            self._montrer(f)
+        from .bibliotheque_styles import choisir_images
+        if self._data is None:
+            raise ValueError("EntreeDialog : `data` est nécessaire (bibliothèque d'images)")
+        fs = choisir_images(self._data, self, tr("Choisir une image"))
+        if fs:
+            self.image = fs[0]
+            self._montrer(fs[0])
 
     def _valider(self) -> None:
         if not self.libelle.text().strip():
@@ -75,9 +80,9 @@ class CollectionDialog(QDialog):
     `ops` : les opérations sur les entrées (celles de l'utilisateur ; la fenêtre de l'auteur du pack met les siennes)."""
     ops = ce
 
-    def __init__(self, pack, cid: str, parent=None, utilisees: Callable[[], set] | None = None):
+    def __init__(self, pack, cid: str, parent=None, utilisees: Callable[[], set] | None = None, data=None):
         super().__init__(parent)
-        self.pack, self.cid, self._utilisees = pack, cid, utilisees
+        self.pack, self.cid, self._utilisees, self._data = pack, cid, utilisees, data
         self.choisie: str | None = None
         self.version_initiale = pack.collections_version
         col = pack.collection(cid)
@@ -251,7 +256,7 @@ class CollectionDialog(QDialog):
         return True
 
     def _ajouter(self) -> None:
-        dlg = EntreeDialog(None, self.pack, self)
+        dlg = EntreeDialog(None, self.pack, self, self._data)
         if dlg.exec() == QDialog.Accepted:
             def agir():
                 self.choisie = self.ops.ajouter(self.pack, self.cid, dlg.libelle.text(), dlg.texte.text() or None, dlg.image)
@@ -262,7 +267,7 @@ class CollectionDialog(QDialog):
         o = self._entree()
         if o is None or not self.boutons["modifier"].isEnabled():
             return
-        dlg = EntreeDialog(o, self.pack, self)
+        dlg = EntreeDialog(o, self.pack, self, self._data)
         if dlg.exec() == QDialog.Accepted:
             self._faire(lambda: self.ops.modifier(self.pack, self.cid, o["valeur"], dlg.libelle.text(), dlg.texte.text(), dlg.image))
 
@@ -292,8 +297,7 @@ class CollectionDialog(QDialog):
         o = self._entree()
         if o is None:
             return
-        rep = QMessageBox.question(self, self.windowTitle(), tr("Supprimer « {n} » ? Les cartes qui l'utilisent afficheront la première entrée de la liste.", n=o["libelle"]))
-        if rep == QMessageBox.Yes:
+        if confirmer(self, self.windowTitle(), tr("Supprimer « {n} » ? Les cartes qui l'utilisent afficheront la première entrée de la liste.", n=o["libelle"])):
             self._faire(lambda: self.ops.supprimer(self.pack, self.cid, o["valeur"], self._utilisees() if self._utilisees else ()))
 
     def _adopter(self, tout: bool = False) -> None:

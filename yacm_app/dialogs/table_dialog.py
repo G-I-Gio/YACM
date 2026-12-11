@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon, QPixmap
-from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSplitter, QVBoxLayout, QWidget, QTreeWidget, QTreeWidgetItem, QPlainTextEdit, QTableWidget, QTableWidgetItem
+from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSplitter, QVBoxLayout, QWidget, QTreeWidget, QTreeWidgetItem, QPlainTextEdit, QTableWidget, QTableWidgetItem
 from pathlib import Path
 
 from yacm_engine.i18n import tr
@@ -113,7 +113,8 @@ class TableDialog(QDialog):
         if n < 1:
             QMessageBox.information(self, tr("Table"), tr("Il faut au moins deux colonnes collées : la clé, puis une valeur."))
             return
-        entete = QMessageBox.question(self, tr("Coller"), tr("La première ligne collée contient-elle les noms des colonnes ?")) == QMessageBox.Yes
+        entete = QMessageBox.question(self, tr("Coller"), tr("La première ligne collée contient-elle les noms des colonnes ?"),
+                                      QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes
         cols = [c.strip() for c in rangs[0][1:]] if entete else [str(i + 1) for i in range(n)]
         cols += [str(len(cols) + i + 1) for i in range(n - len(cols))]
         corps = rangs[1:] if entete else rangs
@@ -139,9 +140,9 @@ class BibliothequeDialog(QDialog):
     """Bibliothèque d'éléments de l'éditeur de type : familles et recettes à gauche, description et questions à droite.
     Résultat : `recette` (identifiant) et `reponses` (dict) une fois acceptée."""
 
-    def __init__(self, recettes: dict, parent=None, contexte: dict | None = None):
+    def __init__(self, recettes: dict, parent=None, contexte: dict | None = None, data=None):
         super().__init__(parent)
-        self.recettes = recettes
+        self.recettes, self._data = recettes, data          # `data` : l'espace de travail, pour la bibliothèque d'images
         self.contexte = contexte or {}                  # {"selecteurs": [(id, nom)], "tables": [(nom, table)]}
         self._tables: dict[str, dict] = {}
         self.recette: str | None = None
@@ -238,7 +239,7 @@ class BibliothequeDialog(QDialog):
 
     def _q_liste(self, q: dict):
         if q.get("type") == "images":
-            w = EditeurChoix("image", [], minimum=0)
+            w = EditeurChoix("image", [], minimum=0, data=self._data)
         else:
             lignes = [x.strip() for x in self._defaut(q).splitlines() if x.strip()]
             w = EditeurChoix("texte", [{"libelle": x, "texte": x} for x in lignes], minimum=1)
@@ -330,13 +331,14 @@ class BibliothequeDialog(QDialog):
                     w.addItems(dlg.table["colonnes"])
 
     def _parcourir(self, champ):
-        f, _ = QFileDialog.getOpenFileName(self, tr("Choisir une image"), "", tr("Images (*.png *.webp *.jpg *.jpeg *.bmp)"))
-        if f:
-            champ.setText(f)
+        from .bibliotheque_styles import choisir_images
+        fs = choisir_images(self._data, self, tr("Choisir une image"))
+        if fs:
+            champ.setText(fs[0])
 
     def _ajouter_images(self, liste):
-        fs, _ = QFileDialog.getOpenFileNames(self, tr("Choisir des images"), "", tr("Images (*.png *.webp *.jpg *.jpeg *.bmp)"))
-        for f in fs:
+        from .bibliotheque_styles import choisir_images
+        for f in choisir_images(self._data, self, tr("Choisir des images"), multiple=True):
             it = QListWidgetItem(Path(f).stem)                       # le nom affiché dans la liste de choix : modifiable (double-clic)
             it.setData(Qt.UserRole, f)
             it.setToolTip(f)

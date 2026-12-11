@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QMenu, QMessageBox, QInputDialog
 from yacm_engine.i18n import dname, tr
+from ..couleurs_ui import AVERTISSEMENT
+from ..confirmations import confirmer
 from ..workspace import slugify as _slug
 from ..dialogs import ApplyStyleDialog
 
@@ -121,7 +123,7 @@ class EtatMixin:
         so = self.card.get("style_origine") or {}
         n = sum(len(v) for v in self.data.style_diff(self.card, so.get("id")).values())
         self.lbl_style.setText(tr("Style d'origine : <b>{nom}</b>", nom=dname(self.data.styles.get(so.get("id"), {"nom": so.get("nom", "—")})))
-                               + (tr("<br><span style='color:#f0a25a'>{n} élément(s) modifié(s) depuis ce style</span>", n=n) if n else
+                               + ("<br><span style='color:" + AVERTISSEMENT + "'>" + tr("{n} élément(s) modifié(s) depuis ce style", n=n) + "</span>" if n else
                                   tr("<br><span style='color:#8d8576'>Identique au style</span>")))
 
     def mark_dirty(self):
@@ -214,8 +216,8 @@ class EtatMixin:
                                         text=(self.card.get("style_origine") or {}).get("nom", "") + " (perso)")
         if not ok or not name.strip():
             return
-        if _slug(name) in self.data.styles and QMessageBox.question(
-                self, tr("Style existant"), tr("Un style porte déjà ce nom. Le remplacer par votre version ?")) != QMessageBox.Yes:
+        if _slug(name) in self.data.styles and not confirmer(
+                self, tr("Style existant"), tr("Un style porte déjà ce nom. Le remplacer par votre version ?")):
             return
         portee = "type"
         box = QMessageBox(self)

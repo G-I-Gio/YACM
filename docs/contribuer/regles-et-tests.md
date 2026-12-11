@@ -31,6 +31,10 @@ Ce qui dépasse déjà est listé dans `tests/qualite_base.json` avec sa valeur 
 - Une écriture de fichier utilisateur est sûre (fichier temporaire puis remplacement) ; on garde une sauvegarde quand on modifie un type.
 - Un nouveau champ se déclare dans le nœud (`noeud.json`, `ui`), pas à la main dans la fenêtre. Un dialogue va dans `yacm_app/dialogs/`, une action dans le mixin de son métier.
 - **Tout texte visible passe par `tr("…")`** ; `tests/test_langues.py` refuse les nouveaux textes hors `tr()`.
+- **Un même geste pour une même tâche** (`tests/test_coherence_ui.py` le garde) : choisir une image = `choisir_images` (bibliothèque) ; choisir une couleur = `choisir_couleur` (menu du pack) ; supprimer ou remplacer = `confirmer` (« Annuler » par défaut). Une feuille de style de widget porte un sélecteur (`QPushButton{…}`), sinon elle gagne les fenêtres filles.
+- **Boutons d'un dialogue** : l'action principale d'abord et par défaut, « Annuler » à droite, « Fermer » seul pour une fenêtre de gestion. Un dialogue de sécurité (autoriser du code) met « Annuler » en premier et par défaut. `QDialogButtonBox` convient aux dialogues OK / Annuler standard ; des boutons faits main sont normaux dès qu'ils portent un verbe propre (« Générer », « Utiliser cette couleur »).
+- **Message de réussite** : une fenêtre modale seulement si l'on doit lire le détail d'un résultat (chemin écrit, liste d'erreurs) ou si l'on refuse quelque chose ; sinon la barre d'état (`self._flash`).
+- **Géométrie des fenêtres** : mémorisée automatiquement (`yacm_app/geometrie.py`) pour la fenêtre principale et pour tout dialogue redimensionnable, sous le nom de sa classe. Un dialogue à taille fixe ou une fenêtre système n'est pas suivi.
 
 ## Tests
 - Un test est un script autonome : `tests/test_*.py` (moteur, données) ou `tests/ui_*.py` (fenêtre hors écran). Il affiche `OK …` et échoue par `assert`. S'il dépend de quelque chose d'absent de la machine (une police, par exemple), il se termine par `raise SystemExit(77)` : `run_all.py` l'affiche « IGNORÉ » et le signale dans le bilan, au lieu de le compter réussi.

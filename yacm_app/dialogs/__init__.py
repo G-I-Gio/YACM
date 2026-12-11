@@ -1,7 +1,7 @@
 """Boîtes de dialogue de l'application, une famille par fichier ; ce paquet les rassemble pour que `from .dialogs import XDialog` reste valable."""
 from .apercus import SamplePreview, GridPreview
 from .appliquer_style import ApplyStyleDialog
-from .bibliotheque_styles import LibraryDialog
+from .bibliotheque_styles import LibraryDialog, choisir_images
 from .conflit_palettes import ConflitDegradeDialog
 from .degrade import StopBar, GradientDialog
 from .element_dialog import ElementDialog
@@ -22,6 +22,7 @@ __all__ = [
     "GridPreview",
     "ApplyStyleDialog",
     "LibraryDialog",
+    "choisir_images",
     "StopBar",
     "ConflitDegradeDialog",
     "GradientDialog",

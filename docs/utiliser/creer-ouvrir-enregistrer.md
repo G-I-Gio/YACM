@@ -14,7 +14,7 @@ version_logiciel: 20261128-1834
 Un fichier que vous ouvrez vit dans une **session temporaire** (dossier `USERDATA/TEMP`). Il n'entre dans vos projets que si vous l'importez ou l'enregistrez.
 
 ## Créer
-**Nouvelle carte** crée une carte dans le deck ouvert ; la flèche voisine choisit le type et la variante. **Dupliquer la carte** (Ctrl+D) en ajoute une copie.
+**Nouvelle carte** crée une carte dans le deck ouvert ; la flèche voisine choisit le type et la variante. **Dupliquer la carte** (Ctrl+D, ou en bas de cette même flèche) en ajoute une copie.
 
 ## Ouvrir
 - *Fichier › Bibliothèque de projets…* (Ctrl+Maj+O) : vos projets.

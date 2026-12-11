@@ -39,16 +39,16 @@ assert render_card(c, pk).pixelColor(2, 2).name() == "#ff0000" and render_card(c
 
 # 3. cascade pack › type › style › carte : chaque niveau ne remplace que les clés qu'il donne
 c = sty.new_card(pk, "evenement_donjon")
-assert marge_heritee(c, pk) == {"px": 10.0, "couleur": "auto"}
+assert marge_heritee(c, pk) == {"px": 10.0, "couleur": "auto", "rayon": 0.0}
 pk.manifest["defauts"]["marge"] = {"px": 4, "couleur": "#112233"}
 sty_donjon = pk.styles["evenement_donjon"]; sauve = sty_donjon.pop("marge")
-assert marge_heritee(c, pk) == {"px": 4.0, "couleur": "#112233"}, "pack seul"
+assert marge_heritee(c, pk) == {"px": 4.0, "couleur": "#112233", "rayon": 0.0}, "pack seul"
 pk.types["evenement"]["marge"] = {"px": 6}
-assert marge_heritee(c, pk) == {"px": 6.0, "couleur": "#112233"}, "le type remplace seulement px"
+assert marge_heritee(c, pk) == {"px": 6.0, "couleur": "#112233", "rayon": 0.0}, "le type remplace seulement px"
 sty_donjon["marge"] = {"couleur": "auto"}
-assert marge_heritee(c, pk) == {"px": 6.0, "couleur": "auto"}, "le style remplace seulement la couleur"
+assert marge_heritee(c, pk) == {"px": 6.0, "couleur": "auto", "rayon": 0.0}, "le style remplace seulement la couleur"
 c["marge"] = {"px": 12}
-assert marge_heritee(c, pk, "carte") == {"px": 12.0, "couleur": "auto"} and marge_heritee(c, pk) == {"px": 6.0, "couleur": "auto"}
+assert marge_heritee(c, pk, "carte") == {"px": 12.0, "couleur": "auto", "rayon": 0.0} and marge_heritee(c, pk) == {"px": 6.0, "couleur": "auto", "rayon": 0.0}
 assert abs(render_card(c, pk, with_report=True)[1].marge[2] - (780 - 24) / 780) < 1e-6
 c["marge"] = {"px": 0}
 assert render_card(c, pk, with_report=True)[1].marge is None, "0 px : pas de marge"

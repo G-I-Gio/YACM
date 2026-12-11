@@ -11,6 +11,7 @@ from yacm_engine.i18n import tr
 from ..workspace import CARD_EXT, CARD_EXTS, DECK_EXT, DECK_EXTS
 from ..dialogs import SaveOptionsDialog
 from ..erreurs import afficher_erreur
+from ..geometrie import memoriser
 from .commun import slugify
 
 _log = logging.getLogger("yacm")
@@ -24,7 +25,7 @@ class FichiersUiMixin:
             return True
         r = QMessageBox.question(self, tr("Modifications non enregistrées"),
                                  tr("Enregistrer la carte en cours avant de continuer ?"),
-                                 QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
+                                 QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel, QMessageBox.Save)
         if r == QMessageBox.Cancel:
             return False
         if r == QMessageBox.Save:
@@ -209,7 +210,7 @@ class FichiersUiMixin:
 
     def _enregistrer_projet_sous(self, emb):
         if self.dirty and QMessageBox.question(self, tr("Enregistrer le projet sous"), tr("Enregistrer d'abord la carte en cours dans le projet ?"),
-                                               QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes:
+                                               QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
             self.action_save()
         start = self.data.user / "EXPORTS" / (slugify(self.data.deck()["nom"]) + DECK_EXT)
         f, _ = QFileDialog.getSaveFileName(self, tr("Enregistrer le projet sous"), str(start), tr("Deck") + f" (*{DECK_EXT})")
@@ -255,6 +256,16 @@ class FichiersUiMixin:
         box.setStandardButtons(QMessageBox.Ok)
         box.exec()
 
+    def action_aide(self, page: str = "index.md"):
+        """Ouvre une page de la documentation (dossier `docs/` du logiciel) avec l'application associée aux fichiers .md ; à défaut, le dossier."""
+        racine = Path(getattr(self.data, "root", ".")) / "docs"
+        cible = racine / page
+        if not cible.exists():
+            QMessageBox.information(self, tr("Aide"), tr("La documentation est introuvable : le dossier « docs » doit se trouver à côté du logiciel."))
+            return
+        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(cible))):
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(racine)))
+
     def action_open_data(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.data.user)))
 
@@ -275,6 +286,7 @@ class FichiersUiMixin:
         if self.maybe_save() and self._leave_session():
             self.secours_timer.stop()
             self.data.secours.effacer()                         # fermeture normale : rien à récupérer
+            memoriser(self, self.data, "principale")
             e.accept()
         else:
             e.ignore()

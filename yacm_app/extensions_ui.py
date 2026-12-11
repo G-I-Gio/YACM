@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QListWid
 
 from yacm_engine.extensions import AUTORISEE, A_AUTORISER, DESACTIVEE, EXEMPTEE, INTERRUPTEUR, INVALIDE, MODIFIEE
 from yacm_engine.i18n import tr
+from .couleurs_ui import AVERTISSEMENT
 
 _log = logging.getLogger("yacm")
 
@@ -44,7 +45,7 @@ class ActivationDialog(QDialog):
         if info.get("change"):
             ch = QLabel(tr("Les fichiers de cette extension ont CHANGÉ depuis la dernière autorisation : vérifiez-les avant de continuer."))
             ch.setWordWrap(True)
-            ch.setStyleSheet("color: #e8a04a; font-weight: bold;")
+            ch.setStyleSheet(f"color: {AVERTISSEMENT}; font-weight: bold;")
             lay.addWidget(ch)
         libs = [f for f in info["scripts"] if f.startswith("lib/")]
         if libs:
@@ -53,7 +54,7 @@ class ActivationDialog(QDialog):
             lay.addWidget(lb)
         if info["binaires"]:
             bn = QLabel("⚠  " + tr("Elle contient {n} fichier(s) binaire(s) (code compilé, non lisible) :", n=len(info["binaires"])))
-            bn.setStyleSheet("color: #e8a04a; font-weight: bold;")
+            bn.setStyleSheet(f"color: {AVERTISSEMENT}; font-weight: bold;")
             lay.addWidget(bn)
         lst = QListWidget()
         lst.setMaximumHeight(150)
@@ -173,11 +174,11 @@ class ExtensionsDialog(QDialog):
         if ext.description:
             lines.append(ext.description)
         if ext.erreurs:
-            lines.append("<span style='color:#e8a04a'>" + "<br>".join(ext.erreurs) + "</span>")
+            lines.append("<span style='color:" + AVERTISSEMENT + "'>" + "<br>".join(ext.erreurs) + "</span>")
         else:
             lines.append(tr("{n} fichier(s), dont {b} binaire(s) ; empreinte {h}", n=len(info["scripts"]), b=len(info["binaires"]), h=info["hash"][:12]))
             if g.erreurs_consecutives(ext.uid):
-                lines.append("<span style='color:#e8a04a'>" + tr("{k} erreur(s) de suite pendant cette session.", k=g.erreurs_consecutives(ext.uid)) + "</span>")
+                lines.append("<span style='color:" + AVERTISSEMENT + "'>" + tr("{k} erreur(s) de suite pendant cette session.", k=g.erreurs_consecutives(ext.uid)) + "</span>")
             if [f for f in info["scripts"] if f.startswith("lib/")]:
                 lines.append(tr("Embarque ses propres bibliothèques (lib/)."))
             if ext.actions:

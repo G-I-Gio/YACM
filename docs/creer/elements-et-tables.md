@@ -24,6 +24,8 @@ La liste des éléments se réordonne avec ▲ et ▼ : cela règle l'ordre dans
 ## Une liste de choix
 Une liste propose des choix prédéfinis : des textes (« Liste de textes ») ou des images (« Liste d'images »). Les choix se saisissent dans le même éditeur à l'ajout et dans les réglages ⚙ de l'élément : une ligne par choix, avec son nom affiché (et, pour un texte, le texte écrit sur la carte), ▲ et ▼ pour l'ordre, ✕ pour retirer, « ＋ Ajouter un choix… » pour en ajouter (plusieurs images à la fois pour une liste d'images).
 
+Partout où l'on choisit des images (images fixes, listes d'images, cellules de tables, entrées de collection), c'est la **bibliothèque d'images** qui s'ouvre, avec miniatures et recherche ; on y sélectionne plusieurs images à la fois (Ctrl ou Maj), et **Importer…** y ajoute des fichiers de votre disque.
+
 Pour laisser l'utilisateur écrire son propre texte ou choisir sa propre image, cochez « Proposer un choix « Autre » » au moment de l'ajout, ou plus tard dans les réglages ⚙. Cela ajoute un dernier choix, « Autre… » par défaut, que vous pouvez renommer. Quand on le sélectionne sur une carte, un champ de texte ou un bouton « Choisir une image… » apparaît dans l'onglet Contenu. L'image choisie est enregistrée avec la carte et voyage dans un deck.
 
 ## Texte fixe ou champ de texte

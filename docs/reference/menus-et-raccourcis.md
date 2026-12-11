@@ -9,7 +9,7 @@ version_logiciel: 20261128-2018
 # Menus et raccourcis
 
 ## Barre d'outils
-**Nouvelle carte** (flèche : type et variante) · **Enregistrer le projet** · **Fichier** · **Extensions** · **Annuler** · **Rétablir** · **Exporter** · **Langue** · **Dossiers** · **Recharger**.
+**Nouvelle carte** (la flèche choisit le type et la variante, et propose aussi *Dupliquer la carte*) · **Enregistrer le projet** · **Fichier** · **Gérer** · **Extensions** · **Annuler** · **Rétablir** · **Exporter** · **Langue** · **Dossiers** · **Recharger** · **Aide**.
 
 ## Menu Fichier
 | Entrée | Raccourci |
@@ -25,10 +25,20 @@ version_logiciel: 20261128-2018
 
 *Fichier › Avancé* : Changer de pack… · Types personnels… · Collections… · Passer en mode édition du type de carte · Réinitialiser les autorisations de code des packs… · Installer le pack de ce fichier · À propos de YACM…
 
+## Menu Gérer
+Les outils de gestion que l'on cherche souvent, sans passer par *Fichier › Avancé* (les deux menus ouvrent les mêmes fenêtres) : Changer de pack… · Types personnels… · Collections… · Dégradés et couleurs… · Profils d'impression…
+
+## Menu Aide
+**Documentation** (F1) · **Glossaire** · **Menus et raccourcis clavier** · **À propos de YACM…**. Les pages s'ouvrent avec l'application qui lit les fichiers `.md` sur votre ordinateur ; le dossier `docs` doit rester à côté du logiciel.
+
+## Fenêtres
+YACM retient la taille et la position de sa fenêtre principale et de chaque fenêtre de dialogue que l'on peut redimensionner : elles se rouvrent comme vous les avez laissées. Si l'écran d'alors n'existe plus, la fenêtre s'ouvre à sa taille d'origine. Les réglages sont dans `config.json`, clé `fenetres` ; supprimez cette clé pour revenir aux tailles d'origine.
+
 ## Autres raccourcis
 | Geste | Effet |
 |---|---|
-| Ctrl+D | Dupliquer la carte |
+| Ctrl+D | Dupliquer la carte (aussi dans la flèche de *Nouvelle carte*) |
+| F1 | Ouvrir la documentation |
 | Ctrl+Z | Annuler |
 | Ctrl+Y ou Ctrl+Maj+Z | Rétablir |
 | Ctrl+E | Exporter : cartes et planches (PNG, Tabletop Simulator) |

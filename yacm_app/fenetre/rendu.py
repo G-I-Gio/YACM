@@ -4,6 +4,7 @@ from __future__ import annotations
 import time
 from PySide6.QtWidgets import QMessageBox
 from yacm_engine.i18n import tr
+from ..couleurs_ui import AVERTISSEMENT
 from yacm_engine import render_card
 
 
@@ -55,7 +56,7 @@ class RenduMixin:
 
     def _flash(self, msg: str, warn=False):
         self.status.setText(msg)
-        self.status.setStyleSheet("color:#f0a25a;" if warn else "")
+        self.status.setStyleSheet(f"color:{AVERTISSEMENT};" if warn else "")
 
     # ================================================================== galerie
     def _show_warnings(self):

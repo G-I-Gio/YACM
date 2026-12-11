@@ -9,6 +9,7 @@ from PySide6.QtGui import QPen, QColor, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import QApplication, QMainWindow, QWidget
 
 from yacm_engine.i18n import tr
+from .geometrie import MemoireGeometrie, restaurer
 from .workspace import Workspace
 from .widgets import GardeMolette, RichEdit
 from .fenetre import (HistoriqueMixin, ConstructionMixin, PanneauxMixin, EtatMixin, CalquesMixin, ObjetsMixin, RenduMixin,
@@ -207,6 +208,8 @@ class MainWindow(HistoriqueMixin, ConstructionMixin, PanneauxMixin, EtatMixin, C
         self._ouverture = None                      # carte telle qu'à l'ouverture (voir etat_de_reference)
         self.setWindowTitle(tr("YACM — Yet Another Card Maker"))
         self.resize(1560, 940)
+        restaurer(self, data, "principale")                                    # taille et position de la dernière fois (voir geometrie.py)
+        QApplication.instance().installEventFilter(MemoireGeometrie(data, self))
         self._hist_reset()
 
         self.render_timer = QTimer(self, singleShot=True, interval=12)

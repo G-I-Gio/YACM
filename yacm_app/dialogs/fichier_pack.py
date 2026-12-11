@@ -9,6 +9,8 @@ from PySide6.QtGui import QColor, QCursor
 from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QRadioButton, QVBoxLayout
 
 from yacm_engine.i18n import tr
+from ..couleurs_ui import AVERTISSEMENT
+from ..confirmations import confirmer
 from ..erreurs import afficher_erreur
 
 _log = logging.getLogger("yacm")
@@ -101,7 +103,7 @@ class PackDialog(QDialog):
                  f"{tr('{n} type(s) de cartes', n=inf['types'])} · {tr('{n} variante(s)', n=inf['variantes'])} · {tr('{n} style(s)', n=inf['styles'])} · {w} × {h} px<br>"
                  + (tr("Installé par vous") if inf["installe_par_utilisateur"] else tr("Fourni avec YACM")) + "</p>")
         if inf["erreurs"]:
-            html += "<p style='color:#f0a25a'>" + tr("Ce pack contient des erreurs :") + "<br>• " + "<br>• ".join(inf["erreurs"][:8]) + "</p>"
+            html += "<p style='color:" + AVERTISSEMENT + "'>" + tr("Ce pack contient des erreurs :") + "<br>• " + "<br>• ".join(inf["erreurs"][:8]) + "</p>"
         self.card.setText(html)
 
     def _import(self):
@@ -123,8 +125,7 @@ class PackDialog(QDialog):
                 pid = self.ws.install_pack(src, replace=replace)
                 break
             except FileExistsError as exc:
-                if QMessageBox.question(self, tr("Pack déjà installé"),
-                                        tr("Le pack « {p} » est déjà installé par vous. Le remplacer ?", p=str(exc))) != QMessageBox.Yes:
+                if not confirmer(self, tr("Pack déjà installé"), tr("Le pack « {p} » est déjà installé par vous. Le remplacer ?", p=str(exc))):
                     return
                 replace = True
             except Exception as exc:

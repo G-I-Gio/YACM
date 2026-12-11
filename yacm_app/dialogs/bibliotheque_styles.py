@@ -5,10 +5,11 @@ import hashlib
 
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
-from PySide6.QtWidgets import QAbstractItemView, QApplication, QColorDialog, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QSlider, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QSlider, QSplitter, QVBoxLayout, QWidget
 from pathlib import Path
 
 from yacm_engine.i18n import tr
+from ..confirmations import confirmer
 
 from ..workspace import IMG_EXTS
 from .apercus import _checker
@@ -19,14 +20,14 @@ class LibraryDialog(QDialog):
 
     THUMB = 256
 
-    def __init__(self, data, sub=None, title="", parent=None, with_color_option=False):
+    def __init__(self, data, sub=None, title="", parent=None, multiple=False):
         super().__init__(parent)
         self.data, self.sub = data, sub or data.dossier_images()
         self.setWindowTitle(title)
         self.resize(980, 640)
         self.setAcceptDrops(True)
         self.selected: str | None = None
-        self.chosen_color = None
+        self.selected_all: list[str] = []                 # avec `multiple` : toutes les images choisies (`selected` est la première)
         self._queue: list[QListWidgetItem] = []
         self._checker = _checker()
         self._cache_dir = data.user / ".cache" / "thumbs"
@@ -72,7 +73,6 @@ class LibraryDialog(QDialog):
         self.grid.setMovement(QListWidget.Static)
         self.grid.setWordWrap(True)
         self.grid.setUniformItemSizes(True)
-        self.grid.setSelectionMode(QAbstractItemView.SingleSelection)
         self.grid.setContextMenuPolicy(Qt.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._menu)
         self.grid.itemDoubleClicked.connect(lambda it: self._accept_item(it))
@@ -85,21 +85,23 @@ class LibraryDialog(QDialog):
         self.info.setObjectName("muted")
         lay.addWidget(self.info)
         row = QHBoxLayout()
-        if with_color_option:
-            b_col = QPushButton(tr("Couleur unie…"))
-            b_col.clicked.connect(self._pick_color)
-            row.addWidget(b_col)
         row.addStretch(1)
         self.bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        self.bb.button(QDialogButtonBox.Ok).setText(tr("Utiliser cette image"))
         self.bb.accepted.connect(self._ok)
         self.bb.rejected.connect(self.reject)
         row.addWidget(self.bb)
         lay.addLayout(row)
+        self._regler_selection(multiple)
 
         self.timer = QTimer(self, interval=1)
         self.timer.timeout.connect(self._load_chunk)
         self.reload()
+
+    def _regler_selection(self, multiple: bool) -> None:
+        """Une image (défaut) ou plusieurs : mode de sélection de la grille et libellé du bouton de validation."""
+        self.multiple = multiple
+        self.grid.setSelectionMode(QAbstractItemView.ExtendedSelection if multiple else QAbstractItemView.SingleSelection)
+        self.bb.button(QDialogButtonBox.Ok).setText(tr("Utiliser ces images") if multiple else tr("Utiliser cette image"))
 
     # -- contenu
     def reload(self, keep: str | None = None):
@@ -280,11 +282,14 @@ class LibraryDialog(QDialog):
                     p.rename(dest)
                     self.reload()
         elif r == a_del:
-            if QMessageBox.question(self, tr("Supprimer"), tr("Supprimer « {f} » de la bibliothèque ?\nLes cartes qui l'utilisent afficheront « image introuvable ».", f=Path(rel).name)) == QMessageBox.Yes:
+            if confirmer(self, tr("Supprimer"), tr("Supprimer « {f} » de la bibliothèque ?\nLes cartes qui l'utilisent afficheront « image introuvable ».", f=Path(rel).name)):
                 self.data.abspath(rel).unlink(missing_ok=True)
                 self.reload()
 
     def _sel_changed(self):
+        if self.multiple and len(self.grid.selectedItems()) > 1:
+            self.info.setText(tr("{n} images sélectionnées", n=len(self.grid.selectedItems())))
+            return
         it = self.grid.currentItem()
         if it and it.isSelected():
             rel = it.data(Qt.UserRole)
@@ -293,18 +298,18 @@ class LibraryDialog(QDialog):
 
     def _accept_item(self, it):
         self.selected = it.data(Qt.UserRole)
+        self.selected_all = [self.selected]
         self.accept()
 
     def _ok(self):
+        if self.multiple and self.grid.selectedItems():
+            self.selected_all = [it.data(Qt.UserRole) for it in self.grid.selectedItems() if it.data(Qt.UserRole)]
+            self.selected = self.selected_all[0]
+            self.accept()
+            return
         it = self.grid.currentItem()
         if it and it.isSelected():
             self._accept_item(it)
-
-    def _pick_color(self):
-        c = QColorDialog.getColor(QColor("#cbbf9f"), self, tr("Couleur unie"))
-        if c.isValid():
-            self.chosen_color = c.name()
-            self.accept()
 
     def dragEnterEvent(self, e):
         if e.mimeData().hasUrls():
@@ -312,3 +317,12 @@ class LibraryDialog(QDialog):
 
     def dropEvent(self, e):
         self._import_paths([u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()])
+
+
+def choisir_images(data, parent, titre: str = "", multiple: bool = False) -> list[str]:
+    """Le geste unique pour choisir des images : la bibliothèque d'images (miniatures, recherche, dossiers, import, collage). Renvoie les chemins complets des fichiers
+    choisis (liste vide si l'on annule) : l'appelant les copie là où il en a besoin (pack, collection…), comme avant avec le sélecteur de fichiers."""
+    dlg = LibraryDialog(data, data.dossier_images(), titre or tr("Bibliothèque d'images"), parent, multiple=multiple)
+    if not dlg.exec():
+        return []
+    return [str(data.abspath(rel)) for rel in dlg.selected_all if rel]

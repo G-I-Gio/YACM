@@ -4,14 +4,16 @@ from __future__ import annotations
 import logging
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QApplication, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
 from pathlib import Path
 
 from yacm_engine.i18n import tr
+from ..couleurs_ui import AVERTISSEMENT
+from ..confirmations import confirmer
 
 from .apercus import GridPreview
 from ..erreurs import afficher_erreur
+from ..widgets_peinture import choisir_couleur
 
 _log = logging.getLogger("yacm")
 
@@ -114,7 +116,7 @@ class ExportDialog(QDialog):
         sl.addLayout(r)
         self.lbl_warn = QLabel("")
         self.lbl_warn.setWordWrap(True)
-        self.lbl_warn.setStyleSheet("color:#f0a25a;")
+        self.lbl_warn.setStyleSheet(f"color:{AVERTISSEMENT};")
         sl.addWidget(self.lbl_warn)
         self.grid = GridPreview()
         self.grid.ratio = tuple(self.ref_format)
@@ -165,9 +167,9 @@ class ExportDialog(QDialog):
 
     # -- interface
     def _pick_bg(self):
-        c = QColorDialog.getColor(QColor(self.bg), self, tr("Couleur de fond de la planche"))
-        if c.isValid():
-            self.bg = c.name()
+        c = choisir_couleur(self.data, self.btn_bg, self.bg, tr("Couleur de fond de la planche"))
+        if c:
+            self.bg = c
             self._update()
 
     def _dir_edited(self, _t):
@@ -210,7 +212,7 @@ class ExportDialog(QDialog):
         pf = self.profil()
         self.box_sheet.setVisible(self.chk_sheet.isChecked())
         pl = self._plan(len(self.files), r, c, pf, self.ref_format)
-        self.btn_bg.setStyleSheet(f"background:{self.bg}; border:1px solid #6a6258;")
+        self.btn_bg.setStyleSheet(f"QPushButton{{background:{self.bg}; border:1px solid #6a6258;}}")
         warns = []
         if pl["hors_limites"]:
             lim = " × ".join(x for x in (tr("{n} lignes", n=pf["max_lignes"]) if pf.get("max_lignes") else "",
@@ -331,9 +333,8 @@ class ExportDialog(QDialog):
             targets += [out / "cartes" / nom_de(p) for p in self.files]
         if self.custom:
             exist = [t for t in targets if t.exists()]
-            if exist and QMessageBox.question(
-                    self, tr("Fichiers existants"), tr("{n} fichier(s) existent déjà dans la destination et seront remplacés. Continuer ?", n=len(exist)),
-                    QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
+            if exist and not confirmer(
+                    self, tr("Fichiers existants"), tr("{n} fichier(s) existent déjà dans la destination et seront remplacés. Continuer ?", n=len(exist))):
                 return
         pd = QProgressDialog(tr("Export en cours…"), tr("Annuler"), 0, max(1, n_total), self)
         pd.setWindowModality(Qt.WindowModal)

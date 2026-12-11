@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QInputDialog, 
 
 from yacm_engine import bibliotheque_profils as bib, profils_pdf as P
 from yacm_engine.i18n import N_, tr
+from ..confirmations import confirmer
 
 from ..erreurs import afficher_erreur
 from ..espace.commun import slugify
@@ -154,7 +155,7 @@ class ProfilsPdfDialog(QDialog):
         sup = [i for i in self.cibles() if self.ws.raison_refus_profil("supprimer", i, self._biblio) is None]
         biblio = self.ws.profils_pdf()
         qui = biblio[sup[0]]["nom"] if len(sup) == 1 else tr("{k} profils", k=len(sup))
-        if sup and QMessageBox.question(self, tr("Supprimer"), tr("Supprimer « {n} » de vos profils ? Les decks qui l'utilisent gardent leurs réglages.", n=qui)) == QMessageBox.Yes:
+        if sup and confirmer(self, tr("Supprimer"), tr("Supprimer « {n} » de vos profils ? Les decks qui l'utilisent gardent leurs réglages.", n=qui)):
             self._cochees -= set(sup)
             for i in sup:
                 self.ws.supprimer_profil_pdf(i)

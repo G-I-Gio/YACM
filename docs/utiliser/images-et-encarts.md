@@ -16,7 +16,7 @@ version_logiciel: 20261128-1834
 L'onglet **Calques** liste les éléments de la carte, du dessus vers le dessous. Le cadenas indique un élément verrouillé. Cliquez un élément dans la liste ou sur la carte pour le sélectionner.
 
 ## Ajouter
-- **+ Image…** : une image depuis un fichier ou la bibliothèque d'images (vous pouvez aussi coller une image du presse-papiers).
+- **+ Image…** : une image de la bibliothèque d'images (son bouton **Importer…** va chercher un fichier ; vous pouvez aussi coller une image du presse-papiers ou en glisser une dans la fenêtre).
 - **+ Encart de texte** : un texte libre, sur lequel vous pouvez double-cliquer pour l'éditer.
 - **Dupliquer** et **Supprimer** agissent sur l'élément sélectionné ; **▲ ▼** changent son ordre de dessin.
 

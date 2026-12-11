@@ -11,8 +11,8 @@ from __future__ import annotations
 import contextlib
 import traceback
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtCore import QRectF, Qt
+from PySide6.QtGui import QBrush, QColor, QImage, QPainter
 
 from .draw import Report, build_mask, seuils_mise_en_page
 from .i18n import tr
@@ -185,11 +185,13 @@ MARGE_NIVEAUX = ("pack", "type", "style", "carte")
 
 
 def _marge_valide(m) -> dict:
-    """Réglage de marge nettoyé : `px` (nombre ≥ 0) et `couleur` (« auto » ou « #rrggbb »). Les clés absentes ou invalides sont ignorées."""
+    """Réglage de marge nettoyé : `px` et `rayon` (arrondi des coins du dessin, en px de la carte ; nombres ≥ 0) et `couleur` (« auto » ou « #rrggbb »).
+    Les clés absentes ou invalides sont ignorées."""
     out = {}
     if isinstance(m, dict):
-        if isinstance(m.get("px"), (int, float)) and not isinstance(m["px"], bool) and m["px"] >= 0:
-            out["px"] = float(m["px"])
+        for cle in ("px", "rayon"):
+            if isinstance(m.get(cle), (int, float)) and not isinstance(m[cle], bool) and m[cle] >= 0:
+                out[cle] = float(m[cle])
         c = m.get("couleur")
         if c == "auto" or (isinstance(c, str) and len(c) == 7 and c.startswith("#")):
             out["couleur"] = c
@@ -198,11 +200,11 @@ def _marge_valide(m) -> dict:
 
 def marge_heritee(card: dict, pack, jusqu_a: str = "style") -> dict:
     """Marge qui s'applique à une carte avant son propre réglage : pack (`defauts.marge`), puis type (`marge` du type), puis style (`marge` du style).
-    Chaque niveau ne remplace que les clés qu'il donne. Renvoie {"px", "couleur"} (défauts : 0 px, « auto »)."""
+    Chaque niveau ne remplace que les clés qu'il donne. Renvoie {"px", "couleur", "rayon"} (défauts : 0 px, « auto », 0 = coins droits)."""
     t = pack.types.get(card.get("type")) or {}
     ids = [card.get("variante"), (card.get("style_origine") or {}).get("id")]            # la variante, puis le style appliqué par-dessus (style perso)
     styles = [pack.styles.get(i) or {} for n, i in enumerate(ids) if i and i not in ids[:n]]
-    out = {"px": 0.0, "couleur": "auto"}
+    out = {"px": 0.0, "couleur": "auto", "rayon": 0.0}
     for n in MARGE_NIVEAUX:
         if n == "style":
             for st in styles:
@@ -216,13 +218,13 @@ def marge_heritee(card: dict, pack, jusqu_a: str = "style") -> dict:
 
 def marge_du_style(card: dict, pack, W: float, H: float):
     """Marge de la carte (pack › type › style › carte) : le dessin est rendu réduit, centré, dans un cadre de la couleur choisie (« auto » :
-    calculée sur le tour du dessin, comme le fond perdu de l'export). Renvoie (décalage x, décalage y, échelle, couleur ou None si auto), ou None.
+    calculée sur le tour du dessin, comme le fond perdu de l'export). Renvoie (décalage x, décalage y, échelle, couleur ou None si auto, rayon des coins), ou None.
     L'échelle est la même sur les deux axes : le dessin n'est pas déformé."""
     m = marge_heritee(card, pack, "carte")
     if m["px"] <= 0 or 2 * m["px"] >= min(W, H):
         return None
     k = min((W - 2 * m["px"]) / W, (H - 2 * m["px"]) / H)
-    return ((W - W * k) / 2, (H - H * k) / 2, k, None if m["couleur"] == "auto" else m["couleur"])
+    return ((W - W * k) / 2, (H - H * k) / 2, k, None if m["couleur"] == "auto" else m["couleur"], m["rayon"])
 
 
 def _couleur_tour(dessin: QImage, w: int, h: int) -> QColor:
@@ -243,7 +245,15 @@ def _rendu_avec_marge(card: dict, pack, scale: float, taille: tuple, marge: tupl
     img = QImage(int(W * scale), int(H * scale), QImage.Format_ARGB32_Premultiplied)
     img.fill(QColor(marge[3]) if marge[3] else (_couleur_tour(dessin, wi, hi) if wi > 8 and hi > 8 else QColor("#000000")))
     q = QPainter(img)
-    q.drawImage(round(marge[0] * scale), round(marge[1] * scale), dessin)
+    x, y, r = round(marge[0] * scale), round(marge[1] * scale), min(marge[4] * scale, wi / 2, hi / 2)
+    if r >= 0.5:                                                        # coins arrondis : le dessin est la brosse d'un rectangle arrondi (seuls les quarts de cercle sont lissés)
+        q.setRenderHint(QPainter.Antialiasing)
+        q.setPen(Qt.NoPen)
+        q.translate(x, y)
+        q.setBrush(QBrush(dessin))
+        q.drawRoundedRect(QRectF(0, 0, wi, hi), r, r)
+    else:
+        q.drawImage(x, y, dessin)
     q.end()
     rep.marge = marge[:3]
     return (img, rep) if with_report else img
@@ -267,7 +277,7 @@ def render_card(card: dict, pack, scale: float = 1.0, with_report: bool = False,
         rep.warnings.append(tr("Type de carte introuvable"))
         return (img, rep) if with_report else img
     W, H = pack.format_of(t["id"])
-    marge = None if _sans_marge else marge_du_style(card, pack, W, H)        # (décalage x, décalage y, échelle, couleur ou None si auto)
+    marge = None if _sans_marge else marge_du_style(card, pack, W, H)        # (décalage x, décalage y, échelle, couleur ou None si auto, rayon)
     if marge:
         return _rendu_avec_marge(card, pack, scale, (W, H), marge, with_report)
     card, t = _en_langue(card, t, pack, rep)                            # textes imprimés dans la langue de la carte (français : inchangé)

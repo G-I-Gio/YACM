@@ -99,7 +99,7 @@ class HistoriqueMixin:
         r = QMessageBox.question(self, tr("Récupération"),
                                  tr("YACM ne s'est pas fermé normalement. Une carte non enregistrée a été retrouvée :\n« {t} » ({q}).\n\nLa rouvrir ?",
                                     t=d.get("titre") or tr("sans titre"), q=quand),
-                                 QMessageBox.Yes | QMessageBox.No)
+                                 QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
         self.data.secours.effacer()
         if r != QMessageBox.Yes:
             return

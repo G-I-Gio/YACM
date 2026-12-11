@@ -686,7 +686,7 @@ class Panels:
                 if lay is None or not on:
                     continue
                 dot = QLabel("◆")
-                dot.setStyleSheet("color:#f0a25a;")
+                dot.setObjectName("warn")                                   # orange du thème (QLabel#warn)
                 dot.setToolTip(tr("Réglage propre à cette carte (la série ne l'écrase pas)"))
                 lay.insertWidget(0, dot)
                 fw._dot = dot

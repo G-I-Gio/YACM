@@ -6,18 +6,17 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QFileDialog, QGridLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QGridLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget
 
 from yacm_engine.i18n import tr
-from .workspace import IMG_EXTS
 
 
 class EditeurChoix(QWidget):
     """`genre` : « texte » ou « image ». `rangees` : les choix de départ ({valeur, libelle, texte, apercu}). `minimum` : nombre de choix en dessous duquel on ne retire plus ; `hauteur_max` : hauteur de la zone des lignes (pixels)."""
 
-    def __init__(self, genre: str, rangees: list[dict], minimum: int = 1, parent=None, hauteur_max: int = 220):
+    def __init__(self, genre: str, rangees: list[dict], minimum: int = 1, parent=None, hauteur_max: int = 220, data=None):
         super().__init__(parent)
-        self.genre, self.minimum = genre, minimum
+        self.genre, self.minimum, self._data = genre, minimum, data          # `data` : l'espace de travail, pour la bibliothèque d'images (listes d'images)
         self.rangees = [{"valeur": r.get("valeur"), "libelle": str(r.get("libelle", r.get("valeur", ""))), "texte": str(r.get("texte", "")),
                          "apercu": r.get("apercu"), "fichier": r.get("fichier")} for r in rangees]
         self._etat_initial = self.etat()
@@ -131,8 +130,10 @@ class EditeurChoix(QWidget):
     def ajouter(self) -> None:
         self._lire_champs()
         if self.genre == "image":
-            fs, _ = QFileDialog.getOpenFileNames(self, tr("Choisir des images"), "", tr("Images") + " (" + " ".join("*" + e for e in sorted(IMG_EXTS)) + ")")
-            for f in fs:
+            from .dialogs.bibliotheque_styles import choisir_images
+            if self._data is None:
+                raise ValueError("EditeurChoix « image » : `data` est nécessaire (bibliothèque d'images)")
+            for f in choisir_images(self._data, self, tr("Choisir des images"), multiple=True):
                 self.rangees.append({"valeur": None, "libelle": Path(f).stem, "texte": "", "apercu": None, "fichier": f})
         else:
             self.rangees.append({"valeur": None, "libelle": tr("Nouveau choix"), "texte": tr("Nouveau choix"), "apercu": None, "fichier": None})

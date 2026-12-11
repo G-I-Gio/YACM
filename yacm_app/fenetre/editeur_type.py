@@ -1,8 +1,9 @@
 """Mode éditeur de type."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QMessageBox, QInputDialog, QDialog
+from PySide6.QtWidgets import QInputDialog, QDialog
 from yacm_engine.i18n import dname, tr
+from ..confirmations import confirmer
 from ..dialogs import BibliothequeDialog, VersionsDialog, ElementDialog
 from ..erreurs import afficher_erreur
 
@@ -81,7 +82,7 @@ class EditeurTypeMixin:
         e = getattr(self, "editeur", None)
         if not e:
             return
-        dlg = BibliothequeDialog(self.data.recettes(), self, self.data.contexte_bibliotheque(e["type"]))
+        dlg = BibliothequeDialog(self.data.recettes(), self, self.data.contexte_bibliotheque(e["type"]), self.data)
         if dlg.exec() != QDialog.Accepted or not dlg.recette:
             return
         nom = (dlg.reponses.get("nom") or "").strip()
@@ -104,9 +105,9 @@ class EditeurTypeMixin:
         if not ok:
             return
         iid = blocs[[b[1] for b in blocs].index(choix)][0]
-        if QMessageBox.question(self, tr("Supprimer un élément"),
-                                tr("Retirer « {b} » du type ? Les cartes déjà créées ne sont pas effacées (cet élément n'y apparaîtra plus). "
-                                   "Une version de sécurité est faite d'abord : vous pourrez la restaurer.", b=choix)) != QMessageBox.Yes:
+        if not confirmer(self, tr("Supprimer un élément"),
+                         tr("Retirer « {b} » du type ? Les cartes déjà créées ne sont pas effacées (cet élément n'y apparaîtra plus). "
+                            "Une version de sécurité est faite d'abord : vous pourrez la restaurer.", b=choix)):
             return
         if not self._enregistrer_modele():
             return
@@ -124,9 +125,9 @@ class EditeurTypeMixin:
         if not e:
             return
         nom = next((b[1] for b in self.data.blocs_du_type(e["type"]) if b[0] == iid), iid)
-        if QMessageBox.question(self, tr("Supprimer un élément"),
-                                tr("Retirer « {b} » du type ? Les cartes déjà créées ne sont pas effacées. Une version de sécurité est faite d'abord : "
-                                   "vous pourrez la restaurer.", b=nom)) != QMessageBox.Yes or not self._enregistrer_modele():
+        if not confirmer(self, tr("Supprimer un élément"),
+                         tr("Retirer « {b} » du type ? Les cartes déjà créées ne sont pas effacées. Une version de sécurité est faite d'abord : "
+                            "vous pourrez la restaurer.", b=nom)) or not self._enregistrer_modele():
             return
         try:
             self.data.supprimer_bloc(e["type"], iid)

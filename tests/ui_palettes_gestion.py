@@ -50,7 +50,7 @@ ws.pack.degrades["verrou"] = {"id": "verrou", "nom": "Verrou", "stops": ws.degra
 dlg = dialogs.PalettesDialog(ws)
 onglet = dlg.degrades
 ids = [i for _, i in onglet.modele.lignes]
-assert "or_vif" in ids and copie in ids and "verrou" in ids and dlg.windowTitle() == "Bibliothèque de dégradés", ids
+assert "or_vif" in ids and copie in ids and "verrou" in ids and dlg.windowTitle() == "Dégradés et couleurs", ids
 k = ids.index("verrou")
 assert "🔒" in onglet.modele.data(onglet.modele.index(k)) and "🔒" not in onglet.modele.data(onglet.modele.index(ids.index("or_vif")))
 assert not onglet.boutons["nouveau"].isEnabled() and "n'autorise pas" in onglet.raison.text(), "ajout fermé : nouveau grisé, raison affichée"
@@ -69,7 +69,8 @@ choisir(onglet, copie)
 assert onglet.boutons["modifier"].isEnabled() and onglet.boutons["renommer"].isEnabled() and onglet.boutons["supprimer"].isEnabled()
 
 # 5. suppression et renommage depuis la fenêtre (boîtes simulées)
-palettes_dialog.QMessageBox.question = staticmethod(lambda *a, **k: palettes_dialog.QMessageBox.Yes)
+from PySide6.QtWidgets import QMessageBox
+QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)
 onglet.agir("supprimer")
 assert copie not in ws.degrades
 palettes_dialog.QInputDialog.getText = staticmethod(lambda *a, **k: ("Écarlate", True))

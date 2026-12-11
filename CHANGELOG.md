@@ -1119,6 +1119,30 @@ Tests : `tests/ui_couleurs_nommees.py` (nouveau), `tests/ui_degrades.py` adapté
 - Cliquet qualité : base réécrite pour les deux garde-fous `except Exception` aux frontières des rappels.
 - Test : `tests/ui_robustesse_palettes.py`.
 
+## Fenêtres mémorisées, menus Gérer et Aide (11/12)
+- **Géométrie mémorisée** (`yacm_app/geometrie.py`) : la fenêtre principale et chaque fenêtre de dialogue redimensionnable se rouvrent à la taille et à la position où on les a laissées (`config.json`, clé `fenetres`). Une position qui ne tient plus sur aucun écran est ignorée. Les fenêtres système (couleur, fichier, message) et les dialogues à taille fixe ne sont pas suivis.
+- **Menu « Gérer »** dans la barre d'outils : changer de pack, types personnels, collections, dégradés et couleurs, profils d'impression (les mêmes actions que sous *Fichier › Avancé*).
+- **Menu « Aide »** : documentation (F1), glossaire, menus et raccourcis, À propos.
+- **« Dupliquer la carte »** apparaît en bas de la flèche de « Nouvelle carte » (Ctrl+D inchangé).
+- Vocabulaire : la fenêtre s'appelle « Dégradés et couleurs » comme son menu ; « profils d'impression (PDF) » partout.
+- Règles de dialogue (boutons, messages de réussite, géométrie) notées dans `docs/contribuer/regles-et-tests.md`.
+
+## Cohérence de l'interface : images, couleurs, confirmations (11/12)
+
+Revue du code : la même tâche doit se faire du même geste partout (`claude/revue_coherence_ui_2026-12-11.md`).
+- **Choisir des images : toujours la bibliothèque d'images.** Les quatre écrans qui ouvraient le sélecteur de fichiers passent par elle : « Ajouter un élément » (image fixe, liste d'images), les réglages ⚙ des listes d'images, l'éditeur de tables et les entrées de collection. La bibliothèque accepte maintenant la **sélection multiple** (Ctrl ou Maj) ; « Importer… » y ajoute des fichiers du disque. L'option « Couleur unie… » de la bibliothèque, sans appelant, est retirée.
+- **Choisir une couleur : le menu des couleurs du pack, de vos favoris et des récentes** (celui des styles) pour la couleur de la marge, le cadre et le fond d'un encart, le fond perdu et le fond de la planche, puis « Couleur unie… » pour les autres. La transparence n'est proposée que pour le fond d'un encart (elle était ignorée pour la couleur du cadre).
+- **Suppressions et remplacements : « Annuler » par défaut.** 23 questions n'avaient pas de bouton par défaut (Entrée acceptait) : suppressions de dégradés, d'entrées de palette ou de collection, de profils, de types, d'éléments, d'images, de cartes, de couleurs et dégradés favoris ; remplacement d'un pack, d'un style, de fichiers exportés. Les autres questions donnent aussi leur bouton par défaut.
+- **Une seule teinte d'avertissement** (`couleurs_ui.AVERTISSEMENT`) à la place de deux oranges et de 15 couleurs écrites en dur.
+- Garde-fous : `tests/test_coherence_ui.py` (chaque question a son défaut, plus de sélecteur de fichiers pour les images ni de `QColorDialog` hors éditeurs, plus d'orange en dur) et `tests/ui_selecteurs_coherents.py`.
+
+## Marge : arrondi des coins (11/12)
+
+- Nouveau réglage « **Arrondir les coins** » (case + rayon en px) dans la section Marge de l'onglet Style. Les angles du dessin sont arrondis avant d'être posés sur la marge, dont la couleur remplit les coins ; les bords droits restent identiques au pixel près.
+- Le rayon (`rayon` dans `marge`) s'hérite comme le reste de la marge (pack › type › style › carte) : une carte peut redresser les coins d'un style qui les arrondit (`rayon: 0`). Il est enregistré avec « Enregistrer comme style ».
+- Sans effet quand la marge est à 0 px (case grisée) ; un rayon trop grand est ramené à la moitié du plus petit côté du dessin. Par défaut, coins droits : aucune carte existante ne change.
+- Tests : `tests/test_marge_arrondie.py` (moteur) et `tests/ui_marge.py` (case, rayon, héritage).
+
 ## Dépendances déclarées, version du pack, tests ignorés (09/12)
 
 Un audit indépendant a relevé trois points : NumPy utilisé sans être déclaré, la version du pack inchangée malgré un rendu différent, un test pouvant être ignoré sans que le bilan le dise.

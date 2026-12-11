@@ -6,6 +6,7 @@ import copy
 from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QVBoxLayout, QWidget, QGridLayout, QToolButton
 
 from yacm_engine.i18n import tr
+from ..couleurs_ui import AVERTISSEMENT
 
 
 class SerieDialog(QDialog):
@@ -118,7 +119,7 @@ class SerieDialog(QDialog):
         except SerieError as exc:
             self._plan = None
             self.info.setText("⚠ " + str(exc))
-            self.info.setStyleSheet("color: #e8a04a;")
+            self.info.setStyleSheet(f"color: {AVERTISSEMENT};")
             self.b_ok.setEnabled(False)
             return
         cartes, orph = self._plan["cartes"], self._plan["orphelines"]

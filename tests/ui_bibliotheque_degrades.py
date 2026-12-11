@@ -25,7 +25,7 @@ def ids(w): return [i for _, i in w.modele.lignes]
 # 1. fenêtre de gestion : titre, deux onglets, tout est affiché, bouton Fermer (pas de « Utiliser »)
 dlg = dialogs.PalettesDialog(ws)
 w = dlg.degrades
-assert dlg.windowTitle() == "Bibliothèque de dégradés" and dlg.onglets.count() == 2 and not hasattr(dlg, "b_utiliser")
+assert dlg.windowTitle() == "Dégradés et couleurs" and dlg.onglets.count() == 2 and not hasattr(dlg, "b_utiliser")
 assert sorted(ids(w)) == sorted(ws.degrades) and w.detail.text() == f"{nb} dégradé(s)"
 
 # 2. filtres

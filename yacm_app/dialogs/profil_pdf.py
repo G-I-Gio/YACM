@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 
 from yacm_engine import profils_pdf as P
 from yacm_engine.i18n import N_, tr
+from ..couleurs_ui import AVERTISSEMENT
 
 LIBELLES_SECTIONS = {"carte": N_("Carte"), "papier": N_("Papier"), "reperes": N_("Repères"), "calage": N_("Calage")}
 LIBELLES_ORIGINES = {"DATA": N_("pack"), "USERDATA": N_("moi"), "FICHIER": N_("fichier")}
@@ -123,7 +124,7 @@ class EnregistrerProfilDialog(QDialog):
             self.accept()
         else:
             self.info.setText(tr("Donnez un nom au profil et cochez au moins une section."))
-            self.info.setStyleSheet("color:#f0a25a;")
+            self.info.setStyleSheet(f"color:{AVERTISSEMENT};")
             self.nom.setFocus(Qt.OtherFocusReason)
 
 

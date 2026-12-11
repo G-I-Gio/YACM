@@ -39,7 +39,7 @@ class ListeChoixMixin:
             self._section_collection(lay, info["choix"])
         elif info.get("choix"):
             lay.addWidget(QLabel(tr("Choix de la liste (nom affiché dans la liste) :")))
-            self.editeur_choix = EditeurChoix(self._genre, info["choix"]["options"], hauteur_max=340)
+            self.editeur_choix = EditeurChoix(self._genre, info["choix"]["options"], hauteur_max=340, data=getattr(self, "_data", None))
             lay.addWidget(self.editeur_choix)
             self.texte_libre = ChoixTexteLibre(info["choix"].get("libre"), image=self._genre == "image")
             lay.addWidget(self.texte_libre)
@@ -70,7 +70,7 @@ class ListeChoixMixin:
         from .dialogs.collection_dialog import CollectionDialog
         data = getattr(self.parent(), "data", None)                          # la fenêtre principale
         if data is not None:
-            CollectionDialog(data.pack, cid, self).exec()
+            CollectionDialog(data.pack, cid, self, data=data).exec()
 
     def _lire_choix(self) -> bool:
         """Range dans `reglages` la liste des choix, le choix « Autre… » et l'autorisation de gérer la collection ; faux (avec un message) si un choix n'a pas de nom."""

@@ -54,7 +54,7 @@ def bouton_gerer(choix, options: list) -> QToolButton | None:
 def _gerer(choix, cid: str) -> None:
     from .dialogs.collection_dialog import CollectionDialog
     win = choix.ctx.win
-    dlg = CollectionDialog(choix.ctx.data.pack, cid, win, utilisees=lambda: valeurs_utilisees(win.data, win.card))
+    dlg = CollectionDialog(choix.ctx.data.pack, cid, win, utilisees=lambda: valeurs_utilisees(win.data, win.card), data=choix.ctx.data)
     dlg.exec()
     if dlg.choisie:                                                           # l'entrée qu'on vient d'ajouter est choisie sur la carte
         choix.put(win.card, dlg.choisie)

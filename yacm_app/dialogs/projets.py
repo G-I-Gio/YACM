@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QDialog, 
 from pathlib import Path
 
 from yacm_engine.i18n import tr
+from ..couleurs_ui import AVERTISSEMENT
 
 from .apercus import _checker
 from .fichier_pack import CorbeilleDialog, SaveOptionsDialog
@@ -345,7 +346,7 @@ class CodeWarningDialog(QDialog):
         if info.get("change"):
             ch = QLabel(tr("Les scripts de ce pack ont CHANGÉ depuis la dernière autorisation : vérifiez-les avant de continuer."))
             ch.setWordWrap(True)
-            ch.setStyleSheet("color: #e8a04a; font-weight: bold;")
+            ch.setStyleSheet(f"color: {AVERTISSEMENT}; font-weight: bold;")
             lay.addWidget(ch)
         lst = QListWidget()
         lst.setMaximumHeight(130)
