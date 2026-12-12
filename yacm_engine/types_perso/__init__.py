@@ -19,6 +19,7 @@ from .modele import carte_modele, fin_edition, enregistrer_modele
 from .ordre import depend_de, placer_avant, elements_ordonnes, deplacer_element, auxiliaires, auxiliaires_de
 from .partage import EXT_TYPE, exporter, importer
 from .reglage import regler_element
+from .liaisons import regler_liaison, regler_options_liaison, nettoyer_liaisons
 from .versions import VERSIONS, GARDER, dossier_versions, _empreinte_dossier, versions, sauvegarder, restaurer, repli
 
 __all__ = [
@@ -64,6 +65,9 @@ __all__ = [
     "exporter",
     "importer",
     "regler_element",
+    "regler_liaison",
+    "regler_options_liaison",
+    "nettoyer_liaisons",
     "VERSIONS",
     "GARDER",
     "dossier_versions",

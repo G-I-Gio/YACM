@@ -6,6 +6,9 @@ from .construction import ConstructionMixin
 from .panneaux import PanneauxMixin
 from .etat import EtatMixin
 from .calques import CalquesMixin
+from .alignement import AlignementMixin
+from .liaisons import LiaisonsMixin
+from .aide_edition import AideEditionMixin
 from .objets import ObjetsMixin
 from .rendu import RenduMixin
 from .galerie import GalerieMixin
@@ -23,6 +26,9 @@ __all__ = [
     "PanneauxMixin",
     "EtatMixin",
     "CalquesMixin",
+    "AlignementMixin",
+    "LiaisonsMixin",
+    "AideEditionMixin",
     "ObjetsMixin",
     "RenduMixin",
     "GalerieMixin",

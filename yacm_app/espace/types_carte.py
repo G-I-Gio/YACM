@@ -88,6 +88,16 @@ class TypesMixin:
         _log.info("élément %s du type %s réglé : %s", iid, type_id, ", ".join(sorted(reglages)))
 
 
+    def regler_liaison(self, type_id: str, iid: str, liaison: str | None, nom: str | None = None) -> str | None:
+        from yacm_engine import types_perso as tp
+        return tp.regler_liaison(self.pack, type_id, iid, liaison, nom)
+
+
+    def regler_options_liaison(self, type_id: str, liaison: str, **options) -> None:
+        from yacm_engine import types_perso as tp
+        tp.regler_options_liaison(self.pack, type_id, liaison, **options)
+
+
     def deplacer_element(self, type_id: str, iid: str, sens: int) -> bool:
         from yacm_engine import types_perso as tp
         return tp.deplacer_element(self.pack, type_id, iid, sens)

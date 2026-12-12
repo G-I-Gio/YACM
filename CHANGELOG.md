@@ -1119,6 +1119,27 @@ Tests : `tests/ui_couleurs_nommees.py` (nouveau), `tests/ui_degrades.py` adapté
 - Cliquet qualité : base réécrite pour les deux garde-fous `except Exception` aux frontières des rappels.
 - Test : `tests/ui_robustesse_palettes.py`.
 
+## Étape 2 : grille optionnelle, repères et aimantation (11/12)
+- **Barre d'aides** au-dessus de l'aperçu : Grille (affichage), Aimanter (indépendant), pas en mm ou px (conversion en direct), Repères, Zone de sécurité (retrait en mm). Réglages mémorisés dans `config.json` (`aide_edition`) ; rien n'est écrit dans les cartes ni dessiné à l'export.
+- **Aimantation** au déplacement et au redimensionnement (éléments non tournés, sans conservation de proportions) : repères d'autres éléments > bords, milieu et zone de sécurité de la carte > grille ; seuil de 6 px d'écran ; Alt suspend ; trait de repère pendant le geste ; Maj + flèche = un pas de grille quand Aimanter est actif. Remplace l'ancien collage fixe sur le milieu de la carte (maintenant un repère parmi d'autres, désactivable).
+- Code : `yacm_engine/aimantation.py` (calcul pur), `yacm_app/apercu_aimant.py` (aperçu, barre, réglages), `yacm_app/fenetre/aide_edition.py` ; point d'extension `Preview._ajuster`. Tests : `test_aimantation`, `ui_aide_edition`.
+
+## Correctifs de l'étape 1 : ordre des calques, annulation d'application (11/12)
+- **Ordre des calques** (▲ ▼) : un calque verrouillé ne bloque plus les autres. Avant, il gardait sa place dans la liste et l'élément qu'on montait n'échangeait qu'avec un autre élément libre (une image pouvait « sauter » tout en haut) ; maintenant le déplacement est toujours d'un cran, devant ou derrière le voisin immédiat, verrouillé ou non. Un calque verrouillé reste non déplaçable lui-même.
+- **« ↩ Annuler l'application (n cartes) »** : le bouton restait visible après la fermeture du deck ; il disparaît dès qu'on n'est plus dans le deck où l'application a eu lieu.
+- **Alignement** : la liste « Aligner sur » n'est reconstruite que si elle change (un menu ouvert n'est plus perturbé) et un message explique pourquoi les boutons sont grisés (élément verrouillé, ou sans position).
+
+## Correctif critique : « Enregistrer sous » (11/12)
+Les deux questions de la fenêtre (carte seule ou projet entier ; pack minimal ou complet) étaient des boutons radio de même parent : cocher l'un décochait l'autre question, et valider sans choix pour la 2e question plantait (`StopIteration`, vu dans `debug.log`). Chaque question a désormais son propre groupe (`QButtonGroup`) ; `choice()` retombe sur « minimal » au lieu de planter. Test : `ui_enregistrer_sous`.
+
+## Alignement des éléments et du texte (11/12)
+Première étape du chantier « mode éditeur » (plan : `claude/plan_mode_editeur_2026-12-11.md`).
+- **Onglet Calques** : six boutons (gauche, centre, droite, haut, milieu, bas) alignent l'élément sélectionné sur la carte ou sur un autre élément (menu « Aligner sur »). Rectangle englobant pour un élément tourné ; taille et angle inchangés ; une étape d'historique par clic ; grisé si verrouillé ou sans position. Géométrie pure dans `yacm_engine/alignement.py`, interface dans `yacm_app/fenetre/alignement.py`.
+- **Texte court** (nœud `texte_ajuste`) : entrées `alignement` (gauche / centré / droite) et `alignement_v` (haut / milieu / bas), exposées dans l'onglet Style par les recettes Champ de texte, Texte fixe, Liste de textes et Valeur de table. Défaut = rendu d'avant (centré).
+- **Texte riche** (nœud `flux_texte`) : entrée `alignement` (défaut : à gauche), exposée par la recette Texte riche.
+- Correctif : une liste déroulante de l'onglet Style (`widget: choix`) prend maintenant la valeur par défaut de son entrée (et non la première option) quand la carte n'a pas de valeur.
+- Tests : `ui_alignement`, `test_alignement_texte`, `ui_alignement_texte`.
+
 ## Fenêtres mémorisées, menus Gérer et Aide (11/12)
 - **Géométrie mémorisée** (`yacm_app/geometrie.py`) : la fenêtre principale et chaque fenêtre de dialogue redimensionnable se rouvrent à la taille et à la position où on les a laissées (`config.json`, clé `fenetres`). Une position qui ne tient plus sur aucun écran est ignorée. Les fenêtres système (couleur, fichier, message) et les dialogues à taille fixe ne sont pas suivis.
 - **Menu « Gérer »** dans la barre d'outils : changer de pack, types personnels, collections, dégradés et couleurs, profils d'impression (les mêmes actions que sous *Fichier › Avancé*).
@@ -1282,3 +1303,54 @@ Première étape du chantier « profils d'export » (cahier : `cahier_profils_ex
 - **Disques et textes d'image non déformés** : les images plein cadre qui contiennent des disques ou des lettres (médaillons M et E, disque du passage de niveau, bandeaux de pièces, pastilles de type de pouvoir) sont refaites à 780 × 1230 : le reste est étiré, mais disques et lettres sont recollés à l'échelle uniforme (`tools/recadrer_images_pack.py`). Les versions d'origine servent aux comparaisons avec la V3.6 (`tests/images_768/`).
 - **Importeur XCF 0.7.0** : les XCF restent lus dans leur repère d'origine (768 × 1152, ou 1024 × 1536, avec ou sans fond perdu), donc la reconnaissance des gabarits ne change pas ; positions, zones, illustrations et encarts de texte sont ensuite étirés au format du pack. Les illustrations gardent leurs proportions (échelle de l'objet = ×1,016) et leur centre suit l'étirement ; la détection « même illustration que le style » se fait dans le repère d'origine.
 - **Tests** : nouveau `test_changement_format` (lecture selon la version, jamais deux fois, deck de production d'essai, bord de 4 mm et visuel sans déformation) ; comparaisons avec la V3.6 faites sur une copie du pack à l'ancien format (`tests/pack_768.py`, `tests/pack_768.json`) ; images de référence du test d'installation régénérées (192 × 303).
+
+## Étape 3 : éléments liés (11/12)
+- **Éléments liés** (onglet Calques) : des éléments d'une même liaison se déplacent ensemble (souris, flèches, X / Y, alignement) en gardant leurs positions relatives ; Ctrl + glisser ou « Détacher » pour un élément seul ; redimensionner n'agit que sur l'élément ; case « Rotation synchronisée » (rotation du bloc autour de l'élément tourné, désactivée par défaut) ; verrou commun ; marqueur 🔗 dans la liste et cadre en pointillés vert dans l'aperçu.
+- **Portée** : objets libres d'une carte (`card["liaisons"]`, `objet["liaison"]`) et éléments d'un type, réglés dans l'éditeur de type (`typ["liaisons"]`, `instance["liaison"]`). Une liaison réduite à un membre disparaît ; dupliquer un objet ne copie pas la liaison.
+- Code : `yacm_engine/liaisons.py` (calcul pur, sans dérive : tout repart de la position de départ du geste), `yacm_engine/types_perso/liaisons.py`, `yacm_app/fenetre/liaisons.py`. Tests : `test_liaisons`, `ui_liaisons`.
+- **Nom des liaisons et bibliothèque** : une nouvelle liaison reçoit un nom choisi par l'utilisateur ; la liste des liaisons a un champ de recherche (`yacm_app/combo_recherche.py`, réutilisable) ; « Gérer les liaisons… » ouvre une bibliothèque (`dialogs/liaisons_dialog.py`) : renommer, voir l'identifiant, ajouter ou retirer des éléments. Correctif : les boutons de rotation 90° entraînent les éléments liés (rotation synchronisée).
+
+## Étape 4 : mise en forme des textes (11/12)
+- **Texte riche** : couleur ou dégradé et contour des lettres (recette « Texte riche », onglet Style) ; sans réglage, rendu inchangé (noir). Tous les contours sont tracés avant tous les remplissages. Code : `yacm_engine/texte_riche.py`.
+- **Pastille** : contour du texte (recette). **Listes de blocs** : un dégradé couvre tout le texte des blocs (avant : première couleur seulement).
+- **Parité des recettes de texte** (champ de texte, texte fixe, liste de textes, valeur de table) avec les textes d'origine : « Sans accents », interligne automatique, taille maximale et minimale, « Couper sur deux lignes si utile » et son gain. Libellés traduits même pour un élément à nom libre (`i18n.tr_modele`).
+- **Correctif C1** : le titre de section brut « INTERLIGNE – {NOM} » de l'onglet Style devient « Interligne ».
+- Tests : `test_texte_riche_style`, `ui_parite_textes`.
+- **Correctif du redimensionnement à la souris** : pour un élément dont la zone affichée peut dépasser la zone enregistrée (texte riche, nœud à `extension_h`), l'écart était remesuré à chaque mouvement alors que l'aperçu n'était pas encore redessiné : la hauteur rétrécissait de plus en plus vite que le pointeur et l'élément finissait minuscule ou décalé. L'écart est maintenant mesuré une fois, au début du geste. Test : `ui_redimension_poignees`.
+
+## Étape 5 : le rectangle (11/12)
+- **Recette « Rectangle »** (onglet Style) : **Bordure** (épaisseur et couleur ou dégradé, tracée à l'intérieur du rectangle, sans l'agrandir), **Arrondi des angles** (borné à la moitié du plus petit côté), **Opacité** (0 à 100 %) et **Sens du dégradé** (de haut en bas, de gauche à droite, en diagonale). Sans réglage, le rendu est celui d'avant. Les rectangles déjà créés doivent être recréés pour proposer ces réglages. Code : `yacm_engine/formes.py` (`dessiner_rect`).
+- Tests : `test_rectangle_style`.
+- **Correctif : réglages de style d'une recette non enregistrés par l'éditeur de type.** Les réglages exposés par la recette dans l'onglet Style (bordure, arrondi, opacité, sens du dégradé du rectangle ; contours, interligne auto, tailles max/min… des textes) n'étaient pas comptés comme des valeurs de style du type : ils fonctionnaient sur une carte mais étaient perdus à l'enregistrement du modèle. `styles.managed_map` les prend maintenant en compte. Test : `test_rectangle_style` (enregistrement dans le type).
+- **Correctif : molette sur un champ numérique.** Un champ cliqué reste actif tant qu'il garde le focus : si le curseur en sort puis y revient, la molette change de nouveau sa valeur (avant, il fallait recliquer et le panneau défilait). Test : `ui_molette`.
+- **Correctif : titre « BORDURE – {NOM} »** dans l'onglet Style du rectangle (éditeur de type) : la bordure rejoint la section « Forme du rectangle ».
+
+## Étape 6 : les images (12/12)
+- **Réglages d'image** (recettes « Image fixe », « Image activable », « Liste d'images », « Liste d'images d'une collection » et « Image plein cadre », onglet Style, section « Retouche de l'image ») : **opacité**, **teinte** (couleur dominante remplacée) et **miroir** horizontal, vertical ou les deux. Sans réglage, rendu inchangé. Code : `yacm_engine/teinte_image.py` (`dessiner_image`) ; la teinte de l'image plein cadre du pack n'a pas changé.
+- **Deux nouvelles recettes** dans la famille « Image » : « Image plein cadre (cadre, bordure, bandeau) » et « Fond de carte (couleur ou image) ».
+- Les éléments créés avant cette version doivent être recréés pour proposer ces réglages. Test : `test_image_retouche`.
+- **Correctif : teinte facultative** (image fixe, liste d'images, image plein cadre) : une case « Teinte » à décocher pour revenir à l'image d'origine (avant, aucun moyen de retirer la teinte). Widget `Teinte` (`champ_forme.py`).
+- **Correctif : « Choisir dans la bibliothèque… » d'un fond** levait une exception non rattrapée (`with_color_option`, paramètre disparu de la fenêtre de bibliothèque) : la fenêtre s'ouvre de nouveau ; la couleur unie reste dans « Couleur unie… ». Test : `ui_image_teinte`.
+
+## Étape 7 : sélection multiple, répartition et bouton ↺ (12/12)
+- **Sélection multiple** : **Maj + clic** sur l'aperçu ou **Ctrl + clic** dans la liste des calques ajoute un élément à la sélection (ou l'en retire) ; cadre bleu numéroté dans l'aperçu ; un clic simple revient à un seul élément.
+- **Alignement de plusieurs éléments** (onglet Calques) : sur la carte, sur la sélection entière (nouvelle référence « La sélection ») ou sur un autre élément. Une seule étape d'historique ; les éléments verrouillés ne bougent pas ; les éléments liés ne suivent pas quand plusieurs éléments sont choisis.
+- **Répartition à intervalles égaux** : « Répartir en largeur » et « Répartir en hauteur » (trois éléments au moins, aucun verrouillé) ; le premier et le dernier ne bougent pas. Code : `yacm_engine/alignement.py` (`repartir`, `union`), `yacm_app/fenetre/alignement.py`, `yacm_app/apercu_aimant.py`. Limite : on ne déplace pas encore plusieurs éléments d'un seul geste (pour cela, voir « Éléments liés »).
+- **Bouton ↺ « Revenir à la valeur d'origine »** à droite des réglages de l'onglet Style : remet la valeur du style (ou du type) avec lequel la carte a été ouverte. Code : `yacm_app/valeur_origine.py`. Tests : `ui_selection_multiple`, `ui_valeur_origine`.
+- **Correctif : bouton ↺ dans l'éditeur de type** : après « Enregistrer », la valeur d'origine devient celle qui vient d'être enregistrée (avant, elle restait celle d'ouverture de l'éditeur). Test : `ui_valeur_origine`.
+
+## Étape 8 : le parcours de création d'un type (12/12)
+- **Créer un type en un clic** : dans « Types personnels… », la copie s'accompagne d'une case « Ouvrir directement le nouveau type en édition » (cochée par défaut) : la fenêtre se ferme et le type s'ouvre dans l'éditeur de type, prêt à recevoir des éléments. Décochée, la fenêtre reste ouverte comme avant.
+- **Bandeau de l'éditeur** : « Enregistrer dans le modèle » est mis en avant (doré) à côté de « Quitter l'éditeur » ; « Supprimer un élément… » et « Restaurer une version… » passent dans un menu « Autres actions ».
+- **Onglet Style de l'éditeur** : une section par élément (tous ses réglages ensemble) au lieu d'une section par sorte de réglage ; les cartes ordinaires gardent le classement par couleurs, polices, tailles. Code : `yacm_app/titres_style.py`. Tests : `ui_types_perso`.
+
+## Audit complet du code (12/12)
+- Analyse de tout le dépôt (pyflakes, vulture, mypy, cohérence des JSON, des recettes et des widgets, traductions) : aucune erreur fonctionnelle.
+- Code mort retiré : `_nom_liaison`, attribut `chemin_ecrit` de la fenêtre d'impression, `references` du nœud `conteneur_blocs`, constantes `FORMAT_CARTE` et `CORE_KEYS`.
+
+## Audit ergonomie : lots 1 à 5 (12/12)
+- **↺ lisible** : le bouton « valeur d'origine » est grisé tant que le réglage n'a pas changé ; sur les réglages empilés (le fond), il se place sur la première ligne.
+- **Alignement** : les six boutons portent un nom court (Gauche, Centre, Droite, Haut, Milieu, Bas) ; le bouton **Aligner** de la barre au-dessus de l'aperçu ouvre les mêmes actions (second accès). Sélection multiple : ◆ dans la liste des calques, titre du panneau qui dit à qui s'appliquent les champs de position. Aide mise à jour (Maj + clic, Ctrl + glisser, clic droit).
+- **Noms des objets libres** : numérotés (« Encart de texte 2 ») et renommables (clic droit sur la liste ; un nom choisi n'est plus remplacé par le début du texte).
+- **Éditeur de type** : message sous « + Image… / + Encart de texte » (grisés) ; plus d'avertissement orange sur un type copié (« Réglages propres au type : n ») ; rappel « ces réglages deviennent les valeurs par défaut du type » ; réglages sans répétition du nom de l'élément (« Contour », « Police », « Taille »).
+- **Glossaire** : éléments liés, sélection multiple, grille et aimantation, retouche d'image, valeur d'origine, recette, éditeur de type ; « série » ne parle plus de cartes « liées ».

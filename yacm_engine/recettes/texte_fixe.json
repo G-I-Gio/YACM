@@ -50,9 +50,17 @@
         }
       },
       "expose": {
+        "alignement": "style",
+        "alignement_v": "style",
+        "interligne_auto": "style",
+        "taille_max": "style",
+        "taille_min": "style",
+        "deux_lignes_auto": "style",
+        "gain_deux_lignes": "style",
         "gras": "contenu",
         "italique": "contenu",
-        "souligne": "contenu"
+        "souligne": "contenu",
+        "sans_accents": "contenu"
       },
       "fixe": [
         "contenu"

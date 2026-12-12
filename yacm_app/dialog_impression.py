@@ -569,7 +569,6 @@ class ImpressionDialog(ProfilsImpressionMixin, ChampsImpressionMixin, BordBlancM
             QMessageBox.warning(self, tr("Export impression"), tr("Le PDF n'a pas pu être écrit : {e}", e=str(e)))
             return
         prog.close()
-        self.chemin_ecrit = chemin
         QMessageBox.information(self, tr("Export impression"), tr("{p} page(s) écrite(s) dans {f}", p=r["pages"], f=chemin))
 
     def done(self, code):

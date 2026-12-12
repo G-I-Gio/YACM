@@ -55,14 +55,3 @@ def operer(blocs: list, action: str, bloc_id: str | None = None, modeles: dict |
     elif action == "toggle":
         res[i]["actif"] = not res[i].get("actif", True)
     return res
-
-
-def references(blocs: list, modeles: dict, collection: str) -> set:
-    """Valeurs d'une collection citées par les blocs (pour refuser de supprimer une entrée utilisée, et pour emporter les entrées dans un fichier)."""
-    out = set()
-    for b in blocs or []:
-        for c in champs(modeles.get(b.get("modele"), {})):
-            if c["type"] == "symboles" and c.get("collection") == collection:
-                cles = (b.get("valeurs") or {}).get(c.get("id"), [])
-                out |= {str(v) for v in (cles if isinstance(cles, list) else []) if not str(v).startswith("@")}
-    return out

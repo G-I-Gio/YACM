@@ -16,6 +16,7 @@ apply_theme(app, tmp / "cache")
 w = MainWindow(ws)
 assert ws.types_perso() == [] and ("equipement", "Équipement") in [(t, n) for t, n in ws.types_copiables()] or ws.types_copiables()
 dlg = TypesPersoDialog(ws)
+dlg.chk_ouvrir.setChecked(False)                  # (les copies de ce test ne doivent pas fermer la fenêtre ni ouvrir l'éditeur)
 assert dlg.liste.count() == 0 and not dlg.b_del.isEnabled() and dlg.src.count() >= 5 and "Aucun" in dlg.detail.text()
 
 # copier : nom demandé, type créé, sélectionné, détail affiché
@@ -248,7 +249,9 @@ w2.action_editeur_demarrer()
 assert any(f.ctx.id == "titre_bis" and f.kind == "champ" for f in w2.panels.fws) and "titre_bis" in ws2.calques(nid)
 # les boutons du bandeau (visibles) font enregistrer / quitter
 btns = [b.text() for b in w2.bandeau.findChildren(type(w2.b_status_undo))]
-assert "Quitter l'éditeur" in btns and "Enregistrer dans le modèle" in btns and "＋ Ajouter un élément…" in btns and "Restaurer une version…" in btns, btns
+assert "Quitter l'éditeur" in btns and "Enregistrer dans le modèle" in btns and "＋ Ajouter un élément…" in btns, btns
+assert [a.text() for a in w2.b_bandeau_autres.menu().actions()] == ["Supprimer un élément…", "Restaurer une version…"]            # actions rares : dans le menu
+assert next(b for b in w2.bandeau.findChildren(type(w2.b_status_undo)) if b.text() == "Enregistrer dans le modèle").objectName() == "accent"
 # quitter : retour à une carte ordinaire, bandeau caché ; ouvrir une autre carte quitte aussi l'éditeur
 w2.action_editeur_quitter()
 assert w2.editeur is None and w2.bandeau.isHidden() and w2.card["type"] == nid and w2.act_ed_toggle.isEnabled() and "Passer en mode" in w2.act_ed_toggle.text() and w2.b_obj_txt.isEnabled()
@@ -257,3 +260,15 @@ w2.action_new("equipement_base")
 assert w2.editeur is None and w2.card["type"] == "equipement" and w2.bandeau.isHidden()
 w2.dirty = False; w.dirty = False
 print("OK éditeur")
+
+# « Créer un type » en un clic : copie, fenêtre fermée, type ouvert directement dans l'éditeur
+w.dirty = False
+dlg2 = TypesPersoDialog(ws)
+assert dlg2.chk_ouvrir.isChecked()                                                 # coché par défaut
+QInputDialog.getText = staticmethod(lambda *a, **k: ("Un clic", True))
+dlg2.src.setCurrentIndex(dlg2.src.findData("equipement"))
+dlg2._copier()
+assert dlg2.ouvrir and dlg2.cree and dlg2.result() == 1
+w.ouvrir_type_en_edition(dlg2.cree)
+assert w.editeur and w.card["type"] == dlg2.cree and not w.bandeau.isHidden()
+print("OK ouverture directe")

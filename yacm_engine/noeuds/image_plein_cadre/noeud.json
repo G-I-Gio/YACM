@@ -17,10 +17,43 @@
       "type": "PEINTURE",
       "defaut": null,
       "expose": "style",
-      "widget": "peinture",
+      "widget": "teinte",
       "libelle": "Couleur du cadre",
       "categorie": "fond",
       "section": "Fond"
+    },
+    "opacite": {
+      "type": "NOMBRE",
+      "defaut": 1.0,
+      "widget": "opacite",
+      "section": "Retouche de l'image",
+      "libelle": "Opacité – {nom}",
+      "herite": true
+    },
+    "miroir": {
+      "type": "TEXTE",
+      "defaut": "aucun",
+      "widget": "choix",
+      "section": "Retouche de l'image",
+      "libelle": "Miroir – {nom}",
+      "options": [
+        {
+          "valeur": "aucun",
+          "libelle": "Aucun"
+        },
+        {
+          "valeur": "horizontal",
+          "libelle": "Horizontal (gauche ↔ droite)"
+        },
+        {
+          "valeur": "vertical",
+          "libelle": "Vertical (haut ↔ bas)"
+        },
+        {
+          "valeur": "les_deux",
+          "libelle": "Les deux"
+        }
+      ]
     }
   },
   "sorties": {

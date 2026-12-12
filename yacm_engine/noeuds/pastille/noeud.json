@@ -40,6 +40,12 @@
       "widget": "peinture",
       "libelle": "{nom}"
     },
+    "contour": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "widget": "contour",
+      "libelle": "Contour – {nom}"
+    },
     "police": {
       "type": "POLICE",
       "defaut": "$defauts.police",

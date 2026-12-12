@@ -26,7 +26,11 @@
         "opacite": 1.0
       },
       "expose": {
-        "rect": "calque"
+        "rect": "calque",
+        "opacite": "style",
+        "rayon": "style",
+        "sens": "style",
+        "bordure": "style"
       },
       "emplacement": {
         "actif": "contenu"

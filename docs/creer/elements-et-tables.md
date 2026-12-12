@@ -31,6 +31,22 @@ Pour laisser l'utilisateur écrire son propre texte ou choisir sa propre image, 
 ## Texte fixe ou champ de texte
 Un « Texte fixe » est écrit une fois dans l'éditeur de type et reste définitif : il s'affiche sur toutes les cartes et ne peut pas être modifié sur une carte. Un « Champ de texte » se tape au contraire sur chaque carte. Une image fixe est définitive de la même façon.
 
+## Réglages des textes
+Un texte créé par recette propose les mêmes réglages que les textes d'origine d'un type. Dans l'onglet Contenu : gras, italique, souligné et « Sans accents » (le texte saisi garde ses accents, seul le dessin les retire). Dans l'onglet Style, section Tailles du texte : taille maximale et minimale (la taille ajustée reste comprise entre les deux), « Couper sur deux lignes si utile » et le gain de taille minimal pour couper ; section Interligne : interligne automatique ou manuel.
+Le texte riche se colore comme les autres textes : une couleur ou un dégradé (le dégradé s'étend sur toute la zone) et un contour des lettres, avec la même fenêtre de réglage. La pastille a elle aussi un contour. Dans une liste de blocs, un dégradé de l'onglet Style colore tout le texte des blocs (avant, seule sa première couleur comptait). Les éléments créés avant cette version n'affichent pas ces nouveaux réglages : recréez-les avec la recette.
+
+## Réglages du rectangle
+La recette « Rectangle » propose dans l'onglet Style, section « Forme du rectangle » : une **Bordure** (épaisseur et couleur ou dégradé, tracée à l'intérieur sans agrandir le rectangle), l'**Arrondi des angles**, l'**Opacité** et le **Sens du dégradé** (de haut en bas, de gauche à droite ou en diagonale). Sans réglage, le rectangle reste plein et opaque. Un rectangle créé avant cette version doit être recréé pour afficher ces réglages.
+
+## Réglages des images
+Les images créées par recette (image fixe, image activable, liste d'images, image plein cadre) proposent dans l'onglet Style, section « Retouche de l'image » : **Opacité** (0 à 100 %), **Teinte** (la couleur dominante de l'image est remplacée par la couleur choisie ; les lettres et médaillons gardent leur aspect) et **Miroir** (horizontal, vertical ou les deux). Sans réglage, l'image est dessinée comme avant.
+Deux recettes complètent la famille « Image » : **Image plein cadre** (une image étirée sur toute la carte, pour un cadre, une bordure ou des bandeaux) et **Fond de carte** (une couleur unie ou une image). Ces éléments se dessinent à leur place dans la liste (▲ ▼) : un fond ajouté en dernier recouvre les autres.
+
+Chaque réglage de l'onglet Style porte à droite un petit bouton ↺ « Revenir à la valeur d'origine » : il remet la valeur du style (ou du type) avec lequel la carte a été ouverte. Pour une teinte ou une bordure, la case décochée donne aussi l'état d'origine (sans teinte, sans bordure).
+
+## Alignement du texte
+Les recettes de texte court (champ de texte, texte fixe, liste de textes, valeur de table) proposent dans l'onglet Style deux réglages par élément : **Alignement du texte** (à gauche, centré, à droite) et **Position verticale du texte** (en haut, au milieu, en bas). Le texte reste centré tant qu'on n'y touche pas. Le **texte riche** propose l'alignement horizontal (à gauche par défaut). Le texte est toujours ajusté à sa zone ; l'alignement décide seulement de quel bord il se rapproche, marge intérieure comprise. Un élément déjà créé avant cette version n'affiche pas ces réglages : recréez-le avec la recette, ou ajoutez-les dans le type.
+
 ## Une liste fournie par une collection
 Si le pack déclare des **collections**, trois recettes (« Liste d'images d'une collection », « Liste de textes d'une collection » et « Rangée de symboles d'une collection ») créent une liste qui lit la collection : ses choix ne se règlent plus dans l'élément. Voir [Collections](collections.md).
 

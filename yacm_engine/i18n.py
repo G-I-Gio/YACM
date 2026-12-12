@@ -27,6 +27,12 @@ def tr(text: str, **kw) -> str:
     return s
 
 
+def tr_modele(modele: str, nom: str) -> str:
+    """Traduit un libellé « … – {nom} » : le texte déjà connu pour cet élément s'il existe, sinon le modèle, avec le nom (traduit) mis à sa place."""
+    connu = _table.get(modele.replace("{nom}", nom))
+    return connu or tr(modele, nom=nom)
+
+
 def N_(text: str) -> str:
     """Marque un texte à traduire sans le traduire tout de suite (données déclarées avant le choix de la langue)."""
     return text

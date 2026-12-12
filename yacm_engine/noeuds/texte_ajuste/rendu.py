@@ -1,7 +1,7 @@
 """Texte sur une ou plusieurs lignes, ajusté à sa zone (taille auto ou imposée), rempli d'une peinture (couleur ou dégradé)."""
 from yacm_engine.api import draw_fit_text, tr
 
-CFG = ("taille_max", "taille_min", "interligne", "interligne_auto", "espace_lignes", "pad", "gras", "italique", "souligne", "sans_accents", "deux_lignes_auto", "gain_deux_lignes")
+CFG = ("taille_max", "taille_min", "interligne", "interligne_auto", "espace_lignes", "pad", "gras", "italique", "souligne", "sans_accents", "deux_lignes_auto", "gain_deux_lignes", "alignement", "alignement_v")
 
 
 def rendu(c):

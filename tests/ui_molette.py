@@ -54,11 +54,9 @@ def clic(w):
 clic(sp2)                                            # vrai clic sur le champ : la molette change sa valeur
 molette(sp2, 120)
 assert sp2.value() == 51, sp2.value()
-app.sendEvent(sp2, QEvent(QEvent.Leave))             # le curseur sort du champ : le focus reste (clavier) mais la molette ne change plus rien
+app.sendEvent(sp2, QEvent(QEvent.Leave))             # le curseur sort puis revient sur le champ resté actif : sa molette change à nouveau sa valeur
 assert sp2.hasFocus() or sp2.lineEdit().hasFocus()
-molette(sp2, 120)
-assert sp2.value() == 51, sp2.value()
-clic(sp2)                                            # il faut recliquer pour réarmer
+app.sendEvent(sp2, QEvent(QEvent.Enter))
 molette(sp2, 120)
 assert sp2.value() == 52, sp2.value()
 clic(sp)                                             # clic sur un autre champ : le premier n'est plus actif

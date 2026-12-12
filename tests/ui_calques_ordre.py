@@ -31,18 +31,24 @@ w.move_selected(+1); w.move_selected(-1)
 assert keys() == k0 and "ordre" not in w.card
 assert w.lbl_sel.text() and w.chk_lock.isEnabled() and w.sec_props.isEnabled()      # calque sans position : verrou accessible
 assert not w.sp_x.isEnabled()
-# un calque verrouillé garde sa place dans la liste quand un autre le « traverse »
+# un calque verrouillé ne se déplace pas lui-même, mais ne bloque pas les autres : on le dépasse d'un cran, comme n'importe quel voisin
 for k in n0:
     if not k.startswith("obj:"):
         w.card["verrous"][k] = False
 w.card["verrous"]["pastille"] = True
 w.refresh_layers()
+w.select("pastille"); kp = keys(); w.move_selected(+1)
+assert keys() == kp and "ordre" not in w.card                     # le calque verrouillé reste où il est
 w.select("obj:o1")
-i_p = keys().index("pastille")
 for _ in range(len(n0)):
+    avant = keys(); i0 = avant.index("obj:o1")
     w.move_selected(+1)
-    assert keys().index("pastille") == i_p, keys()
-assert keys()[0] == "obj:o1" or keys()[0] == "obj:o2", keys()
+    apres = keys()
+    if i0 > 0:                                                    # un seul cran : on échange avec le voisin immédiat, verrouillé ou non
+        assert apres.index("obj:o1") == i0 - 1 and apres[i0] == avant[i0 - 1], (avant, apres)
+assert keys()[0] == "obj:o1", keys()
+w.move_selected(-1)                                               # et on redescend d'un cran, y compris sous un calque verrouillé
+assert keys().index("obj:o1") == 1
 w.reset_layer_order()
 w.card["verrous"]["pastille"] = False; w.refresh_layers()
 

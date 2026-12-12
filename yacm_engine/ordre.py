@@ -78,8 +78,8 @@ def sequence(pack, card: dict, t: dict) -> tuple[list[str], bool]:
 
 def move(pack, card: dict, t: dict, token: str, d: int, listed, locked=()) -> bool:
     """Déplace `token` d'un cran parmi les calques `listed` (jetons visibles dans la liste) : d > 0 = vers le dessus.
-    Un calque verrouillé (`locked`) ne bouge pas et garde sa place dans la liste : on saute par-dessus en échangeant avec le
-    prochain calque libre. Enregistre `card["ordre"]` (supprimé s'il redevient l'ordre d'origine). Renvoie True si déplacé."""
+    Un calque verrouillé (`locked`) ne peut pas être déplacé lui-même, mais il ne bloque pas les autres : un calque libre passe
+    devant ou derrière lui, d'un cran à la fois, comme n'importe quel voisin. Enregistre `card["ordre"]` (supprimé s'il redevient l'ordre d'origine). Renvoie True si déplacé."""
     seq, _ = sequence(pack, card, t)
     ls = set(listed)
     slots = [i for i, k in enumerate(seq) if k in ls]
@@ -89,8 +89,6 @@ def move(pack, card: dict, t: dict, token: str, d: int, listed, locked=()) -> bo
     i = vis.index(token)
     step = 1 if d > 0 else -1
     j = i + step
-    while 0 <= j < len(vis) and vis[j] in set(locked):
-        j += step
     if not 0 <= j < len(vis):
         return False
     vis[i], vis[j] = vis[j], vis[i]

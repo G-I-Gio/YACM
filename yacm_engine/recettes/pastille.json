@@ -38,7 +38,8 @@
         "ordre": "{ordre}"
       },
       "expose": {
-        "zone": "calque"
+        "zone": "calque",
+        "contour": "style"
       }
     }
   }

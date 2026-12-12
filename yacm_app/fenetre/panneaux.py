@@ -7,7 +7,7 @@ from yacm_engine.i18n import tr
 from ..interface import Panels
 from ..serie_box import SerieBox
 from ..historique import HistoryPanel
-from ..widgets import FontCombo, _row, _spin, Preview, RichEdit, Section
+from ..widgets import FontCombo, _row, _spin, RichEdit, Section
 from ..widgets_peinture import PeintureButton
 from ..reorder_list import ReorderList
 
@@ -35,12 +35,7 @@ class PanneauxMixin:
         self.bandeau_txt.setWordWrap(True)
         self.bandeau_txt.setStyleSheet("color:#ffffff;font-weight:bold;background:transparent;")
         brow.addWidget(self.bandeau_txt, 1)
-        for libelle, fn in ((tr("＋ Ajouter un élément…"), self.action_editeur_ajouter), (tr("Supprimer un élément…"), self.action_editeur_supprimer),
-                            (tr("Restaurer une version…"), self.action_editeur_restaurer),
-                            (tr("Enregistrer dans le modèle"), self.action_save), (tr("Quitter l'éditeur"), self.action_editeur_quitter)):
-            b = QPushButton(libelle)
-            b.clicked.connect(lambda _=False, f=fn: f())
-            brow.addWidget(b)
+        self._boutons_bandeau(brow)
         self.bandeau.hide()
         outer.insertWidget(0, self.bandeau)
         outer.addWidget(split, 1)
@@ -136,7 +131,7 @@ class PanneauxMixin:
         split.addWidget(gal)
 
         # --- aperçu
-        self.preview = Preview()
+        self.preview = self._creer_apercu()
         self.preview.selected.connect(self.select)
         self.preview.geometryChanged.connect(self._geometry_from_preview)
         self.preview.wheelScaled.connect(self._wheel_scaled)
@@ -144,7 +139,7 @@ class PanneauxMixin:
         self.preview.deleteRequested.connect(self.delete_selected)
         self.preview.editRequested.connect(self._edit_requested)
         self.preview.filesDropped.connect(self._files_dropped)
-        split.addWidget(self.preview)
+        split.addWidget(self._zone_apercu)
 
         # --- inspecteur à onglets
         self.tabs = QTabWidget()
@@ -230,75 +225,8 @@ class PanneauxMixin:
         b.clicked.connect(slot)
         return b
 
-    # ------------------------------------------------------------------ onglet Calques
-    def _build_tab_layers(self, il: QVBoxLayout):
-        s = Section(tr("Calques"))
-        self.layers = QListWidget()
-        self.layers.setMinimumHeight(210)
-        self.layers.currentItemChanged.connect(self._layer_clicked)
-        s.add(self.layers)
-        self.b_obj_img, self.b_obj_txt = self._btn(tr("＋ Image…"), self.add_image_object), self._btn(tr("＋ Encart de texte"), self.add_text_object)
-        s.add(_row(self.b_obj_img, self.b_obj_txt))
-        self.b_dup = self._btn(tr("Dupliquer"), self.duplicate_selected)
-        self.b_del = self._btn(tr("Supprimer"), self.delete_selected)
-        self.b_up = self._btn("▲", lambda: self.move_selected(+1))
-        self.b_down = self._btn("▼", lambda: self.move_selected(-1))
-        self.b_up.setToolTip(tr("Monter : dessiné plus haut (devant l'élément du dessus). Ne change pas le calcul de la carte."))
-        self.b_down.setToolTip(tr("Descendre : dessiné plus bas"))
-        s.add(_row(self.b_dup, self.b_del, None, self.b_up, self.b_down))
-        self.b_reset_ordre = self._btn(tr("Remettre l'ordre du style"), self.reset_layer_order)
-        self.b_reset_ordre.setToolTip(tr("Rétablit l'ordre de dessin d'origine des calques de cette carte"))
-        s.add(self.b_reset_ordre)
-        il.addWidget(s)
-
-        self.sec_props = Section(tr("Élément sélectionné"))
-        s = self.sec_props
-        self.lbl_sel = QLabel(tr("Cliquez un élément sur la carte ou dans la liste."))
-        self.lbl_sel.setWordWrap(True)
-        s.add(self.lbl_sel)
-        self.chk_lock = QCheckBox(tr("Verrouillé (empêche tout déplacement par erreur)"))
-        self.chk_lock.toggled.connect(self._lock_toggled)
-        s.add(self.chk_lock)
-        self.sp_x, self.sp_y = _spin(-1500, 2500), _spin(-1500, 2500)
-        self.sp_w, self.sp_h = _spin(10, 3000), _spin(10, 3000)
-        self.sp_rot = _spin(-180, 180, " °")
-        for sp in (self.sp_x, self.sp_y, self.sp_w, self.sp_h, self.sp_rot):
-            sp.valueChanged.connect(self._coords_edited)
-        s.add(_row(tr("X"), self.sp_x, tr("Y"), self.sp_y))
-        s.add(_row(tr("L"), self.sp_w, tr("H"), self.sp_h))
-        self.b_rm90 = self._btn("⟲ 90°", lambda: self._rot_by(-90))
-        self.b_rp90 = self._btn("⟳ 90°", lambda: self._rot_by(90))
-        s.add(_row(tr("Rotation"), self.sp_rot, self.b_rm90, self.b_rp90))
-        self.b_reset_pos = self._btn(tr("↺ Remettre à la position du style"), self.reset_position)
-        s.add(self.b_reset_pos)
-        self.chk_visible = QCheckBox(tr("Visible"))
-        self.chk_visible.toggled.connect(self._obj_flags_edited)
-        s.add(self.chk_visible)
-
-        # -- objets : options communes
-        self.grp_obj = QWidget()
-        g = QVBoxLayout(self.grp_obj)
-        g.setContentsMargins(0, 0, 0, 0)
-        g.setSpacing(8)
-        self.chk_dessus = QCheckBox(tr("Au-dessus des bandeaux et du texte"))
-        self.chk_dessus.toggled.connect(self._obj_flags_edited)
-        self.chk_contour = QCheckBox(tr("Le texte contourne cet objet"))
-        self.chk_contour.toggled.connect(self._obj_flags_edited)
-        self.cb_contour_mode = QComboBox()
-        for cle, libelle in self.MODES_CONTOUR_LIBELLES:
-            self.cb_contour_mode.addItem(tr(libelle), cle)
-        self.cb_contour_mode.currentIndexChanged.connect(self._obj_flags_edited)
-        self.sp_marge = _spin(0, 120, " px")
-        self.sp_marge.valueChanged.connect(self._obj_flags_edited)
-        g.addWidget(self.chk_dessus)
-        g.addWidget(self.chk_contour)
-        g.addWidget(_row(tr("Contour"), None, self.cb_contour_mode))
-        g.addWidget(_row(tr("Marge autour"), None, self.sp_marge))
-        self.b_change_img = self._btn(tr("Changer d'image…"), self.change_object_image)
-        g.addWidget(self.b_change_img)
-        s.add(self.grp_obj)
-
-        # -- encart de texte
+    def _build_grp_txt(self, s):
+        """Réglages d'un encart de texte libre (onglet Calques)."""
         self.grp_txt = QWidget()
         g = QVBoxLayout(self.grp_txt)
         g.setContentsMargins(0, 0, 0, 0)
@@ -344,9 +272,107 @@ class PanneauxMixin:
         self.o_rayon.valueChanged.connect(self._cadre_edited)
         g.addWidget(_row(self.o_fond, None, self.o_fond_col, self.o_rayon))
         s.add(self.grp_txt)
+
+    def _boutons_bandeau(self, brow) -> None:
+        """Boutons du bandeau de l'éditeur : Ajouter, un menu d'actions rares, puis Enregistrer (mis en avant) et Quitter."""
+        for libelle, fn, plus in ((tr("＋ Ajouter un élément…"), self.action_editeur_ajouter, None), (tr("Autres actions"), None, None),
+                                  (tr("Enregistrer dans le modèle"), self.action_save, "accent"), (tr("Quitter l'éditeur"), self.action_editeur_quitter, None)):
+            if fn is None:                          # actions plus rares : dans un menu, pour que « Enregistrer » et « Quitter » ressortent
+                b = QToolButton()
+                b.setText(libelle + " ▾")
+                b.setPopupMode(QToolButton.InstantPopup)
+                menu = QMenu(b)
+                for nom, f in ((tr("Supprimer un élément…"), self.action_editeur_supprimer), (tr("Restaurer une version…"), self.action_editeur_restaurer)):
+                    menu.addAction(nom).triggered.connect(lambda _=False, g=f: g())
+                b.setMenu(menu)
+                self.b_bandeau_autres = b
+            else:
+                b = QPushButton(libelle)
+                b.clicked.connect(lambda _=False, f=fn: f())
+                if plus:
+                    b.setObjectName(plus)
+            brow.addWidget(b)
+
+    # ------------------------------------------------------------------ onglet Calques
+    def _build_tab_layers(self, il: QVBoxLayout):
+        s = Section(tr("Calques"))
+        self.layers = QListWidget()
+        self.layers.setMinimumHeight(210)
+        self.layers.currentItemChanged.connect(self._layer_clicked)
+        s.add(self.layers)
+        self.b_obj_img, self.b_obj_txt = self._btn(tr("＋ Image…"), self.add_image_object), self._btn(tr("＋ Encart de texte"), self.add_text_object)
+        s.add(_row(self.b_obj_img, self.b_obj_txt))
+        self.lbl_ed_ajout = QLabel(tr("Éditeur de type : pour ajouter un élément au type, utilisez « Ajouter un élément… » dans le bandeau orange."))
+        self.lbl_ed_ajout.setObjectName("muted")
+        self.lbl_ed_ajout.setWordWrap(True)
+        self.lbl_ed_ajout.setVisible(False)
+        s.add(self.lbl_ed_ajout)
+        self.b_dup = self._btn(tr("Dupliquer"), self.duplicate_selected)
+        self.b_del = self._btn(tr("Supprimer"), self.delete_selected)
+        self.b_up = self._btn("▲", lambda: self.move_selected(+1))
+        self.b_down = self._btn("▼", lambda: self.move_selected(-1))
+        self.b_up.setToolTip(tr("Monter : dessiné plus haut (devant l'élément du dessus). Ne change pas le calcul de la carte."))
+        self.b_down.setToolTip(tr("Descendre : dessiné plus bas"))
+        s.add(_row(self.b_dup, self.b_del, None, self.b_up, self.b_down))
+        self.b_reset_ordre = self._btn(tr("Remettre l'ordre du style"), self.reset_layer_order)
+        self.b_reset_ordre.setToolTip(tr("Rétablit l'ordre de dessin d'origine des calques de cette carte"))
+        s.add(self.b_reset_ordre)
+        il.addWidget(s)
+
+        self.sec_props = Section(tr("Élément sélectionné"))
+        s = self.sec_props
+        self.lbl_sel = QLabel(tr("Cliquez un élément sur la carte ou dans la liste."))
+        self.lbl_sel.setWordWrap(True)
+        s.add(self.lbl_sel)
+        self.chk_lock = QCheckBox(tr("Verrouillé (empêche tout déplacement par erreur)"))
+        self.chk_lock.toggled.connect(self._lock_toggled)
+        s.add(self.chk_lock)
+        self.sp_x, self.sp_y = _spin(-1500, 2500), _spin(-1500, 2500)
+        self.sp_w, self.sp_h = _spin(10, 3000), _spin(10, 3000)
+        self.sp_rot = _spin(-180, 180, " °")
+        for sp in (self.sp_x, self.sp_y, self.sp_w, self.sp_h, self.sp_rot):
+            sp.valueChanged.connect(self._coords_edited)
+        s.add(_row(tr("X"), self.sp_x, tr("Y"), self.sp_y))
+        s.add(_row(tr("L"), self.sp_w, tr("H"), self.sp_h))
+        self.b_rm90 = self._btn("⟲ 90°", lambda: self._rot_by(-90))
+        self.b_rp90 = self._btn("⟳ 90°", lambda: self._rot_by(90))
+        s.add(_row(tr("Rotation"), self.sp_rot, self.b_rm90, self.b_rp90))
+        self._build_alignement(s)
+        self._build_liaisons(s)
+        self.b_reset_pos = self._btn(tr("↺ Remettre à la position du style"), self.reset_position)
+        s.add(self.b_reset_pos)
+        self.chk_visible = QCheckBox(tr("Visible"))
+        self.chk_visible.toggled.connect(self._obj_flags_edited)
+        s.add(self.chk_visible)
+
+        # -- objets : options communes
+        self.grp_obj = QWidget()
+        g = QVBoxLayout(self.grp_obj)
+        g.setContentsMargins(0, 0, 0, 0)
+        g.setSpacing(8)
+        self.chk_dessus = QCheckBox(tr("Au-dessus des bandeaux et du texte"))
+        self.chk_dessus.toggled.connect(self._obj_flags_edited)
+        self.chk_contour = QCheckBox(tr("Le texte contourne cet objet"))
+        self.chk_contour.toggled.connect(self._obj_flags_edited)
+        self.cb_contour_mode = QComboBox()
+        for cle, libelle in self.MODES_CONTOUR_LIBELLES:
+            self.cb_contour_mode.addItem(tr(libelle), cle)
+        self.cb_contour_mode.currentIndexChanged.connect(self._obj_flags_edited)
+        self.sp_marge = _spin(0, 120, " px")
+        self.sp_marge.valueChanged.connect(self._obj_flags_edited)
+        g.addWidget(self.chk_dessus)
+        g.addWidget(self.chk_contour)
+        g.addWidget(_row(tr("Contour"), None, self.cb_contour_mode))
+        g.addWidget(_row(tr("Marge autour"), None, self.sp_marge))
+        self.b_change_img = self._btn(tr("Changer d'image…"), self.change_object_image)
+        g.addWidget(self.b_change_img)
+        s.add(self.grp_obj)
+
+        self._build_grp_txt(s)
         il.addWidget(s)
         hint = QLabel(tr("Souris : glisser = déplacer · poignées = taille · poignée ronde = rotation (cran de 15°) · "
-                      "molette = taille · flèches = 1 px (Maj = 10 px) · Suppr = supprimer · double-clic = éditer."))
+                      "molette = taille · flèches = 1 px (Maj = 10 px) · Suppr = supprimer · double-clic = éditer · "
+                      "Maj + clic = ajouter à la sélection (Ctrl + clic dans la liste) · Ctrl + glisser = déplacer un élément lié seul · clic droit sur la liste = renommer."))
         hint.setObjectName("muted")
         hint.setWordWrap(True)
         il.addWidget(hint)

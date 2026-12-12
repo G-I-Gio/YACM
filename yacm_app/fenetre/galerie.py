@@ -19,10 +19,17 @@ _log = logging.getLogger("yacm")
 class GalerieMixin:
     """Galerie des cartes du projet."""
 
-    def refresh_gallery(self):
-        QTimer.singleShot(0, self._show_warnings)
+    def _maj_boites_application(self):
+        """« Appliquer aux autres cartes » n'existe que dans un deck ; le bouton « Annuler l'application » seulement pour le deck où elle a eu lieu."""
         if hasattr(self, "apply_box"):
             self.apply_box.setVisible(self.data.project is not None)
+        derniere = getattr(self, "_last_app", None)
+        if hasattr(self, "b_status_undo") and (not derniere or derniere[0] != str(self.data.project)):
+            self.b_status_undo.setVisible(False)
+
+    def refresh_gallery(self):
+        QTimer.singleShot(0, self._show_warnings)
+        self._maj_boites_application()
         self.cb_project.blockSignals(True)
         self.cb_project.clear()
         for slug, nom in self.data.projects():

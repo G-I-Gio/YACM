@@ -5,6 +5,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from .i18n import tr
+from .alignement import aligner_bloc
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QBrush, QColor, QFont, QFontDatabase, QFontMetricsF, QImage, QLinearGradient,
@@ -932,7 +933,7 @@ def _fit_text_dessin(p, rep, key, text, zone, cfg, family, manual, peinture, lab
             alt = fit_block(two, family, bold, italic, zone, mx, mn, il, pad)
             if alt[0] >= best[0] * (cfg.get("gain_deux_lignes") or GAIN_DEUX_LIGNES_DEFAUT):
                 best = alt
-    size, items, cap, ok = best
+    size, items, cap, ok = aligner_bloc(best, zone, pad, cfg.get("alignement"), cfg.get("alignement_v"), _descent)
     rep.sizes[key] = size
     if not ok:
         rep.warnings.append(tr("« {nom} » ne tient pas dans sa zone (taille minimale atteinte)", nom=label))
@@ -950,8 +951,6 @@ def _fit_text_dessin(p, rep, key, text, zone, cfg, family, manual, peinture, lab
             p.setPen(Qt.NoPen)
             p.setBrush(brush)
             p.drawRect(QRectF(r.left(), base + size * 0.09, r.width(), th))
-
-
 
 
 # noms publics (les anciens noms avec « _ » restent pour les scripts existants)

@@ -1,6 +1,8 @@
 """Mode éditeur de type."""
 from __future__ import annotations
 
+import copy
+
 from PySide6.QtWidgets import QInputDialog, QDialog
 from yacm_engine.i18n import dname, tr
 from ..confirmations import confirmer
@@ -22,6 +24,8 @@ class EditeurTypeMixin:
             self.bandeau_txt.setText(tr("ÉDITEUR DE TYPE — vous modifiez le modèle « {t} — {v} », pas une carte. Ce que vous changez devient la valeur par défaut "
                                     "(Enregistrer = écrire dans le modèle).", t=dname(t), v=dname(v)))
         self.bandeau.setVisible(bool(e))
+        if hasattr(self, "lbl_ed_ajout"):
+            self.lbl_ed_ajout.setVisible(bool(e))
         for b in (getattr(self, "b_obj_img", None), getattr(self, "b_obj_txt", None)):          # ces boutons créent des objets libres de la carte, pas des éléments du type
             if b is not None:
                 b.setEnabled(not e)
@@ -53,6 +57,17 @@ class EditeurTypeMixin:
         self.gallery.clearSelection()
         self._update_title()
 
+    def ouvrir_type_en_edition(self, type_id: str) -> None:
+        """Ouvre une carte neuve du type (sa première variante) puis passe directement en mode édition du type."""
+        variantes = self.data.variants_of(type_id)
+        if not variantes:
+            return
+        self.action_new(variantes[0])
+        if self.card.get("type") == type_id:
+            self.action_editeur_demarrer()
+            if getattr(self, "editeur", None):
+                self._flash(tr("Type « {t} » créé : ajoutez des éléments avec « ＋ Ajouter un élément… », puis « Enregistrer dans le modèle ».", t=dname(self.data.type_of(type_id))))
+
     def action_editeur_quitter(self):
         e = getattr(self, "editeur", None)
         if not e or not self.maybe_save():
@@ -67,10 +82,18 @@ class EditeurTypeMixin:
         except (ValueError, OSError) as exc:
             afficher_erreur(self, tr("Éditeur de type"), exc)
             return False
+        self._renouveler_origine()
         self.dirty = False
         self._update_title()
         self._flash(tr("Modèle enregistré dans le type « {t} »", t=dname(self.data.types[self.editeur["type"]])))
         return True
+
+    def _renouveler_origine(self) -> None:
+        """Après l'enregistrement, la valeur d'origine des réglages (bouton ↺) devient celle qui vient d'être enregistrée dans le type."""
+        from yacm_engine import styles as sty
+        origine = self.card.get("style_origine")
+        if isinstance(origine, dict):
+            origine["snapshot"] = copy.deepcopy(sty.managed_of(self.data.pack, self.card))
 
     def _recharger_modele(self):
         """Après un changement de structure : le modèle est relu depuis le type pour montrer le résultat."""

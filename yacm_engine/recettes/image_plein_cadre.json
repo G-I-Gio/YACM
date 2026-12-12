@@ -1,0 +1,34 @@
+{
+  "id": "image_plein_cadre",
+  "famille": "Image",
+  "nom": "Image plein cadre (cadre, bordure, bandeau)",
+  "description": "Une image étirée sur toute la carte, par-dessus ce qui est dessous : cadre, bordure, bandeaux. On peut la teinter, la rendre transparente ou la retourner.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Cadre"
+    },
+    {
+      "cle": "image",
+      "type": "image",
+      "libelle": "Fichier image"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "image_plein_cadre",
+      "nom": "{nom}",
+      "etat": "oui",
+      "entrees": {
+        "image": "{image}"
+      },
+      "expose": {
+        "opacite": "style",
+        "teinte": "style",
+        "miroir": "style"
+      }
+    }
+  }
+}

@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QHBoxLayout, QToolButt
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QPixmap
 from yacm_engine.i18n import N_, tr
+from .titres_style import libelle_champ
 from . import widgets as _widgets
 from .widgets import FontCombo, RichEdit, Section, _row, _spin
 from .widgets_peinture import PeintureButton
@@ -27,8 +28,8 @@ from .ligne_element import ligne_element, texte_resume
 from .choix_collection import ChoixMasqueesMixin, bouton_gerer
 
 STYLE_SECTIONS = {"fond": N_("Fond"), "case_actif": N_("Fond"), "case_image": N_("Fond"), "peinture": N_("Couleurs et dégradés"), "contour": N_("Couleurs et dégradés"), "police": N_("Polices"),
-                  "taille_auto": N_("Tailles du texte")}
-STYLE_ORDER = [N_("Fond"), N_("Couleurs et dégradés"), N_("Polices"), N_("Tailles du texte")]
+                  "taille_auto": N_("Tailles du texte"), "interligne_auto": N_("Interligne")}
+STYLE_ORDER = [N_("Fond"), N_("Couleurs et dégradés"), N_("Polices"), N_("Tailles du texte"), N_("Interligne")]
 
 
 class UiCtx:
@@ -45,8 +46,7 @@ class UiCtx:
         _widgets.EDITOR_FONT[0] = self.defaut_police
 
     def libelle(self) -> str:
-        lib = self.spec.get("libelle", "{nom}")
-        return tr(self.nom) if lib == "{nom}" else tr(lib.replace("{nom}", tr(self.nom)))
+        return libelle_champ(self.win, self.spec, self.nom)
 
     def path(self, key: str = "lie", defaut: str | None = None) -> str | None:
         """Adresse « instance.entrée » de la valeur dans card["valeurs"]."""
@@ -222,9 +222,9 @@ class Decimal(FW):
         self.widget = _row(QLabel(ctx.libelle()), None, self.spin)
 
     def load(self, card):
-        d = _defaut_pack(self.ctx)
         self.spin.blockSignals(True)
-        self.spin.setValue(float(self.get(card, d if d is not None else self.spin.minimum())))
+        d = _defaut_pack(self.ctx)
+        self.spin.setValue(float(next(x for x in (self.get(card, d), d, self.spin.minimum()) if x is not None)))
         self.spin.blockSignals(False)
 
     def apply(self, card):
@@ -242,7 +242,7 @@ class Choix(ChoixMasqueesMixin, FW):
         opts = [o for o in self._tous if not o.get("masque")]          # une entrée masquée d'une collection n'est plus proposée (la carte qui l'a déjà choisie la garde)
         for o in opts:
             self.combo.addItem(tr(str(o.get("libelle", o["valeur"]))), o["valeur"])
-        self._defaut = ctx.spec.get("defaut", ctx.params.get("defaut", opts[0]["valeur"] if opts else None))
+        self._defaut = next((d for d in (ctx.spec.get("defaut"), ctx.params.get("defaut"), ctx.params.get(ctx.spec.get("cle")), opts[0]["valeur"] if opts else None) if d is not None), None)       # défaut de l'entrée : spec, type (graphe, sinon nœud), sinon 1re option
         self.combo.currentIndexChanged.connect(lambda *_: ctx.edited(self, "choix:" + ctx.id))
         self._apercu = None
         self._pix: dict = {}
@@ -620,7 +620,7 @@ class CaseActif(FW):
 
 
 BUILTIN = {"ligne": Ligne, "multiligne": Multiligne, "riche": Riche, "nombre": Nombre, "pourcentage": Pourcentage, "choix": Choix, "case": Case,
-           "ligne_option": LigneOption, "image_perso": lambda ctx: importlib.import_module(".image_perso", __package__).ImagePerso(ctx), "pastille": LigneOption, "peinture": Peinture, "contour": Contour, "police": Police,
+           "ligne_option": LigneOption, "image_perso": lambda ctx: importlib.import_module(".image_perso", __package__).ImagePerso(ctx), "pastille": LigneOption, "peinture": Peinture, "contour": Contour, "opacite": lambda ctx: importlib.import_module(".champ_forme", __package__).Opacite(ctx), "bordure": lambda ctx: importlib.import_module(".champ_forme", __package__).Bordure(ctx), "teinte": lambda ctx: importlib.import_module(".champ_forme", __package__).Teinte(ctx), "police": Police,
            "decimal": Decimal, "taille_auto": TailleAuto, "interligne_auto": InterligneAuto, "case_actif": CaseActif, "case_image": CaseActif, "info": Info}
 
 
@@ -764,8 +764,8 @@ class Panels:
                 if fw is None:
                     continue
                 fw.kind = "style"
-                title = st.get("section") or STYLE_SECTIONS.get(st.get("perso") or st["widget"]) or st.get("libelle", inst["nom"])
-                pending.append((title, fw))
+                title = importlib.import_module(".titres_style", __package__).titre_section(self.win, inst, st, STYLE_SECTIONS)
+                pending.append((title, importlib.import_module(".valeur_origine", __package__).avec_bouton(self.win, fw)))
         seen = []
         for t, _fw in pending:
             if t not in seen:

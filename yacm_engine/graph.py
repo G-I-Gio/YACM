@@ -19,7 +19,6 @@ from .i18n import tr
 from .langues import traduire_valeur
 from .nodes import CodeNotAllowed
 
-FORMAT_CARTE = 4
 
 
 def pile_of(t: dict) -> list[str]:

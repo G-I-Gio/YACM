@@ -25,7 +25,7 @@ def rendu(c):
     zt = [x + w * (1 - part) / 2, y + h * (1 - part) / 2, w * part, h * part]
     if texte.strip():
         cfg = {k: c.v(k) for k in CFG}
-        draw_fit_text(c.p, c.rep, c.id, texte, zt, cfg, c.v("police"), c.v("taille"), c.v("peinture"), tr(c.nom), None, rot)
+        draw_fit_text(c.p, c.rep, c.id, texte, zt, cfg, c.v("police"), c.v("taille"), c.v("peinture"), tr(c.nom), c.v("contour"), rot)
     if zone is not None:
         c.rep.items = [i for i in c.rep.items if i["key"] != c.id]          # le texte ne se déplace pas seul : c'est la pastille entière
         c.rep.items.append(item(c.id, tr(c.nom), "struct", x + w / 2, y + h / 2, w, h, rot, True, True, True))

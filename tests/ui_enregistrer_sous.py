@@ -22,6 +22,16 @@ assert d.radios["minimal"].isChecked() and not d.radios["complet"].isChecked()
 textes = " ".join(l.text() for l in d.findChildren(QLabel))
 assert "images qu'elles utilisent" in textes
 
+# bug critique : les deux questions sont indépendantes (une case de chaque groupe cochée à la fois), y compris après des clics
+d2 = dialogs.SaveOptionsDialog(ws, "t", w, cible="carte")
+d2.cibles["projet"].click(); d2.radios["complet"].click()
+assert d2.cible_choisie() == "projet" and d2.choice() == "complet", (d2.cible_choisie(), d2.choice())
+assert d2.cibles["projet"].isChecked() and d2.radios["complet"].isChecked() and not d2.cibles["carte"].isChecked() and not d2.radios["minimal"].isChecked()
+d2.cibles["carte"].click(); d2.radios["minimal"].click()
+assert d2.cible_choisie() == "carte" and d2.choice() == "minimal"
+assert d2.radios["complet"].isChecked() is False and d2.cibles["projet"].isChecked() is False
+ws.set_config("embarque", "minimal")
+
 # plus de bouton dédié dans la barre d'outils : seulement le menu Fichier (Ctrl+Shift+S)
 assert w.act_save_as.text() == "Enregistrer sous…" and w.act_save_as.shortcut().toString() == "Ctrl+Shift+S"
 from PySide6.QtWidgets import QToolBar, QToolButton

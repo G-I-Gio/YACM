@@ -91,6 +91,18 @@
       "calque": {},
       "expose": "calque"
     },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "widget": "peinture",
+      "libelle": "Couleur – {nom}"
+    },
+    "contour": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "widget": "contour",
+      "libelle": "Contour – {nom}"
+    },
     "@police": {},
     "@taille": {},
     "etend_si_absents": {
@@ -125,7 +137,19 @@
       "type": "NOMBRE",
       "defaut": "$defauts.tabulation"
     },
-    "@reglages": {}
+    "alignement": {
+   "type": "TEXTE",
+   "defaut": "left",
+   "widget": "choix",
+   "section": "Alignement du texte",
+   "libelle": "{nom}",
+   "options": [
+    {"valeur": "left", "libelle": "À gauche"},
+    {"valeur": "center", "libelle": "Centré"},
+    {"valeur": "right", "libelle": "À droite"}
+   ]
+  },
+  "@reglages": {}
   },
   "sorties": {
     "couche": "COUCHE"

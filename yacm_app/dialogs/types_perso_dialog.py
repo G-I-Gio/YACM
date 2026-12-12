@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout
 
 from yacm_engine.i18n import dname, tr
 from ..confirmations import confirmer
@@ -19,6 +19,7 @@ class TypesPersoDialog(QDialog):
         super().__init__(parent)
         self.data = data
         self.cree: str | None = None
+        self.ouvrir = False                              # le type copié doit s'ouvrir directement en édition (la fenêtre se ferme après la copie)
         self.setWindowTitle(tr("Types personnels"))
         self.resize(640, 460)
         lay = QVBoxLayout(self)
@@ -27,18 +28,7 @@ class TypesPersoDialog(QDialog):
         intro.setObjectName("muted")
         intro.setWordWrap(True)
         lay.addWidget(intro)
-        row = QHBoxLayout()
-        row.addWidget(QLabel(tr("Copier le type :")))
-        self.src = QComboBox()
-        row.addWidget(self.src, 1)
-        self.var = QComboBox()
-        self.var.setToolTip(tr("Copier toutes les variantes du type, ou une seule"))
-        row.addWidget(self.var, 1)
-        self.src.currentIndexChanged.connect(self._remplir_variantes)
-        self.b_copie = QPushButton(tr("Copier…"))
-        self.b_copie.clicked.connect(self._copier)
-        row.addWidget(self.b_copie)
-        lay.addLayout(row)
+        self._ligne_copie(lay)
         lay.addWidget(QLabel(tr("Vos types :")))
         self.liste = QListWidget()
         self.liste.itemSelectionChanged.connect(self._maj)
@@ -65,6 +55,25 @@ class TypesPersoDialog(QDialog):
         bas.addWidget(b_close)
         lay.addLayout(bas)
         self.remplir()
+
+    def _ligne_copie(self, lay) -> None:
+        """Choix du type à copier (et de sa variante), bouton « Copier… » et case « Ouvrir directement en édition »."""
+        row = QHBoxLayout()
+        row.addWidget(QLabel(tr("Copier le type :")))
+        self.src = QComboBox()
+        row.addWidget(self.src, 1)
+        self.var = QComboBox()
+        self.var.setToolTip(tr("Copier toutes les variantes du type, ou une seule"))
+        row.addWidget(self.var, 1)
+        self.src.currentIndexChanged.connect(self._remplir_variantes)
+        self.b_copie = QPushButton(tr("Copier…"))
+        self.b_copie.clicked.connect(self._copier)
+        row.addWidget(self.b_copie)
+        lay.addLayout(row)
+        self.chk_ouvrir = QCheckBox(tr("Ouvrir directement le nouveau type en édition"))
+        self.chk_ouvrir.setChecked(True)
+        self.chk_ouvrir.setToolTip(tr("Après la copie, cette fenêtre se ferme et le type s'ouvre dans l'éditeur de type, prêt à recevoir des éléments."))
+        lay.addWidget(self.chk_ouvrir)
 
     def _cur(self):
         it = self.liste.currentItem()
@@ -127,6 +136,10 @@ class TypesPersoDialog(QDialog):
             self.cree = self.data.dupliquer_type(tid, nom.strip(), variante)
         except (ValueError, OSError) as exc:
             afficher_erreur(self, tr("Copier un type"), exc)
+            return
+        if self.chk_ouvrir.isChecked():
+            self.ouvrir = True
+            self.accept()
             return
         self.remplir()
         for r in range(self.liste.count()):

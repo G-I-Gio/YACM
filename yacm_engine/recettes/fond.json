@@ -1,0 +1,21 @@
+{
+  "id": "fond",
+  "famille": "Image",
+  "nom": "Fond de carte (couleur ou image)",
+  "description": "Un fond de la taille de la carte : une couleur unie ou une image. Il se dessine à la place qu'il occupe dans la liste des éléments (▲ ▼).",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Fond"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "fond",
+      "nom": "{nom}",
+      "etat": "oui"
+    }
+  }
+}

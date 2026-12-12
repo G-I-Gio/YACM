@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .analyse import styles_du_type
 from .fichiers import _ecrire, fichiers_slug, nettoyer
+from .liaisons import nettoyer_liaisons
 from .modification import modifier_type
 from .ordre import auxiliaires_de
 
@@ -118,6 +119,7 @@ def supprimer_bloc(pack, type_id: str, iid: str) -> None:
         for r in retires:
             g.pop(r, None)
         m.typ["pile"] = [i for i in (m.typ.get("pile") or []) if i not in retires]
+        nettoyer_liaisons(m.typ)
         m.sur_styles(lambda st: _oublier_dans_style(st, retires))
 
 

@@ -37,12 +37,10 @@ class Fond(FW):
         win.sync_ui()
 
     def _library(self):
-        dlg = LibraryDialog(self.ctx.data, self.ctx.data.pack.bibliotheque("fonds"), tr("Choisir un fond"), self.ctx.win, with_color_option=True)
+        dlg = LibraryDialog(self.ctx.data, self.ctx.data.pack.bibliotheque("fonds"), tr("Choisir un fond"), self.ctx.win)
         if dlg.exec():
             if dlg.selected:
                 self._set({"type": "image", "fichier": dlg.selected})
-            elif dlg.chosen_color:
-                self._set({"type": "couleur", "couleur": dlg.chosen_color})
 
     def _color(self):
         cur = self.get(self.ctx.win.card, {}) or {}

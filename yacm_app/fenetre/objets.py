@@ -12,11 +12,13 @@ from ..dialogs import LibraryDialog
 from yacm_engine import ordre
 from yacm_engine.draw import strip_markup
 from ..widgets import RichEdit
+from ..noms_objets import nom_unique
 from ..widgets_peinture import choisir_couleur
 
 
 class ObjetsMixin:
     """Édition des objets de la carte : réglages, ajout, déplacement, aperçu interactif."""
+    _ext_geste = None                                  # (clé, extension de hauteur mesurée au début du geste de redimensionnement)
 
     # ------------------------------------------------------------------ propriétés
     def _lock_toggled(self, on):
@@ -56,14 +58,16 @@ class ObjetsMixin:
             cal = self.data.calques(self.card.get("type")).get(self.sel) if self.sel else None
             if not cal or not cal.get("rotation") or self.is_locked(self.sel):
                 return
+            avant = self.geom_of(self.sel)
             self._set_cal_rot(cal, self._cal_rot(cal) + d)
+            self._propager(self.sel, avant, self.geom_of(self.sel))                       # éléments liés (rotation synchronisée)
             self.commit("rot:" + self.sel)
             self.refresh_props()
             return
         if o.get("verrou"):
             return
-        r = (o.get("rot", 0) + d + 180) % 360 - 180
-        o["rot"] = r
+        g = self.geom_of(self.sel)
+        self.set_geom(self.sel, g[0], g[1], g[2], g[3], (o.get("rot", 0) + d + 180) % 360 - 180)         # via set_geom : les éléments liés suivent
         self.commit()
         self.refresh_props()
 
@@ -123,7 +127,7 @@ class ObjetsMixin:
             return
         o["markup"] = self.o_text.markup()
         first = strip_markup(o["markup"]).strip().split("\n")[0][:24]
-        if o.get("nom", "").startswith(("Texte", "Encart", tr("Texte"), tr("Encart"))) or not o.get("nom"):
+        if not o.get("nom_perso") and (o.get("nom", "").startswith(("Texte", "Encart", tr("Texte"), tr("Encart"))) or not o.get("nom")):
             o["nom"] = first or tr("Encart de texte")
         self.commit("objtext")
         self.refresh_layers()
@@ -196,6 +200,7 @@ class ObjetsMixin:
 
     def add_text_object(self):
         o = self.data.make_text_object(self.card)
+        o["nom"] = nom_unique(o["nom"], (x.get("nom") for x in self.objs()))
         self.objs().append(o)
         self.commit()
         self.select("obj:" + o["id"])
@@ -211,6 +216,8 @@ class ObjetsMixin:
         n["id"] = self.data.new_object_id(self.card)
         n["x"], n["y"] = o["x"] + 24, o["y"] + 24
         n["verrou"] = False
+        n.pop("liaison", None)                                                   # la copie n'est liée à rien
+        n["nom"] = nom_unique(n.get("nom") or n["id"], (x.get("nom") for x in self.objs()))
         self.objs().append(n)
         self.commit()
         self.select("obj:" + n["id"])
@@ -220,6 +227,7 @@ class ObjetsMixin:
         if not o:
             return
         self.objs().remove(o)
+        self.nettoyer_liaisons_carte()
         ordre.normalize(self.data.pack, self.card, self.data.type_of(self.card.get("type")))
         self.commit()
         self.select(None)
@@ -248,21 +256,29 @@ class ObjetsMixin:
         self._flash(tr("Ordre des calques rétabli"))
 
     # ------------------------------------------------------------------ souris / clavier (aperçu)
-    def _geometry_from_preview(self, key, g, final):
-        if self.is_locked(key) or not self.geom_of(key):
-            return
-        h = g["h"]
+    def _extension_zone(self, key, final) -> float:
+        """Hauteur dont la zone affichée dépasse la zone enregistrée (nœud à `extension_h`) ; 0 pour les autres éléments.
+        Mesurée au début du geste : le rapport affiché reste celui d'avant tant que la carte n'est pas redessinée, alors que la zone enregistrée change à chaque
+        mouvement (mesurée à chaque fois, la différence grossissait et la zone rétrécissait plus vite que la souris)."""
         cal = self.data.calques(self.card.get("type")).get(key)
         inst = self.data.types.get(self.card.get("type"), {}).get("graphe", {}).get(key)
         noeud = self.data.pack.node_of(inst) if inst else None
-        if cal and not cal["point"] and self.report and noeud is not None and "extension_h" in noeud.entrees:       # la zone affichée peut dépasser la zone enregistrée (extension) ; les autres éléments ont exactement leur zone
-            it = next((i for i in self.report.items if i["key"] == key), None)
-            pl = self.data.val(self.card, cal["zone"])
-            if it and pl:
-                h = g["h"] - (it["h"] - pl[3])
-                g = dict(g, cy=g["cy"] - (it["h"] - pl[3]) / 2 + 0)
+        if not (cal and not cal["point"] and self.report and noeud is not None and "extension_h" in noeud.entrees):
+            return 0.0
+        it = next((i for i in self.report.items if i["key"] == key), None)
+        pl = self.data.val(self.card, cal["zone"])
+        if not (it and pl):
+            return 0.0
+        ext = self._ext_geste[1] if self._ext_geste and self._ext_geste[0] == key else it["h"] - pl[3]
+        self._ext_geste = None if final else (key, ext)
+        return ext
+
+    def _geometry_from_preview(self, key, g, final):
+        if self.is_locked(key) or not self.geom_of(key):
+            return
+        ext = self._extension_zone(key, final)
         self._lowres = not final
-        self.set_geom(key, g["cx"], g["cy"], g["w"], h, g["rot"])
+        self.set_geom(key, g["cx"], g["cy"] - ext / 2, g["w"], g["h"] - ext, g["rot"])
         self.commit("drag:" + key)
         if final:
             self._hist_flush()

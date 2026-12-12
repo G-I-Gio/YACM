@@ -17,8 +17,7 @@ from .uimodel import element_keys, instances
 CATEGORIES = [("fond", "Fond et décors"), ("couleurs", "Couleurs et dégradés"), ("polices", "Polices"),
               ("tailles", "Tailles de texte"), ("placement", "Placement des éléments"),
               ("textes", "Textes du haut / du bas par défaut")]
-CORE_KEYS = ("format", "pack", "type", "style_origine", "valeurs", "etats", "verrous", "objets")
-BY_WIDGET = {"peinture": "couleurs", "contour": "couleurs", "police": "polices", "taille_auto": "tailles"}
+BY_WIDGET = {"peinture": "couleurs", "contour": "couleurs", "police": "polices", "taille_auto": "tailles", "bordure": "couleurs"}
 
 
 # --------------------------------------------------------------------------- portées : pack · type · variante
@@ -69,6 +68,18 @@ def _resolve(pack, v):
     return pack.token(v) if isinstance(v, str) and v.startswith("$") else copy.deepcopy(v)
 
 
+def _exposees_par_element(iid: str, inst: dict, node, out: dict) -> None:
+    """Entrées qu'un élément (recette) rend déplaçables (« calque ») ou réglables en style alors que son nœud ne les expose pas."""
+    for name, ex in (inst.get("expose") or {}).items():
+        if name not in node.entrees or f"{iid}.{name}" in out:
+            continue
+        spec = node.entrees[name]
+        if ex == "calque":
+            out[f"{iid}.{name}"] = "placement"
+        elif ex == "style":                                          # réglage de style donné par la recette : enregistré avec la variante
+            out[f"{iid}.{name}"] = spec.get("categorie") or BY_WIDGET.get(spec.get("widget"), "fond")
+
+
 def managed_map(pack, type_id: str) -> dict[str, str]:
     """{adresse: catégorie} des valeurs de style du type (contenu exclu, sauf `valeurs_style` de l'instance)."""
     t = pack.types[type_id]
@@ -87,9 +98,7 @@ def managed_map(pack, type_id: str) -> dict[str, str]:
                     cat = BY_WIDGET.get(spec.get("widget"), "fond")
             if cat:
                 out[addr] = cat
-        for name, ex in (inst.get("expose") or {}).items():              # un élément peut rendre déplaçable une entrée que son nœud n'expose pas
-            if ex == "calque" and name in node.entrees and f"{iid}.{name}" not in out:
-                out[f"{iid}.{name}"] = "placement"
+        _exposees_par_element(iid, inst, node, out)
         for name in inst.get("valeurs_style") or []:
             out[f"{iid}.{name}"] = "textes"
         if node.etat_defaut() == "option" or inst.get("etat") == "option":

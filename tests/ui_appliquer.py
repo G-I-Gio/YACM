@@ -97,4 +97,8 @@ assert d2.r_serie.isVisibleTo(d2) and d2.r_serie.isChecked() and [f.stem for f i
 d2.r_deck.setChecked(True); assert len(d2.targets()) == 3
 assert not any(c["key"].endswith("valeur.texte") for c in d2.cands)              # les variables propres à chaque carte ne s'appliquent pas
 w.dirty = False
+# fermer le deck : le bouton « Annuler l'application » disparaît (il ne vaut que pour le deck où l'application a eu lieu)
+w.b_status_undo.setVisible(True); w._last_app = (str(ws.project), "x")
+w.action_close()
+assert ws.project is None and w.b_status_undo.isHidden(), "bouton resté visible après fermeture du deck"
 print("OK")

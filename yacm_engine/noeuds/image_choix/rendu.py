@@ -1,7 +1,11 @@
 """Dessine l'image de l'option choisie ; sortie `valeur` : la valeur de l'option retenue.  options = [{valeur, libelle, image, pos: [x, y]}] (la première si le choix est inconnu) ; une option `libre: true` est l'« image personnalisée » : c'est l'entrée `perso` (chemin d'une image de la bibliothèque) qui sert.
 Avec une `zone` [x, y, l, h] (exposée en calque par l'élément), l'image choisie est ajustée dans cette zone (proportions gardées, centrée) : l'élément est alors
 déplaçable, redimensionnable et tournant ; sans zone, chaque option est dessinée à sa taille d'origine à sa position `pos`, ou étirée sur toute la carte avec `pleine_carte`."""
-from yacm_engine.api import QRectF, item, tr
+from yacm_engine.api import QRectF, dessiner_image, item, tr
+
+
+def _dessiner(c, img, rect):
+    dessiner_image(c.p, img, rect, c.v("opacite"), c.v("miroir"), c.v("teinte"))
 
 
 def rendu(c):
@@ -19,10 +23,10 @@ def rendu(c):
         _dans_zone(c, img, zone)
         return sortie
     if img and c.v("pleine_carte"):
-        c.p.drawImage(QRectF(0, 0, c.W, c.H), img)
+        _dessiner(c, img, QRectF(0, 0, c.W, c.H))
     elif img:
         x, y = opt.get("pos") or (0, 0)
-        c.p.drawImage(int(x), int(y), img)
+        _dessiner(c, img, QRectF(int(x), int(y), img.width(), img.height()))
     return sortie
 
 
@@ -32,5 +36,5 @@ def _dans_zone(c, img, zone):
         k = min(w / img.width(), h / img.height())
         iw, ih = img.width() * k, img.height() * k
         with c.tourne(x + w / 2, y + h / 2):
-            c.p.drawImage(QRectF(x + (w - iw) / 2, y + (h - ih) / 2, iw, ih), img)
+            _dessiner(c, img, QRectF(x + (w - iw) / 2, y + (h - ih) / 2, iw, ih))
     c.rep.items.append(item(c.id, tr(c.nom), "struct", x + w / 2, y + h / 2, w, h, c.rotation(), True, True))

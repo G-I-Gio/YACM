@@ -2,8 +2,13 @@
 Champs d'un modèle : texte, texte_riche, symboles (d'une collection ; `@carte.<nom>` = valeur lue sur la carte via `contexte`), separateur.
 La taille de texte est la plus grande (entre `taille_max` et `taille_min`) pour laquelle tout tient ; `mode` : les blocs se suivent (compact), se centrent ou se répartissent dans la hauteur.
 Chaque bloc a sa poignée de sélection (`<instance>#<id du bloc>`) ; un débordement ou un symbole introuvable sort en avertissement."""
-from yacm_engine.api import QColor, QFontMetricsF, QRectF, Qt, draw_placed, item, tr
+from yacm_engine.api import QBrush, QColor, QFontMetricsF, QPen, QRectF, Qt, draw_placed, item, tr
 from yacm_engine.noeuds.conteneur_blocs.mesure import Contexte, mesurer
+
+
+def pinceau_champ(ctx, champ):
+    """Couleur propre du champ, sinon peinture de l'élément (couleur ou dégradé) ; None : la couleur par défaut."""
+    return QColor(champ["couleur"]) if champ.get("couleur") else ctx.pinceau
 
 
 def dessiner_symboles(ctx, m, x, y):
@@ -23,7 +28,7 @@ def dessiner_symboles(ctx, m, x, y):
 def dessiner_texte(ctx, m, x, largeur, y, hauteur):
     c, ch = ctx.c, m["champ"]
     c.p.setFont(m["police"])
-    c.p.setPen(QColor(ch.get("couleur") or ctx.couleur or "#151515"))
+    c.p.setPen(QPen(QBrush(pinceau_champ(ctx, ch) or QColor("#151515")), 1))
     court = QFontMetricsF(m["police"]).elidedText(m["texte"], Qt.ElideRight, int(max(1, largeur)))
     if court != m["texte"]:
         c.rep.warnings.append(tr("Texte trop long : {v}", v=m["texte"]))
@@ -60,7 +65,7 @@ def dessiner_riches(ctx, riches, y):
 
 def dessiner_riche(ctx, m, y):
     ch = m["champ"]
-    couleur = QColor(ch.get("couleur") or ctx.couleur) if (ch.get("couleur") or ctx.couleur) else None
+    couleur = pinceau_champ(ctx, ch)
     for it in (m["res"].items if m["res"] else []):
         draw_placed(ctx.c.p, it, ch.get("police") or ctx.famille, brush=couleur, dy=y)
 

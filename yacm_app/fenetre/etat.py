@@ -122,9 +122,12 @@ class EtatMixin:
     def _update_style_label(self):
         so = self.card.get("style_origine") or {}
         n = sum(len(v) for v in self.data.style_diff(self.card, so.get("id")).values())
-        self.lbl_style.setText(tr("Style d'origine : <b>{nom}</b>", nom=dname(self.data.styles.get(so.get("id"), {"nom": so.get("nom", "—")})))
-                               + ("<br><span style='color:" + AVERTISSEMENT + "'>" + tr("{n} élément(s) modifié(s) depuis ce style", n=n) + "</span>" if n else
-                                  tr("<br><span style='color:#8d8576'>Identique au style</span>")))
+        if getattr(self, "editeur", None):                          # éditeur de type : l'écart est voulu (réglages propres au type), pas un avertissement
+            ecart = ("<br><span style='color:#8d8576'>" + tr("Réglages propres au type (différents du style) : {n}", n=n) + "</span>") if n else tr("<br><span style='color:#8d8576'>Identique au style</span>")
+        else:
+            ecart = ("<br><span style='color:" + AVERTISSEMENT + "'>" + tr("Éléments modifiés depuis ce style : {n}", n=n) + "</span>") if n else tr("<br><span style='color:#8d8576'>Identique au style</span>")
+        rappel = ("<br><span style='color:#8d8576'>" + tr("Éditeur de type : ces réglages deviennent les valeurs par défaut du type.") + "</span>") if getattr(self, "editeur", None) else ""
+        self.lbl_style.setText(tr("Style d'origine : <b>{nom}</b>", nom=dname(self.data.styles.get(so.get("id"), {"nom": so.get("nom", "—")}))) + ecart + rappel)
 
     def mark_dirty(self):
         if not self.dirty:

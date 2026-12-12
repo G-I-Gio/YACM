@@ -45,7 +45,10 @@
         ]
       },
       "expose": {
-        "zone": "calque"
+        "zone": "calque",
+        "opacite": "style",
+        "teinte": "style",
+        "miroir": "style"
       }
     }
   }

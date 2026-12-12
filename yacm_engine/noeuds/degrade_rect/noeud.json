@@ -21,7 +21,40 @@
     },
     "opacite": {
       "type": "NOMBRE",
-      "defaut": 1.0
+      "defaut": 1.0,
+      "widget": "opacite",
+      "section": "Forme du rectangle",
+      "libelle": "Opacité – {nom}",
+      "herite": true
+    },
+    "rayon": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "widget": "decimal",
+      "section": "Forme du rectangle",
+      "libelle": "Arrondi des angles – {nom}",
+      "min": 0,
+      "max": 600,
+      "herite": true
+    },
+    "sens": {
+      "type": "TEXTE",
+      "defaut": "vertical",
+      "widget": "choix",
+      "section": "Forme du rectangle",
+      "libelle": "Sens du dégradé – {nom}",
+      "options": [
+        {"valeur": "vertical", "libelle": "De haut en bas"},
+        {"valeur": "horizontal", "libelle": "De gauche à droite"},
+        {"valeur": "diagonale", "libelle": "En diagonale"}
+      ]
+    },
+    "bordure": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "widget": "bordure",
+      "section": "Forme du rectangle",
+      "libelle": "Bordure – {nom}"
     },
     "peinture": {
       "type": "PEINTURE",

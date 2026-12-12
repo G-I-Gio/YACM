@@ -165,7 +165,9 @@ class PacksUiMixin:
         dlg = TypesPersoDialog(self.data, self)
         dlg.exec()
         self._fill_new_menu()
-        if dlg.cree:
+        if dlg.cree and dlg.ouvrir:
+            self.ouvrir_type_en_edition(dlg.cree)
+        elif dlg.cree:
             self._flash(tr("Type « {t} » créé : il est dans le menu « Nouvelle carte »", t=dname(self.data.pack.types.get(dlg.cree, {"nom": dlg.cree}))))
 
     def action_collections(self):

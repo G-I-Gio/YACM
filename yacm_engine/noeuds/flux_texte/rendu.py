@@ -1,7 +1,7 @@
 """Blocs de texte riche : N blocs (déclarés par le type, `blocs` de l'instance) qui coulent dans une même zone et contournent les objets « contour ».
 Un bloc peut avoir sa propre zone (valeur `zone_<id>`) : il coule alors seul dans cette zone. Taille automatique commune : la taille de
 chaque bloc est `ratio_<id>` × la taille commune, sauf taille manuelle (`taille_<id>`)."""
-from yacm_engine.api import QRectF, clamp_px, draw_placed, item, layout_flow, parse_markup, tr
+from yacm_engine.api import QRectF, clamp_px, dessiner_mots, item, layout_flow, parse_markup, tr
 
 
 
@@ -42,7 +42,7 @@ def rendu(c):
             if not g:
                 continue
             blocks = [{"paras": b["paras"], "px": px_de[b["id"]], "gap": c.v("espace_blocs") if k else 0, "family": b["fam"]} for k, b in enumerate(g)]
-            res = layout_flow(blocks, g[0]["fam"], g[0]["region"], mask, margin if mask else 0, il, c.v("largeur_min_ligne"), cote=cote, seuils=sv, tabulation=c.v("tabulation"))
+            res = layout_flow(blocks, g[0]["fam"], g[0]["region"], mask, margin if mask else 0, il, c.v("largeur_min_ligne"), align=c.v("alignement"), cote=cote, seuils=sv, tabulation=c.v("tabulation"))
             fits = fits and res.fits
             milieu = milieu or res.milieu
             placed += [(it, g[0]["fam"]) for it in res.items]
@@ -75,5 +75,4 @@ def rendu(c):
         c.rep.sizes[i] = px
     if not fits:
         c.rep.warnings.append(tr("Le texte déborde de sa zone (taille minimale atteinte)"))
-    for it, fam in placed:
-        draw_placed(c.p, it, fam)
+    dessiner_mots(c.p, placed, c.v("peinture"), zy, zy + zh, c.v("contour"))

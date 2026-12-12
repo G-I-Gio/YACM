@@ -54,13 +54,49 @@
       "widget": "taille_auto",
       "libelle": "{nom}"
     },
+    "alignement": {
+      "type": "TEXTE",
+      "defaut": "center",
+      "widget": "choix",
+      "section": "Alignement du texte",
+      "libelle": "{nom}",
+      "options": [
+        {"valeur": "left", "libelle": "À gauche"},
+        {"valeur": "center", "libelle": "Centré"},
+        {"valeur": "right", "libelle": "À droite"}
+      ]
+    },
+    "alignement_v": {
+      "type": "TEXTE",
+      "defaut": "middle",
+      "widget": "choix",
+      "section": "Position verticale du texte",
+      "libelle": "{nom}",
+      "options": [
+        {"valeur": "top", "libelle": "En haut"},
+        {"valeur": "middle", "libelle": "Au milieu"},
+        {"valeur": "bottom", "libelle": "En bas"}
+      ]
+    },
     "taille_max": {
       "type": "NOMBRE",
-      "defaut": 60
+      "defaut": 60,
+      "widget": "decimal",
+      "section": "Tailles du texte",
+      "libelle": "Taille maximale – {nom}",
+      "min": 6,
+      "max": 400,
+      "herite": true
     },
     "taille_min": {
       "type": "NOMBRE",
-      "defaut": 16
+      "defaut": 16,
+      "widget": "decimal",
+      "section": "Tailles du texte",
+      "libelle": "Taille minimale – {nom}",
+      "min": 4,
+      "max": 400,
+      "herite": true
     },
     "interligne": {
       "type": "NOMBRE",
@@ -70,6 +106,7 @@
       "type": "BOOL",
       "defaut": "$defauts.interligne_auto",
       "widget": "interligne_auto",
+      "section": "Interligne",
       "libelle": "Interligne – {nom}"
     },
     "espace_lignes": {
@@ -106,11 +143,21 @@
     },
     "deux_lignes_auto": {
       "type": "BOOL",
-      "defaut": false
+      "defaut": false,
+      "widget": "case",
+      "section": "Tailles du texte",
+      "libelle": "Couper sur deux lignes si utile – {nom}",
+      "herite": true
     },
     "gain_deux_lignes": {
       "type": "NOMBRE",
-      "defaut": 1.15
+      "defaut": 1.15,
+      "widget": "pourcentage",
+      "section": "Tailles du texte",
+      "libelle": "Gain de taille minimal pour couper – {nom}",
+      "min": 0,
+      "max": 100,
+      "herite": true
     },
     "taille_max_suit": {
       "type": "TEXTE",

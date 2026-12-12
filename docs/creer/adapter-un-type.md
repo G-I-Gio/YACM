@@ -14,11 +14,12 @@ version_logiciel: 20261128-1843
 1. *Fichier › Avancé › Types personnels…*
 2. Cliquez **Copier…**, choisissez le type à copier (toutes ses variantes, ou une seule) et donnez un **nom** au nouveau type.
 3. La copie est **totale et indépendante** : elle ne suit plus l'original. Elle est rangée dans votre espace utilisateur ; images et polices utilisées y sont copiées. Elle ne remplace jamais un type du pack.
+4. Si la case « Ouvrir directement le nouveau type en édition » est cochée (par défaut), la fenêtre se ferme et le type s'ouvre dans le mode édition : passez directement à « Modifier le type », point 3. Décochée, la fenêtre reste ouverte.
 
 ## Modifier le type
 1. Ouvrez une carte de votre type personnel.
 2. *Fichier › Avancé › Passer en mode édition du type de carte*. Ce que vous changez devient la valeur par défaut du type. Le mode est réservé aux types personnels : copiez d'abord un type.
-3. Modifiez textes par défaut, zones et réglages. Le bouton **＋ Ajouter un élément…** ouvre la bibliothèque (voir [Ajouter un élément, une table, une liste](elements-et-tables.md)).
+3. Modifiez textes par défaut, zones et réglages. Le bandeau orange propose **＋ Ajouter un élément…** (la bibliothèque), « Enregistrer dans le modèle » et « Quitter l'éditeur » ; supprimer un élément et restaurer une version sont dans le menu « Autres actions ». Dans l'onglet Style, les réglages sont rangés par élément. Pour la bibliothèque : [Ajouter un élément, une table, une liste](elements-et-tables.md).
 4. Quittez avec *Fichier › Avancé › Quitter le mode édition du type de carte*.
 
 ## Revenir en arrière

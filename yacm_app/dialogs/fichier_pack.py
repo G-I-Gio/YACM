@@ -6,7 +6,7 @@ import time
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QCursor
-from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QRadioButton, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QButtonGroup, QRadioButton, QVBoxLayout
 
 from yacm_engine.i18n import tr
 from ..couleurs_ui import AVERTISSEMENT
@@ -190,6 +190,7 @@ class SaveOptionsDialog(QDialog):
         self.setMinimumWidth(560)
         lay = QVBoxLayout(self)
         self.cibles = {}
+        self._g_cibles, self._g_radios = QButtonGroup(self), QButtonGroup(self)       # deux questions, deux groupes : sans cela, des boutons radio de même parent s'excluent tous entre eux
         if cible is not None:                                    # « Enregistrer sous » : carte seule ou projet entier
             lay.addWidget(QLabel(tr("Que voulez-vous enregistrer ?")))
             for key, text in (("carte", tr("La carte en cours seule (.yacmcard)")), ("projet", tr("Tout le projet (.yacmdeck)"))):
@@ -197,6 +198,7 @@ class SaveOptionsDialog(QDialog):
                 r.setChecked(key == cible and (key == "carte" or projet_possible))
                 r.setEnabled(key == "carte" or projet_possible)
                 self.cibles[key] = r
+                self._g_cibles.addButton(r)
                 lay.addWidget(r)
             if not any(r.isChecked() for r in self.cibles.values()):
                 self.cibles["carte"].setChecked(True)
@@ -214,6 +216,7 @@ class SaveOptionsDialog(QDialog):
             r = QRadioButton(text)
             r.setChecked(key == cur)
             self.radios[key] = r
+            self._g_radios.addButton(r)
             lay.addWidget(r)
             n = QLabel(note)
             n.setWordWrap(True)
@@ -232,7 +235,7 @@ class SaveOptionsDialog(QDialog):
         return next((k for k, r in self.cibles.items() if r.isChecked()), "carte")
 
     def choice(self) -> str:
-        key = next(k for k, r in self.radios.items() if r.isChecked())
+        key = next((k for k, r in self.radios.items() if r.isChecked()), "minimal")
         self.ws.set_config("embarque", key)
         return key
 

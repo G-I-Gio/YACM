@@ -68,7 +68,7 @@ def instances(pack, type_id: str, tout: bool = False) -> list[dict]:
                 calque = {"zone": f"{iid}.{name}", "nom": cal.get("nom") or inst.get("nom") or node.nom,
                           "point": bool(cal.get("point") or cal.get("image")),
                           "image": f"{iid}.{cal['image']}" if cal.get("image") else None,
-                          "redimensionnable": cal.get("redimensionnable", True),
+                          "redimensionnable": cal.get("redimensionnable", True), "liaison": inst.get("liaison"),
                           "rotation": f"{iid}.{cal['rotation']}" if cal.get("rotation") else None}
         if node.spec.get("actif_ui"):
             ou = "contenu" if (inst.get("emplacement") or {}).get("actif") == "contenu" else "style"      # où apparaît la case d'activation

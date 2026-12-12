@@ -53,7 +53,7 @@ class GardeMolette(QObject):
         if t == QEvent.Polish and isinstance(obj, (QAbstractSpinBox, QAbstractSlider, QComboBox)):
             self._sans_focus_molette(obj)
             return False
-        if t not in (QEvent.MouseButtonPress, QEvent.FocusOut, QEvent.Leave, QEvent.Wheel) or not isinstance(obj, QWidget):
+        if t not in (QEvent.MouseButtonPress, QEvent.FocusOut, QEvent.Wheel) or not isinstance(obj, QWidget):
             return False
         if t == QEvent.Wheel:
             return self._molette(obj, ev)
@@ -63,8 +63,6 @@ class GardeMolette(QObject):
         if t == QEvent.MouseButtonPress:
             self._arme.add(cible)                     # le clic donne aussi le focus au champ
         elif t == QEvent.FocusOut:
-            self._arme.discard(cible)
-        elif t == QEvent.Leave and obj is cible:      # le curseur quitte le champ : la molette redevient celle de la page
             self._arme.discard(cible)
         return False
 
@@ -470,9 +468,7 @@ class Preview(QWidget):
         """Carte mise à la taille d'affichage, une seule fois par image rendue (les survols ne redéclenchent pas la mise à l'échelle)."""
         key = (self.img.cacheKey(), w, h)
         if getattr(self, "_sc_key", None) != key:
-            self._sc = self.img if (self.img.width(), self.img.height()) == (w, h) else \
-                self.img.scaled(w, h, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
-            self._sc_key = key
+            self._sc, self._sc_key = (self.img if (self.img.width(), self.img.height()) == (w, h) else self.img.scaled(w, h, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)), key
         return self._sc
 
     def paintEvent(self, _e):
@@ -602,8 +598,6 @@ class Preview(QWidget):
         if mode == "move":
             out["cx"] = g["cx"] + p.x() - d["p0"].x()
             out["cy"] = g["cy"] + p.y() - d["p0"].y()
-            if abs(out["cx"] - self.size_card[0] / 2) < 6:
-                out["cx"] = self.size_card[0] / 2
         elif mode == "rotate":
             ang = math.degrees(math.atan2(p.y() - g["cy"], p.x() - g["cx"])) + 90
             ang = (ang + 180) % 360 - 180
@@ -629,7 +623,11 @@ class Preview(QWidget):
                     dyl = hy * (nh - g["h"]) / 2
                 c = self._glob(g, dxl, dyl)
                 out.update(cx=c.x(), cy=c.y(), w=nw, h=nh)
-        self.geometryChanged.emit(d["key"], out, final)
+        self.geometryChanged.emit(d["key"], self._ajuster(out, mode, e), final)
+
+    def _ajuster(self, out, mode, e):
+        """Point d'extension : une sous-classe peut aimanter la géométrie calculée avant qu'elle soit émise."""
+        return out
 
     def wheelEvent(self, e):
         it = self.item(self.sel) if self.sel else None

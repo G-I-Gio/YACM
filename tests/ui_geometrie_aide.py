@@ -73,6 +73,7 @@ geometrie.memoriser(w, ws, "principale")
 g = geometrie.lire(ws, "principale")
 assert (g["w"], g["h"]) == (w.width(), w.height()), g
 w2 = ui.MainWindow(ws); w2.show()
-assert (w2.width(), w2.height()) == (w.width(), w.height()), (w2.width(), w2.height())
+attendu = (max(min(g["w"], libre.width()), w2.minimumWidth()), max(min(g["h"], libre.height()), w2.minimumHeight()))     # restaurée, limitée à l'écran et au minimum de la fenêtre (qui dépend de la mise en page)
+assert (w2.width(), w2.height()) == attendu, (w2.width(), w2.height(), attendu, g)
 assert json.loads((tmp / "config.json").read_text(encoding="utf-8"))["fenetres"]["principale"]["w"] == w.width()
 print("OK ui_geometrie_aide")

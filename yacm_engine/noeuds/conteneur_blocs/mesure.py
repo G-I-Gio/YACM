@@ -1,6 +1,6 @@
 """Conteneur de blocs : mesure. Chaque bloc suit un MODÈLE (lignes de champs) ; on le mesure à une taille de texte donnée (hauteur de chaque ligne, largeur des champs, tient-il ?)
 avant de placer quoi que ce soit : le rendu choisit la plus grande taille pour laquelle tous les blocs tiennent dans la zone."""
-from yacm_engine.api import QFontMetricsF, QRectF, layout_flow, make_font, parse_markup
+from yacm_engine.api import QFontMetricsF, QRectF, layout_flow, make_font, paint_of, parse_markup
 from yacm_engine.noeuds.symboles.rendu import positions
 
 ECART_SYMBOLE = 5          # espace entre deux symboles (px)
@@ -9,13 +9,13 @@ INTERLIGNE = 1.08
 MARGE_TEXTE = 12           # air autour d'un texte d'une ligne (px)
 
 
-def couleur_unie(peinture) -> str | None:
-    """La couleur d'une peinture réglée dans l'onglet Style : la couleur unie, la première couleur d'un dégradé ; None sans réglage."""
+def pinceau_zone(peinture, y: float, h: float):
+    """La peinture réglée dans l'onglet Style (couleur unie ou dégradé sur toute la hauteur de la zone) ; None sans réglage."""
     if not isinstance(peinture, dict):
         return None
-    if peinture.get("type") == "couleur":
-        return peinture.get("couleur")
-    return ((peinture.get("stops") or [{}])[0]).get("couleur") if peinture.get("type") == "degrade" else None
+    if peinture.get("type") == "couleur" and peinture.get("couleur"):
+        return paint_of(peinture, y, y + h)
+    return paint_of(peinture, y, y + h) if peinture.get("type") == "degrade" and peinture.get("stops") else None
 
 
 class Contexte:
@@ -25,7 +25,7 @@ class Contexte:
         self.c = c
         self.x, self.y, self.w, self.h = c.v("zone")
         self.famille = c.v("police")
-        self.couleur = couleur_unie(c.v("peinture"))
+        self.pinceau = pinceau_zone(c.v("peinture"), self.y, self.h)
         self.carte = {k: c.resoudre(v) for k, v in (c.v("contexte") or {}).items()}
         self._options: dict = {}
 
