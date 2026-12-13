@@ -19,7 +19,7 @@ boutons = {b.text(): b for b in tb.findChildren(QToolButton) if b.text()}
 gerer = [a.text() for a in boutons["Gérer"].menu().actions()]
 assert gerer == ["Changer de pack…", "Types personnels…", "Collections…", "Dégradés et couleurs…", "Profils d'impression…"], gerer
 aide = [a.text() for a in boutons["Aide"].menu().actions() if not a.isSeparator()]
-assert aide == ["Documentation", "Glossaire", "Menus et raccourcis clavier", "À propos de YACM…"], aide
+assert aide == ["Documentation", "Glossaire", "Menus et raccourcis clavier", "Exporter un diagnostic…", "À propos de YACM…"], aide
 assert next(a for a in boutons["Aide"].menu().actions() if a.text() == "Documentation").shortcut().toString() == "F1"
 w.new_menu.aboutToShow.emit()
 assert w.new_menu.actions()[-1] is w.act_duplicate and w.act_duplicate.shortcut().toString() == "Ctrl+D"

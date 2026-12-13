@@ -1354,3 +1354,39 @@ Première étape du chantier « profils d'export » (cahier : `cahier_profils_ex
 - **Noms des objets libres** : numérotés (« Encart de texte 2 ») et renommables (clic droit sur la liste ; un nom choisi n'est plus remplacé par le début du texte).
 - **Éditeur de type** : message sous « + Image… / + Encart de texte » (grisés) ; plus d'avertissement orange sur un type copié (« Réglages propres au type : n ») ; rappel « ces réglages deviennent les valeurs par défaut du type » ; réglages sans répétition du nom de l'élément (« Contour », « Police », « Taille »).
 - **Glossaire** : éléments liés, sélection multiple, grille et aimantation, retouche d'image, valeur d'origine, recette, éditeur de type ; « série » ne parle plus de cartes « liées ».
+
+## Correctif : bouton « Enregistrer dans le modèle » (13/12)
+- Le bandeau orange de l'éditeur de type avait une feuille de style sans sélecteur qui écrasait le style doré du bouton (texte noir sur fond brun, aucun relief) : elle est désormais limitée au bandeau (`QWidget#bandeau`).
+- Le bouton affiche « ● » tant que des modifications ne sont pas enregistrées (infobulle explicative) et « ✓ Modèle enregistré » pendant ~2 s après un clic. Test : `tests/ui_bandeau_enregistrer.py`.
+
+## Diagnostic de lenteur (13/12)
+- Nouveau `yacm_app/perf.py` : en mode `--debug` (niveau normal ou plus), le journal contient la machine (Python, Qt, cœurs, alimentation secteur/batterie), chaque écran (taille, échelle, Hz) et une ligne « image lente » (> 60 ms) avec le détail rendu / mise en place / dessin de l'aperçu. Aucun effet hors debug. Test : `tests/test_perf.py`.
+- Diagnostic : en `--debug`, une ligne « cadence » par seconde d'activité (appels/s, durée moyenne et max du gestionnaire souris, du rendu de la carte et du dessin de l'aperçu) et une sonde de retard de la boucle d'événements, pour voir où le flux se raréfie pendant un glissement.
+
+## Correctif : lenteur après l'ajout d'une image, au premier usage (13/12)
+- Cause (mesurée sur le Framework 16 : boucle d'événements en retard de ~200 ms pendant ~30 s, puis fluide) : la bibliothèque d'images fabriquait ses miniatures (cache vide au premier usage, ~470 images) par paquets de 4, et ce travail continuait dans l'appli après la fermeture de la fenêtre.
+- `LibraryDialog` : la file de miniatures s'arrête à la fermeture de la fenêtre, et chaque passage est borné à ~15 ms (la fenêtre elle-même reste réactive). Test : `tests/ui_bibliotheque_miniatures.py`.
+
+## Mode diagnostic, lot 1 (13/12)
+- Nouveau niveau de debug « diagnostic » (`--debug=diagnostic`, option 5 de `LANCER_DEBUG.bat`, sans `-X dev` qui fausserait les mesures) : comme « normal », plus le rapport système complet et les indicateurs de performance. Cahier : `claude/cahier_mode_diagnostic_2026-12-13.md`.
+- Nouveau paquet `yacm_app/diagnostic/` : `schema` (mêmes sections et clés sur tous les systèmes, « indisponible » sinon), `analyse` (analyseurs purs), `collecte_commune` (Python, Qt, écrans, fenêtre), `collecte_windows` (registre et appels système en lecture seule : processeur, mémoire, GPU et pilote, préférence GPU de Windows, alimentation, plan et mode d'alimentation, mémoire et modules du processus, mode efficacité) et `collecte_linux` (/proc et /sys), `rapport` (JSON neutre + texte dans la langue de l'interface, clés techniques entre parenthèses, masquage du nom d'utilisateur, du dossier personnel et de la machine). Aucun programme externe lancé, aucune modification du système (test de principe). macOS : niveau commun seulement.
+- `perf.py` devient `yacm_app/diagnostic/perf.py` : les chronomètres, la cadence et la sonde de la boucle ne tournent plus qu'en mode diagnostic ; les lignes « machine » et « écran » restent à tous les niveaux. Le rapport est écrit au démarrage, puis les sections « fenêtre » et « application » une fois la fenêtre principale affichée.
+- Tests : `tests/test_diagnostic.py` (analyseurs sur exemples enregistrés, collecte Linux sur une arborescence simulée, schéma complet, FR/EN/ES, masquage, lecture seule), `tests/test_perf.py` (inerte hors diagnostic). `docs/utiliser/depannage.md` : paragraphe « YACM est lent ».
+
+## Mode diagnostic, lot 2 (13/12)
+- **Aide › Exporter un diagnostic…** : archive `.zip` (rapport lisible dans la langue de l'interface, même rapport en JSON, fin du journal si on le souhaite), nom proposé `diagnostic_AAAAMMJJ-HHMM.zip`, aperçu du rapport, mesure de performances d'environ 10 secondes (rendu de la carte affichée et dessin plein écran, médiane et pire cas, annulable). Les données sont masquées comme dans le journal ; rien n'est envoyé, rien n'est écrit ailleurs qu'à l'emplacement choisi.
+- **Commandes externes avec consentement** (`diagnostic/commandes.py`, `consentement.py`, `dialogues.py`) : liste fixe (Linux : `lspci -mm -nn` pour le nom de la carte graphique ; Windows : `powercfg.exe /getactivescheme` pour le nom du plan d'alimentation), sans shell, délai maximum, lecture seule, sans droits d'administrateur. La fenêtre de consentement (Autoriser / Continuer sans / Annuler, case « Se souvenir de mon choix ») s'affiche avant la fenêtre principale en mode diagnostic, ou à l'export ; une fois par session, et de nouveau si la liste des commandes change (empreinte). « Annuler » au démarrage quitte le mode diagnostic. Le rapport indique chaque commande, son état et sa durée.
+- Rapport : « sans objet » (la donnée n'existe pas sur ce système) distingué d'« indisponible » (la lecture a échoué) ; liste `sans_objet` dans le JSON ; nouvelle section « performances » (« non mesuré » hors export). Windows : cœurs physiques et threads du système désormais lus.
+- `APP.py` : `_activer_debug(args)` extrait de `main` ; `diagnostic.demarrer(app, ws)` est appelé après le thème. `debug.chemin_journal()`.
+- Tests : `tests/test_diagnostic_lot2.py` (liste fixe, empreinte, consentement, analyseurs `lspci`/`powercfg`/cœurs, sans objet, mesure, export), `tests/ui_diagnostic_export.py` (menu, export complet, annulation, « Continuer sans » ne lance rien). `docs/utiliser/depannage.md` et la page des menus mises à jour.
+
+## Mode diagnostic, lot 3 (13/12)
+- **Échantillonneur** (`diagnostic/echantillonneur.py`) : toutes les 5 s, une ligne `échantillon` (source et charge, mémoire libre, mémoire et charge CPU de YACM, écran / échelle / état de la fenêtre, fréquence du processeur sous Linux, durée de la lecture) et une ligne `changement` dès qu'un réglage suivi bouge (secteur ↔ batterie, économiseur, plan et mode d'alimentation, gouverneur, écran, échelle, état de la fenêtre, mode efficacité). Bilan `fin de session` à la fermeture.
+- **Durées d'actions** (`perf.action`) : ouvrir un fichier ou un pack, nouvelle carte, enregistrer la carte ou le projet, rafraîchir la galerie, exporter une image ou la série — `action : … · N ms` au-delà de 10 ms.
+- **Jalons de démarrage** (`perf.jalon`) : langue et thème prêts, consentement traité, construction puis affichage de la fenêtre principale, premier dessin de l'aperçu, fenêtre visible, avec le temps écoulé depuis le lancement.
+- Tout reste inerte hors du mode diagnostic. Test : `tests/test_diagnostic_lot3.py`.
+
+## Mode diagnostic, lot 4 et clôture (13/12)
+- Échantillonneur allégé après mesure sur Windows (97 ms par lecture) : lecture légère du processus (sans modules ni threads du système), « mode d'alimentation » relu un échantillon sur six (≈ 67 ms), détail par collecteur dans `lecture lente :` au-delà de 30 ms. Mesuré ensuite : 0 ms.
+- Nouvelle page `docs/utiliser/diagnostiquer-un-probleme.md` (export, mode diagnostic, commandes externes, lecture du rapport, confidentialité) ; `depannage.md` y renvoie ; index et parcours mis à jour.
+- Clôture : tout texte du diagnostic traduit en EN/ES, `perf.py` déplacé dans le paquet (ancien fichier à supprimer du dépôt), cliquets qualité et langues respectés.

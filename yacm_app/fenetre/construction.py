@@ -185,6 +185,8 @@ class ConstructionMixin:
                  (tr("Glossaire"), "glossaire.md", tr("Les mots de YACM : carte, deck, projet, pack, type, élément, style…")),
                  (tr("Menus et raccourcis clavier"), "reference/menus-et-raccourcis.md", tr("Tous les menus et les raccourcis, en une page")))
         acts = [entree(None, nom, lambda _=False, page=page: self.action_aide(page), "F1" if page == "index.md" else None, tip) for nom, page, tip in pages]
+        acts.append(entree(None, tr("Exporter un diagnostic…"), self.action_exporter_diagnostic, None,
+                           tr("Écrit une archive avec la description de votre machine et de YACM, à joindre à un rapport de problème")))
         sep = QAction(self)
         sep.setSeparator(True)
         return self._bouton_menu(tr("Aide"), tr("Documentation, glossaire, raccourcis et version du logiciel"), acts + [sep, self.act_about])

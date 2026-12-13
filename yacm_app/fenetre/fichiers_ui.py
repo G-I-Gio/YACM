@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 from yacm_engine.i18n import tr
 from ..workspace import CARD_EXT, CARD_EXTS, DECK_EXT, DECK_EXTS
 from ..dialogs import SaveOptionsDialog
+from ..diagnostic import perf
 from ..erreurs import afficher_erreur
 from ..geometrie import memoriser
 from .commun import slugify
@@ -50,6 +51,7 @@ class FichiersUiMixin:
         self.sync_ui()
         self.schedule_render()
 
+    @perf.action("ouvrir un fichier")
     def open_path(self, p: Path):
         try:
             card = self.data.load_card(p)
@@ -60,6 +62,7 @@ class FichiersUiMixin:
         self._load_into_ui(card, p)
         self.refresh_gallery()
 
+    @perf.action("nouvelle carte")
     def action_new(self, style_id=None):
         if not self.maybe_save():
             return
@@ -67,6 +70,7 @@ class FichiersUiMixin:
         self._load_into_ui(self.data.new_card(sid), None)
         self.gallery.clearSelection()
 
+    @perf.action("enregistrer la carte")
     def action_save(self):
         if getattr(self, "editeur", None):
             return self._enregistrer_modele()
@@ -95,6 +99,7 @@ class FichiersUiMixin:
         self._flash(tr("Carte enregistrée dans le projet « {deck} »", deck=self.data.deck()["nom"]))
         return True
 
+    @perf.action("enregistrer le projet")
     def action_save_deck(self):
         """Enregistre le deck : la carte en cours (modifiée, ou neuve même sans modification) est enregistrée au passage ; un deck temporaire est importé dans vos projets."""
         if self.data.project is None:

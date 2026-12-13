@@ -1,5 +1,6 @@
 """Mode debug (LANCER_DEBUG.bat / `python APP.py --debug`) : tout part dans la console (stderr) et dans USERDATA/debug.log, selon le niveau choisi
-(`--debug=erreurs|normal|detail|tout`, `normal` par défaut ; voir `NIVEAUX`).
+(`--debug=erreurs|normal|detail|tout|diagnostic`, `normal` par défaut ; voir `NIVEAUX`). Le niveau `diagnostic` est un `normal` qui ajoute la
+collecte système et les indicateurs de performance (voir `yacm_app/diagnostic`).
 
 - exceptions non rattrapées (principale, threads, slots Qt) avec leur trace complète ;
 - exceptions rattrapées par l'appli (journal « yacm » : chaque « except … as exc » écrit sa trace) ;
@@ -91,7 +92,7 @@ class _Tee:
         return False
 
 
-NIVEAUX = ("erreurs", "normal", "detail", "tout")
+NIVEAUX = ("erreurs", "normal", "detail", "tout", "diagnostic")
 _BRUIT = "qt.text.emojisegmenter=false;qt.text.font.cmap=false"           # ~100 000 lignes par rendu de texte
 _BRUIT_SOURIS = ("qt.pointer.*=false;qt.widgets.painting=false;qt.qpa.input*=false;qt.qpa.events=false;qt.qpa.mouse=false;"
                  "qt.qpa.xcb.xinput*=false;qt.qpa.xcb.*=false;qt.gui.shortcutmap=false;qt.widgets.gestures=false;"
@@ -101,14 +102,31 @@ RULES = {                                  # QT_LOGGING_RULES de chaque niveau
     "normal": "*.debug=false;*.info=false;*.warning=true",
     "detail": "*.debug=true;*.info=true;*.warning=true;" + _BRUIT + ";" + _BRUIT_SOURIS + ";qt.text.*=false",
     "tout": "*.debug=true;*.info=true;*.warning=true;" + _BRUIT,
+    "diagnostic": "*.debug=false;*.info=false;*.warning=true",          # comme « normal » : les messages Qt détaillés fausseraient les mesures
 }
-_PY = {"erreurs": logging.ERROR, "normal": logging.INFO, "detail": logging.DEBUG, "tout": logging.DEBUG}
+_PY = {"erreurs": logging.ERROR, "normal": logging.INFO, "detail": logging.DEBUG, "tout": logging.DEBUG, "diagnostic": logging.INFO}
+
+
+_journal_actif: list = [None]
+
+
+def chemin_journal() -> Path | None:
+    """Fichier de journal de cette session (`None` si YACM n'a pas été lancé en mode debug avec un fichier)."""
+    return _journal_actif[0]
+
+
+def _poser_environnement(niveau: str) -> None:
+    os.environ["QT_LOGGING_RULES"] = RULES[niveau]
+    os.environ["YACM_DEBUG"] = "1"
+    os.environ["YACM_DEBUG_NIVEAU"] = niveau
+    os.environ["YACM_DIAG"] = "1" if niveau == "diagnostic" else "0"           # active les indicateurs de performance (`diagnostic.perf`)
 
 
 def enable(log_file: Path | None = None, niveau: str = "normal") -> Path | None:
     """À appeler AVANT de créer la QApplication.
     niveau : « erreurs » (exceptions, plantages), « normal » (+ avertissements et actions de l'appli),
-             « detail » (+ messages de debug de Qt sans le bruit souris / texte), « tout » (tout, y compris la souris)."""
+             « detail » (+ messages de debug de Qt sans le bruit souris / texte), « tout » (tout, y compris la souris),
+             « diagnostic » (comme « normal » + collecte système et indicateurs de performance)."""
     niveau = niveau if niveau in NIVEAUX else "normal"
     path = None
     if log_file is not None:
@@ -118,9 +136,8 @@ def enable(log_file: Path | None = None, niveau: str = "normal") -> Path | None:
         fh.write(f"\n===== YACM debug — {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n")
         sys.stderr = _Tee(sys.__stderr__, fh)
         sys.stdout = _Tee(sys.__stdout__, fh)
-        path = log_file
-    os.environ["QT_LOGGING_RULES"] = RULES[niveau]
-    os.environ["YACM_DEBUG"] = "1"
+        path = _journal_actif[0] = log_file
+    _poser_environnement(niveau)
     logging.basicConfig(level=_PY[niveau], stream=sys.stderr, force=True,
                         format="%(asctime)s %(levelname)-7s %(name)s: %(message)s", datefmt="%H:%M:%S")
     logging.captureWarnings(True)

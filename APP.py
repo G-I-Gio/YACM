@@ -1,6 +1,6 @@
 """YACM — Yet Another Card Maker.  Lancement :  python APP.py
    Mode console :  python APP.py --render carte.yacmcard sortie.png [--x2]
-   Mode debug   :  python APP.py --debug[=erreurs|normal|detail|tout]   (console + USERDATA/debug.log)"""
+   Mode debug   :  python APP.py --debug[=erreurs|normal|detail|tout|diagnostic]   (console + USERDATA/debug.log)"""
 import sys
 from pathlib import Path
 
@@ -17,14 +17,19 @@ def _langue_choisie(ws, args) -> str:
     return ws.config().get("langue", "fr")
 
 
-def main():
-    args = sys.argv[1:]
+def _activer_debug(args: list[str]) -> None:
+    """`--debug[=niveau]` : journal et niveaux de trace, avant toute création de la QApplication."""
     dbg = next((a for a in args if a == "--debug" or a.startswith("--debug=")), None)
     if dbg:
         from yacm_app import debug
         from yacm_app.workspace import ROOT
         import os
         debug.enable(Path(os.environ.get("YACM_USERDATA") or (ROOT / "USERDATA")) / "debug.log", dbg.partition("=")[2] or "normal")
+
+
+def main():
+    args = sys.argv[1:]
+    _activer_debug(args)
     if args[:1] == ["--render"]:
         import os
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -42,6 +47,7 @@ def main():
     from yacm_app.ui import MainWindow, apply_theme
     from yacm_app.workspace import Workspace
     from yacm_engine import i18n
+    from yacm_app import diagnostic
 
     app = QApplication(sys.argv)
     app.setApplicationName("YACM")
@@ -50,6 +56,7 @@ def main():
     i18n.setup(ws.lang_dirs(), code)
     app._qt_tr = i18n.install_qt(app, code)
     apply_theme(app, ws.user / ".cache" / "ui")
+    diagnostic.demarrer(app, ws)                         # machine et écrans dans le journal de debug ; en mode diagnostic : consentement puis rapport
     from yacm_app.dialogs import PackDialog
     cfg = ws.config()
     if not (cfg.get("pack_auto") and ws.pack is not None and cfg.get("pack") == ws.pack.id) and "--no-selector" not in args:

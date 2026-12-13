@@ -9,6 +9,7 @@ from ..dialogs import ExportDialog, SerieDialog, SeriePorteeDialog
 from yacm_engine import render_card
 from yacm_engine.draw import strip_markup
 from ..appliquer_dialog import ApplyToCardsDialog
+from ..diagnostic import perf
 from ..erreurs import afficher_erreur
 
 _log = logging.getLogger("yacm")
@@ -151,6 +152,7 @@ class SeriesUiMixin:
         self.schedule_render()
         self._flash(tr("Carte remise en conformité avec la série : « Enregistrer » pour l'écrire"))
 
+    @perf.action("exporter la série")
     def action_export_series(self):
         sid = (self.card.get("serie") or {}).get("id")
         members = self.data.serie_members(sid)
@@ -175,6 +177,7 @@ class SeriesUiMixin:
         from ..dialog_impression import ImpressionDialog
         ImpressionDialog(self.data, self).exec()
 
+    @perf.action("exporter une image")
     def action_export(self, card=None, stem=None):
         card = card if isinstance(card, dict) else self.card
         if stem is None:

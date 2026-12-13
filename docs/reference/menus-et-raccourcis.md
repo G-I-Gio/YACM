@@ -29,7 +29,7 @@ version_logiciel: 20261128-2018
 Les outils de gestion que l'on cherche souvent, sans passer par *Fichier › Avancé* (les deux menus ouvrent les mêmes fenêtres) : Changer de pack… · Types personnels… · Collections… · Dégradés et couleurs… · Profils d'impression…
 
 ## Menu Aide
-**Documentation** (F1) · **Glossaire** · **Menus et raccourcis clavier** · **À propos de YACM…**. Les pages s'ouvrent avec l'application qui lit les fichiers `.md` sur votre ordinateur ; le dossier `docs` doit rester à côté du logiciel.
+**Documentation** (F1) · **Glossaire** · **Menus et raccourcis clavier** · **Exporter un diagnostic…** (une archive `.zip` décrivant votre machine et YACM, à joindre à un rapport de problème) · **À propos de YACM…**. Les pages s'ouvrent avec l'application qui lit les fichiers `.md` sur votre ordinateur ; le dossier `docs` doit rester à côté du logiciel.
 
 ## Fenêtres
 YACM retient la taille et la position de sa fenêtre principale et de chaque fenêtre de dialogue que l'on peut redimensionner : elles se rouvrent comme vous les avez laissées. Si l'écran d'alors n'existe plus, la fenêtre s'ouvre à sa taille d'origine. Les réglages sont dans `config.json`, clé `fenetres` ; supprimez cette clé pour revenir aux tailles d'origine.

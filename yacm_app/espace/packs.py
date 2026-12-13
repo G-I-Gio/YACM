@@ -16,6 +16,7 @@ from yacm_engine.check import check_pack
 from yacm_engine.i18n import tr
 
 
+from ..diagnostic import perf
 from .commun import _log, read_json, write_json
 
 
@@ -93,6 +94,7 @@ class PacksMixin:
         return out
 
 
+    @perf.action("ouvrir un pack")
     def open_pack(self, pack_id: str | None) -> None:
         self.serie_portee = None
         self.journal_reset()

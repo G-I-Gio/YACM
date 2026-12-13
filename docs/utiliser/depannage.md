@@ -3,7 +3,7 @@ titre: Dépannage
 parcours: utiliser
 niveau: débutant
 prerequis: aucun
-mots_cles: erreur, journal, debug, rapport, où sont mes fichiers
+mots_cles: erreur, journal, debug, rapport, où sont mes fichiers, lent
 version_logiciel: 20261128-1834
 ---
 # Dépannage
@@ -12,9 +12,12 @@ version_logiciel: 20261128-1834
 Dans `USERDATA` (bouton **Dossiers**) : projets, exports, styles et types personnels, configuration, journal. Les sauvegardes de secours sont dans `USERDATA/RECUPERATION`.
 
 ## YACM ne démarre pas ou plante
-1. Lancez `LANCER_DEBUG.bat` : il écrit un journal détaillé dans `USERDATA/debug.log`. En ligne de commande : `python APP.py --debug=tout` (niveaux : erreurs, normal, detail, tout).
+1. Lancez `LANCER_DEBUG.bat` : il écrit un journal détaillé dans `USERDATA/debug.log`. En ligne de commande : `python APP.py --debug=tout` (niveaux : erreurs, normal, detail, tout, diagnostic).
 2. Lancez `TESTER_INSTALLATION.bat` : le rapport est `USERDATA/RAPPORT_INSTALLATION.txt`.
 3. Joignez ces deux fichiers à votre demande d'aide.
+
+## YACM est lent
+Lancez *Aide › Exporter un diagnostic…* ou le niveau **5** de `LANCER_DEBUG.bat` : tout est expliqué dans [Diagnostiquer un problème](diagnostiquer-un-probleme.md).
 
 ## J'ai perdu une carte après un arrêt brutal
 Au prochain démarrage, YACM propose de restaurer la carte non enregistrée. Voir [Annuler et revenir en arrière](annuler-historique.md).

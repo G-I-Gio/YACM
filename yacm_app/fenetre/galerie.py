@@ -10,6 +10,7 @@ from yacm_engine import fichiers, render_card
 from yacm_engine.i18n import tr
 from ..couleurs_ui import AVERTISSEMENT
 from ..confirmations import confirmer
+from ..diagnostic import perf
 from ..erreurs import afficher_erreur
 from .commun import slugify
 
@@ -27,6 +28,7 @@ class GalerieMixin:
         if hasattr(self, "b_status_undo") and (not derniere or derniere[0] != str(self.data.project)):
             self.b_status_undo.setVisible(False)
 
+    @perf.action("rafraîchir la galerie")
     def refresh_gallery(self):
         QTimer.singleShot(0, self._show_warnings)
         self._maj_boites_application()

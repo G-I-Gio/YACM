@@ -15,6 +15,7 @@ from .galerie import GalerieMixin
 from .sessions_ui import SessionsUiMixin
 from .projets_ui import ProjetsUiMixin
 from .fichiers_ui import FichiersUiMixin
+from .diagnostic_ui import DiagnosticMixin
 from .packs_ui import PacksUiMixin
 from .editeur_type import EditeurTypeMixin
 from .series_ui import SeriesUiMixin
@@ -35,6 +36,7 @@ __all__ = [
     "SessionsUiMixin",
     "ProjetsUiMixin",
     "FichiersUiMixin",
+    "DiagnosticMixin",
     "PacksUiMixin",
     "EditeurTypeMixin",
     "SeriesUiMixin",
