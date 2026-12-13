@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import time
 
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
@@ -198,10 +199,18 @@ class LibraryDialog(QDialog):
         pm.save(str(cf), "PNG")
         return pm
 
+    def done(self, r):
+        """Fenêtre fermée : on arrête de fabriquer des miniatures. Sans cela, la file continuait à tourner dans l'appli (la fenêtre reste enfant de la fenêtre
+        principale) et, au premier usage (cache vide), bloquait l'interface par à-coups de ~200 ms pendant des dizaines de secondes."""
+        self.timer.stop()
+        self._queue = []
+        super().done(r)
+
     def _load_chunk(self):
-        for _ in range(4):
-            if not self._queue:
-                self.timer.stop()
+        """Fabrique des miniatures pendant ~15 ms au plus par passage (au moins une) : la fenêtre reste utilisable même quand le cache est vide."""
+        debut = time.perf_counter()
+        while self._queue:
+            if time.perf_counter() - debut > 0.015:
                 return
             it = self._queue.pop(0)
             try:
@@ -210,6 +219,7 @@ class LibraryDialog(QDialog):
                 continue
             if pm is not None:
                 it.setIcon(QIcon(pm))
+        self.timer.stop()
 
     # -- actions
     def _import_paths(self, paths):

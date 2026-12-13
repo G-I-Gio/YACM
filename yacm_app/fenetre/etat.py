@@ -141,6 +141,7 @@ class EtatMixin:
         if getattr(self, "editeur", None):
             self.setWindowTitle(tr("{mark}ÉDITEUR DE TYPE — {t} · {pack} · YACM", mark="● " if self.dirty else "",
                                    t=dname(self.data.types.get(self.editeur["type"], {"nom": self.editeur["type"]})), pack=self.data.pack.nom))
+            self._maj_bouton_enreg()
             return
         self.setWindowTitle(tr("{mark}{name} — projet « {deck} » · {pack}{emb} · YACM", mark="● " if self.dirty else "", name=name,
                                deck=deck, pack=self.data.pack.nom if self.data.pack else "—", emb=emb))

@@ -7,6 +7,7 @@ from PySide6.QtCore import Slot
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication, QLineEdit, QPlainTextEdit
 from yacm_engine.i18n import tr
+from ..diagnostic import perf
 from ..workspace import CARD_EXTS
 from ..dialogs import LibraryDialog
 from yacm_engine import ordre
@@ -273,6 +274,7 @@ class ObjetsMixin:
         self._ext_geste = None if final else (key, ext)
         return ext
 
+    @perf.mesure("déplacement (gestionnaire souris)")
     def _geometry_from_preview(self, key, g, final):
         if self.is_locked(key) or not self.geom_of(key):
             return

@@ -249,9 +249,9 @@ w2.action_editeur_demarrer()
 assert any(f.ctx.id == "titre_bis" and f.kind == "champ" for f in w2.panels.fws) and "titre_bis" in ws2.calques(nid)
 # les boutons du bandeau (visibles) font enregistrer / quitter
 btns = [b.text() for b in w2.bandeau.findChildren(type(w2.b_status_undo))]
-assert "Quitter l'éditeur" in btns and "Enregistrer dans le modèle" in btns and "＋ Ajouter un élément…" in btns, btns
+assert "Quitter l'éditeur" in btns and any(t.startswith(("Enregistrer dans le modèle", "✓")) for t in btns) and "＋ Ajouter un élément…" in btns, btns
 assert [a.text() for a in w2.b_bandeau_autres.menu().actions()] == ["Supprimer un élément…", "Restaurer une version…"]            # actions rares : dans le menu
-assert next(b for b in w2.bandeau.findChildren(type(w2.b_status_undo)) if b.text() == "Enregistrer dans le modèle").objectName() == "accent"
+assert next(b for b in w2.bandeau.findChildren(type(w2.b_status_undo)) if b.text().startswith(("Enregistrer dans le modèle", "✓"))).objectName() == "accent"
 # quitter : retour à une carte ordinaire, bandeau caché ; ouvrir une autre carte quitte aussi l'éditeur
 w2.action_editeur_quitter()
 assert w2.editeur is None and w2.bandeau.isHidden() and w2.card["type"] == nid and w2.act_ed_toggle.isEnabled() and "Passer en mode" in w2.act_ed_toggle.text() and w2.b_obj_txt.isEnabled()

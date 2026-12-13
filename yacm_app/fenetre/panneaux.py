@@ -28,7 +28,8 @@ class PanneauxMixin:
         split = QSplitter()
         split.setChildrenCollapsible(False)
         self.bandeau = QWidget()                    # visible seulement dans l'éditeur de type : le texte, et les boutons pour enregistrer et QUITTER
-        self.bandeau.setStyleSheet("background:#7a4a10;")
+        self.bandeau.setObjectName("bandeau")      # sélecteur ciblé : un fond sans sélecteur descendrait dans les boutons et écraserait leur couleur
+        self.bandeau.setStyleSheet("QWidget#bandeau{background:#7a4a10;}")
         brow = QHBoxLayout(self.bandeau)
         brow.setContentsMargins(10, 6, 10, 6)
         self.bandeau_txt = QLabel("")
@@ -291,6 +292,7 @@ class PanneauxMixin:
                 b.clicked.connect(lambda _=False, f=fn: f())
                 if plus:
                     b.setObjectName(plus)
+                    self.b_bandeau_enreg = b
             brow.addWidget(b)
 
     # ------------------------------------------------------------------ onglet Calques

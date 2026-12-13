@@ -33,6 +33,13 @@ def tr_modele(modele: str, nom: str) -> str:
     return connu or tr(modele, nom=nom)
 
 
+def tr_marque(text: str) -> str:
+    """Traduit un texte déclaré avec `N_()` dans une table de libellés (le texte n'est pas écrit à l'endroit de l'appel)."""
+    if _audit is not None:
+        _audit.add(text)
+    return _table.get(text) or text
+
+
 def N_(text: str) -> str:
     """Marque un texte à traduire sans le traduire tout de suite (données déclarées avant le choix de la langue)."""
     return text

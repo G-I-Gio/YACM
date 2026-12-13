@@ -5,6 +5,7 @@ import logging
 import math
 import weakref
 
+from .diagnostic import perf
 from .touches_format import TouchesFormat
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QTextOption, QWheelEvent, QColor, QCursor, QFont, QImage, QPainter, QPen,
@@ -471,6 +472,7 @@ class Preview(QWidget):
             self._sc, self._sc_key = (self.img if (self.img.width(), self.img.height()) == (w, h) else self.img.scaled(w, h, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)), key
         return self._sc
 
+    @perf.mesure("dessin de l'aperçu")
     def paintEvent(self, _e):
         p = QPainter(self)
         p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)

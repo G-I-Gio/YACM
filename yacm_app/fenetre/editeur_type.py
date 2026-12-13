@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QInputDialog, QDialog
 from yacm_engine.i18n import dname, tr
 from ..confirmations import confirmer
@@ -86,7 +87,29 @@ class EditeurTypeMixin:
         self.dirty = False
         self._update_title()
         self._flash(tr("Modèle enregistré dans le type « {t} »", t=dname(self.data.types[self.editeur["type"]])))
+        self._confirmer_enregistrement()
         return True
+
+    def _maj_bouton_enreg(self) -> None:
+        """Bouton « Enregistrer dans le modèle » du bandeau : un point ● quand des modifications ne sont pas encore écrites dans le type."""
+        b = getattr(self, "b_bandeau_enreg", None)
+        if b is None or getattr(self, "_enreg_confirme", False):
+            return
+        b.setText(tr("Enregistrer dans le modèle") + (" ●" if self.dirty else ""))
+        b.setToolTip(tr("Des modifications ne sont pas encore enregistrées dans le modèle.") if self.dirty else tr("Le modèle est à jour : rien à enregistrer."))
+
+    def _confirmer_enregistrement(self) -> None:
+        """Retour visuel au clic : le bouton affiche « ✓ Modèle enregistré » un court instant, puis revient à son état normal."""
+        b = getattr(self, "b_bandeau_enreg", None)
+        if b is None:
+            return
+        self._enreg_confirme = True
+        b.setText("✓ " + tr("Modèle enregistré"))
+
+        def revenir():
+            self._enreg_confirme = False
+            self._maj_bouton_enreg()
+        QTimer.singleShot(2200, revenir)
 
     def _renouveler_origine(self) -> None:
         """Après l'enregistrement, la valeur d'origine des réglages (bouton ↺) devient celle qui vient d'être enregistrée dans le type."""
