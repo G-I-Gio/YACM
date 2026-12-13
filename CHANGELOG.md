@@ -1390,3 +1390,6 @@ Première étape du chantier « profils d'export » (cahier : `cahier_profils_ex
 - Échantillonneur allégé après mesure sur Windows (97 ms par lecture) : lecture légère du processus (sans modules ni threads du système), « mode d'alimentation » relu un échantillon sur six (≈ 67 ms), détail par collecteur dans `lecture lente :` au-delà de 30 ms. Mesuré ensuite : 0 ms.
 - Nouvelle page `docs/utiliser/diagnostiquer-un-probleme.md` (export, mode diagnostic, commandes externes, lecture du rapport, confidentialité) ; `depannage.md` y renvoie ; index et parcours mis à jour.
 - Clôture : tout texte du diagnostic traduit en EN/ES, `perf.py` déplacé dans le paquet (ancien fichier à supprimer du dépôt), cliquets qualité et langues respectés.
+
+## Correctif : barre d'outils masquable par clic droit (13/12)
+- Un clic droit sur un bouton de la barre d'outils ouvrait le menu de Qt (une case sans nom) ; la décocher masquait la barre sans moyen de la rouvrir. Plus aucun menu contextuel sur la barre (`createPopupMenu` neutralisé). Test : `tests/ui_barre_outils_menu.py`.

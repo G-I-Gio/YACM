@@ -24,9 +24,14 @@ class ConstructionMixin:
             acts.append(entree(menu, nom, action, None, aide))
         return acts
 
+    def createPopupMenu(self):
+        """Pas de menu contextuel de la fenêtre : celui de Qt (clic droit sur la barre d'outils) propose de masquer la barre, qu'on ne pourrait plus rouvrir."""
+        return None
+
     def _build_toolbar(self):
         tb = QToolBar()
         tb.setMovable(False)
+        tb.setContextMenuPolicy(Qt.PreventContextMenu)
         tb.setIconSize(QSize(16, 16))
         self.addToolBar(tb)
 
