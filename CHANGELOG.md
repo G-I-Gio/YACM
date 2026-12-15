@@ -1393,3 +1393,17 @@ Première étape du chantier « profils d'export » (cahier : `cahier_profils_ex
 
 ## Correctif : barre d'outils masquable par clic droit (13/12)
 - Un clic droit sur un bouton de la barre d'outils ouvrait le menu de Qt (une case sans nom) ; la décocher masquait la barre sans moyen de la rouvrir. Plus aucun menu contextuel sur la barre (`createPopupMenu` neutralisé). Test : `tests/ui_barre_outils_menu.py`.
+
+## Texte courbé, lot 1 (15/12)
+Nouveau nœud natif `texte_courbe` : un texte riche posé sur un arc de cercle (centre, rayon, ouverture, orientation, espacement, côté des lettres), avec police, couleur ou dégradé, contour, gras / italique / souligné et taille automatique entre un minimum et un maximum.
+- Géométrie pure dans `yacm_engine/texte_courbe.py` (0° = en haut, sens horaire ; « lettres vers l'extérieur » lit dans le sens horaire, « vers le centre » dans le sens inverse, donc lisible à l'endroit pour une inscription du bas à 180°). Largeurs cumulées par style (crénage conservé), marge du contour déduite de l'arc disponible.
+- Débordement : dessin à la taille minimale et avertissement « ne tient pas dans son arc » (même règle que les textes natifs) ; au-delà de 1000 lettres, avertissement sans dessin. Toutes les valeurs sont bornées : une valeur absente ou absurde donne un arc valable.
+- Une seule entrée « Orientation » (fusion de l'angle central et de la rotation du prototype). Les sorties (texte, rayon, ouverture, tailles, police, couleur…) permettent de lier plusieurs arcs à un même texte.
+- Recette « Texte courbé » dans l'éditeur de type ; les recettes reçoivent désormais des réponses réservées `format_*` déduites du format du type (arc centré sur la carte).
+- Correctif : une entrée liée par le type (`{"lien": [...]}`) n'est plus lue comme un nombre par les champs de l'onglet Style (erreur de conversion d'un lien en nombre) ; elle est grisée avec l'origine du lien en info-bulle (`yacm_app/champ_lie.py`).
+- Tests : `tests/test_texte_courbe.py`, `tests/ui_texte_courbe.py` ; page `docs/creer/texte-courbe.md`.
+
+### Texte courbé : retours du premier essai (15/12)
+- Double barre G / I dans l'onglet Contenu : la recette n'expose plus gras / italique (l'éditeur riche a déjà G / I / S).
+- L'arc se déplace à la souris (calque : le centre du cercle suit) et une poignée ronde permet de déplacer le **point de rotation** en gardant en place le milieu du texte (`yacm_app/fenetre/arc.py`, `yacm_app/apercu_pivot.py`, `texte_courbe.recentrer`).
+- Correctif : l'ajout de la recette échouait avec un calque d'arc (la zone était lue comme une liste).

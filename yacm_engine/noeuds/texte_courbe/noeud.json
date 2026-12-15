@@ -1,0 +1,166 @@
+{
+  "noeud": "texte_courbe",
+  "api": 1,
+  "deplacement_arc": true,
+  "nom": "Texte courbé",
+  "etat": {
+    "defaut": "oui"
+  },
+  "entrees": {
+    "texte": {
+      "type": "TEXTE",
+      "defaut": "",
+      "widget": "riche",
+      "expose": "contenu",
+      "libelle": "{nom}",
+      "base_gras": "gras",
+      "base_italique": "italique",
+      "hauteur": 90
+    },
+    "police": {
+      "type": "POLICE",
+      "defaut": "$defauts.police",
+      "expose": "style",
+      "widget": "police",
+      "libelle": "{nom}"
+    },
+    "peinture": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "peinture",
+      "libelle": "{nom}"
+    },
+    "contour": {
+      "type": "PEINTURE",
+      "defaut": null,
+      "expose": "style",
+      "widget": "contour",
+      "libelle": "Contour – {nom}"
+    },
+    "taille_max": {
+      "type": "NOMBRE",
+      "defaut": 100,
+      "widget": "decimal",
+      "section": "Tailles du texte",
+      "libelle": "Taille maximale – {nom}",
+      "min": 6,
+      "max": 400,
+      "herite": true,
+      "expose": "style"
+    },
+    "taille_min": {
+      "type": "NOMBRE",
+      "defaut": 12,
+      "widget": "decimal",
+      "section": "Tailles du texte",
+      "libelle": "Taille minimale – {nom}",
+      "min": 4,
+      "max": 400,
+      "herite": true,
+      "expose": "style"
+    },
+    "gras": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    },
+    "italique": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "format"
+    },
+    "centre_x": {
+      "type": "NOMBRE",
+      "defaut": 400,
+      "widget": "decimal",
+      "expose": "style",
+      "section": "Courbure",
+      "libelle": "Centre X (px) – {nom}",
+      "min": -10000,
+      "max": 10000
+    },
+    "centre_y": {
+      "type": "NOMBRE",
+      "defaut": 600,
+      "widget": "decimal",
+      "expose": "style",
+      "section": "Courbure",
+      "libelle": "Centre Y (px) – {nom}",
+      "min": -10000,
+      "max": 10000
+    },
+    "rayon": {
+      "type": "NOMBRE",
+      "defaut": 400,
+      "widget": "decimal",
+      "expose": "style",
+      "section": "Courbure",
+      "libelle": "Rayon (px) – {nom}",
+      "min": 1,
+      "max": 10000
+    },
+    "orientation": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "widget": "decimal",
+      "expose": "style",
+      "section": "Courbure",
+      "libelle": "Orientation (°, 0 = en haut, sens horaire) – {nom}",
+      "min": -360,
+      "max": 360
+    },
+    "ouverture": {
+      "type": "NOMBRE",
+      "defaut": 90,
+      "widget": "decimal",
+      "expose": "style",
+      "section": "Courbure",
+      "libelle": "Ouverture maximale (°) – {nom}",
+      "min": 1,
+      "max": 180
+    },
+    "espacement": {
+      "type": "NOMBRE",
+      "defaut": 0,
+      "widget": "decimal",
+      "expose": "style",
+      "section": "Courbure",
+      "libelle": "Espacement ajouté (px) – {nom}",
+      "min": 0,
+      "max": 100
+    },
+    "cote": {
+      "type": "TEXTE",
+      "defaut": "exterieur",
+      "widget": "choix",
+      "expose": "style",
+      "section": "Courbure",
+      "libelle": "{nom}",
+      "options": [
+        {
+          "valeur": "exterieur",
+          "libelle": "Lettres vers l'extérieur du cercle"
+        },
+        {
+          "valeur": "centre",
+          "libelle": "Lettres vers le centre du cercle"
+        }
+      ]
+    }
+  },
+  "sorties": {
+    "couche": "COUCHE",
+    "texte": "TEXTE",
+    "rayon": "NOMBRE",
+    "ouverture": "NOMBRE",
+    "espacement": "NOMBRE",
+    "police": "POLICE",
+    "peinture": "PEINTURE",
+    "contour": "PEINTURE",
+    "taille_max": "NOMBRE",
+    "taille_min": "NOMBRE",
+    "gras": "BOOL",
+    "italique": "BOOL"
+  }
+}

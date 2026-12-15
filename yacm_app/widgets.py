@@ -543,7 +543,7 @@ class Preview(QWidget):
         it = self.item(self.sel) if self.sel else None
         if it and not self.locks.get(it["key"], False):
             h = self._hit_handle(it, p)
-            if h == "rotate":
+            if h in ("rotate", "pivot"):
                 cur = Qt.PointingHandCursor
             elif h:
                 cur = {(0, 0): Qt.SizeAllCursor}.get(h, Qt.SizeFDiagCursor if h[0] * h[1] > 0

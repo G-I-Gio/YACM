@@ -18,7 +18,7 @@ try:
     pk = Pack(PACK, user=u)
     nid = tp.dupliquer(pk, "equipement", "Test", "test")
     rec = rc.charger(pk)
-    assert {"texte_libre", "texte_riche", "texte_predefini", "champ_sans_affichage", "pastille", "image_fixe", "image_activable", "image_au_choix", "rectangle"} <= set(rec), set(rec)
+    assert {"texte_libre", "texte_riche", "texte_predefini", "champ_sans_affichage", "pastille", "image_fixe", "image_activable", "image_au_choix", "rectangle", "texte_courbe"} <= set(rec), set(rec)
     img_src = u / "a.png"
     QImage(60, 60, QImage.Format_ARGB32).save(str(img_src))
     img_b = u / "b.png"
@@ -28,7 +28,7 @@ try:
     reponses = {"texte_libre": {"nom": "Sous-titre"}, "texte_riche": {"nom": "Notes"}, "texte_predefini": {"nom": "Rareté", "options": "Commun\nRare"},
                 "champ_sans_affichage": {"nom": "Clé"}, "pastille": {"nom": "Valeur", "image": ""}, "image_fixe": {"nom": "Logo", "image": str(img_src)},
                 "image_activable": {"nom": "Sceau", "image": str(img_src)}, "image_au_choix": {"nom": "Emblème", "options": [str(img_src), str(img_b)]},
-                "rectangle": {"nom": "Bande"}}
+                "rectangle": {"nom": "Bande"}, "texte_courbe": {"nom": "Arc"}}
     for rid, rep in reponses.items():
         iid = tp.ajouter_element(pk, nid, rid, rep)
         assert iid in pk.types[nid]["graphe"], rid

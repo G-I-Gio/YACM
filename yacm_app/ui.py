@@ -13,7 +13,7 @@ from .geometrie import MemoireGeometrie, restaurer
 from .workspace import Workspace
 from .widgets import GardeMolette, RichEdit
 from .diagnostic import perf
-from .fenetre import (HistoriqueMixin, ConstructionMixin, PanneauxMixin, LiaisonsMixin, EtatMixin, AlignementMixin, AideEditionMixin, CalquesMixin, ObjetsMixin, RenduMixin,
+from .fenetre import (HistoriqueMixin, ConstructionMixin, PanneauxMixin, LiaisonsMixin, ArcMixin, EtatMixin, AlignementMixin, AideEditionMixin, CalquesMixin, ObjetsMixin, RenduMixin,
                       GalerieMixin, SessionsUiMixin, ProjetsUiMixin, FichiersUiMixin, DiagnosticMixin, PacksUiMixin, EditeurTypeMixin,
                       SeriesUiMixin, ExtensionsMenuMixin)
 
@@ -185,7 +185,7 @@ def _safe_qss(css: str) -> str:
     return "\n".join(good)
 
 
-class MainWindow(HistoriqueMixin, ConstructionMixin, PanneauxMixin, LiaisonsMixin, EtatMixin, AlignementMixin, AideEditionMixin, CalquesMixin, ObjetsMixin, RenduMixin, GalerieMixin, SessionsUiMixin, ProjetsUiMixin, FichiersUiMixin, DiagnosticMixin, PacksUiMixin, EditeurTypeMixin, SeriesUiMixin, ExtensionsMenuMixin, QMainWindow):
+class MainWindow(HistoriqueMixin, ConstructionMixin, PanneauxMixin, LiaisonsMixin, ArcMixin, EtatMixin, AlignementMixin, AideEditionMixin, CalquesMixin, ObjetsMixin, RenduMixin, GalerieMixin, SessionsUiMixin, ProjetsUiMixin, FichiersUiMixin, DiagnosticMixin, PacksUiMixin, EditeurTypeMixin, SeriesUiMixin, ExtensionsMenuMixin, QMainWindow):
     """Fenêtre principale : assemble les mixins de `yacm_app/fenetre/` ; ne garde que la construction et les constantes."""
     _lowres = False          # vrai pendant un glissement à la souris : aperçu rendu à demi-résolution
     _hist_stale = False
