@@ -105,6 +105,11 @@ def _finitions(res: list[dict], graphe: dict) -> None:
     """Ce qui se règle après la construction des champs : les tables et saisies, et l'autorisation (⚙) de gérer la collection depuis la carte."""
     _tables_et_saisies(res, graphe)
     for r in res:
+        if r["calque"] is None and r["node"].spec.get("deplacement_arc"):          # arc de cercle : se déplace à la souris (centre) ; la poignée du point de rotation règle centre, rayon, orientation
+            iid, inst = r["id"], graphe[r["id"]]
+            r["calque"] = {"zone": f"{iid}.centre_x", "nom": r["nom"], "point": False, "image": None, "redimensionnable": False, "liaison": inst.get("liaison"),
+                           "rotation": None, "arc": {k: f"{iid}.{k}" for k in ("centre_x", "centre_y", "rayon", "orientation")},
+                           "verrou": ("centre_x", "centre_y", "rayon", "orientation", "ouverture", "espacement", "cote", "taille_max", "taille_min")}      # réglages grisés quand l'élément est verrouillé
         if (graphe[r["id"]].get("ui") or {}).get("gestion_collection") is False:
             for c in r["champs"]:
                 c["gestion_collection"] = False

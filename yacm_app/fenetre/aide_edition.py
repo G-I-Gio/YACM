@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 from yacm_engine import impression
-from ..apercu_aimant import BarreAide, PreviewAimant, ReglagesAide
+from ..apercu_aimant import BarreAide, ReglagesAide
+from ..apercu_pivot import PreviewPivot
 
 CLE_CONFIG = "aide_edition"
 PX_PAR_MM_DEFAUT = 15.0
@@ -21,9 +22,9 @@ class AideEditionMixin:
         except (AttributeError, KeyError, TypeError, ValueError, ZeroDivisionError):
             return PX_PAR_MM_DEFAUT
 
-    def _creer_apercu(self) -> PreviewAimant:
+    def _creer_apercu(self) -> PreviewPivot:
         self.aide_edition = ReglagesAide.depuis(self.data.config().get(CLE_CONFIG))
-        apercu = PreviewAimant(self.aide_edition, self._px_par_mm)
+        apercu = PreviewPivot(self.aide_edition, self._px_par_mm)
         self.barre_aide = BarreAide(self.aide_edition, self._px_par_mm)
         self.barre_aide.changed.connect(self._aide_edition_changee)
         apercu.multiChanged.connect(self._multi_change)

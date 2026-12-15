@@ -20,7 +20,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QPixmap
 from yacm_engine.i18n import N_, tr
 from .titres_style import libelle_champ
-from . import widgets as _widgets
+from . import champ_lie, widgets as _widgets
 from .widgets import FontCombo, RichEdit, Section, _row, _spin
 from .widgets_peinture import PeintureButton
 from .marge_carte import MargeCarte
@@ -285,7 +285,7 @@ class Choix(ChoixMasqueesMixin, FW):
 
 def _defaut_pack(ctx):
     """Valeur par défaut de l'entrée pour ce type (instance du graphe, sinon défaut du nœud, dont les jetons « $defauts.x » du pack)."""
-    return ctx.params.get(ctx.spec.get("cle"))
+    return champ_lie.valeur_propre(ctx.params.get(ctx.spec.get("cle")))
 
 
 def _put_ou_retirer(fw, card, value, defaut):
@@ -795,7 +795,7 @@ class Panels:
     def load(self, card: dict):
         el = self.win.data.elements(card)
         for fw in self.fws:
-            fw.load(card)
+            champ_lie.charger(fw, card)
         self.apply_states(el)
         for fw in self.fws:
             fw.maj_dependances(card)

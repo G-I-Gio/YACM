@@ -8,6 +8,7 @@ from .etat import EtatMixin
 from .calques import CalquesMixin
 from .alignement import AlignementMixin
 from .liaisons import LiaisonsMixin
+from .arc import ArcMixin
 from .aide_edition import AideEditionMixin
 from .objets import ObjetsMixin
 from .rendu import RenduMixin
@@ -29,6 +30,7 @@ __all__ = [
     "CalquesMixin",
     "AlignementMixin",
     "LiaisonsMixin",
+    "ArcMixin",
     "AideEditionMixin",
     "ObjetsMixin",
     "RenduMixin",

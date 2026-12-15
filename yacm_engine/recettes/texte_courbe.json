@@ -1,0 +1,49 @@
+{
+  "id": "texte_courbe",
+  "famille": "Texte",
+  "nom": "Texte courbé (sur un arc de cercle)",
+  "description": "Un texte riche qui suit un arc de cercle (titre en demi-lune, légende circulaire). Taille automatique entre un minimum et un maximum ; plusieurs arcs peuvent être liés à un même texte.",
+  "questions": [
+    {
+      "cle": "nom",
+      "type": "texte",
+      "libelle": "Nom de l'élément",
+      "defaut": "Texte courbé"
+    }
+  ],
+  "instances": {
+    "{id}": {
+      "noeud": "texte_courbe",
+      "nom": "{nom}",
+      "etat": "oui",
+      "entrees": {
+        "texte": "",
+        "centre_x": "{format_cx}",
+        "centre_y": "{format_cy}",
+        "rayon": "{format_rayon}",
+        "ouverture": 90,
+        "taille_max": "{format_taille}",
+        "taille_min": 12
+      },
+      "ui": {
+        "section": "Textes",
+        "ordre": "{ordre}"
+      },
+      "expose": {
+        "texte": "contenu",
+        "police": "style",
+        "peinture": "style",
+        "contour": "style",
+        "taille_max": "style",
+        "taille_min": "style",
+        "centre_x": "style",
+        "centre_y": "style",
+        "rayon": "style",
+        "orientation": "style",
+        "ouverture": "style",
+        "espacement": "style",
+        "cote": "style"
+      }
+    }
+  }
+}

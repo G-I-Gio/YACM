@@ -17,7 +17,7 @@ def _valeurs_defaut_bloc(pack, type_id: str, iid: str) -> dict:
     mm = sty.managed_map(pack, type_id)
     p = params_of(pack, type_id, iid)
     cal = next((i["calque"] for i in instances(pack, type_id, tout=True) if i["id"] == iid and i["calque"]), None)
-    nom_calque = cal["zone"].partition(".")[2] if cal else "zone"
+    nom_calque = cal["zone"].partition(".")[2] if cal and not cal.get("arc") else "zone"
     out = {}
     for adr in mm:
         i, _, nom = adr.partition(".")
@@ -60,6 +60,17 @@ def reparer_blocs(pack, type_id: str) -> None:
         pack.reload()
 
 
+def valeurs_du_format(pack, type_id: str) -> dict:
+    """Réponses réservées `format_*` déduites du format du type, pour que les recettes proposent des valeurs adaptées à la carte (ex. un arc centré sur la carte)."""
+    try:
+        larg, haut = (float(x) for x in pack.format_of(type_id))
+    except (TypeError, ValueError):
+        larg, haut = (float(x) for x in pack.format)
+    rayon = round(larg * 0.55)
+    return {"format_l": round(larg), "format_h": round(haut), "format_cx": round(larg / 2), "format_rayon": rayon,
+            "format_cy": round(haut * 0.3 + rayon), "format_taille": max(12, round(larg / 10))}
+
+
 def ajouter_element(pack, type_id: str, recette_id: str, reponses: dict | None = None) -> str:
     """Ajoute au type personnel l'élément décrit par une recette de la bibliothèque (voir `recettes`), dans toutes ses variantes, juste sous les objets du dessus.
     `reponses` : les réponses aux questions de la recette (le nom, des choix, un fichier image…). Une version de sécurité du type est faite d'abord ;
@@ -72,7 +83,7 @@ def ajouter_element(pack, type_id: str, recette_id: str, reponses: dict | None =
     nom = (reponses.get("nom") or "").strip()
     if not nom:
         raise ValueError("le nom est obligatoire")
-    reponses["nom"] = nom
+    reponses.update(valeurs_du_format(pack, type_id), nom=nom)
     with modifier_type(pack, type_id, f"avant ajout {nom}") as m:
         g, typ = m.g, m.typ
         base = fichiers_slug(nom)
