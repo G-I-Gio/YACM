@@ -23,8 +23,8 @@ w._fill_new_menu()
 print("menu :", [a.text() for a in w.new_menu.actions()])
 w.action_new("pouvoir_parchemin")
 assert w.card["type"] == "pouvoir"
-combos = [f for f in w.panels.fws if f.__class__.__name__ == "Choix"]
-assert len(combos) == 1, combos                                   # le type ; le niveau est un nombre (1 à 99) avec une case « n+ »
+combos = [f for f in w.panels.fws if f.__class__.__name__ == "Choix" and f.ctx.id == "type"]
+assert len(combos) == 1, combos                                   # le type (le texte du bandeau a ses propres choix d'alignement) ; le niveau est un nombre (1 à 99) avec une case « n+ »
 nombres = [f for f in w.panels.fws if f.__class__.__name__ == "Nombre" and f.ctx.id == "niveau"]
 cases = [f for f in w.panels.fws if f.__class__.__name__ == "Case" and f.ctx.id == "niveau"]
 assert len(nombres) == 1 and len(cases) == 1 and nombres[0].spin.maximum() == 99 and nombres[0].spin.minimum() == 1

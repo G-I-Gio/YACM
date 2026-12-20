@@ -36,7 +36,7 @@ def dessiner_rect(p: QPainter, rect, peinture, sens=None, rayon=0.0, bordure=Non
     sens = sens if sens in SENS else "vertical"
     fond = pinceau_rect(peinture, x, y, w, h, sens)
     if rayon <= 0 and ep <= 0:
-        p.fillRect(QRectF(x, y, w, h), fond)
+        p.fillRect(QRectF(x, y, w, h), QBrush(fond))      # QBrush explicite : un dégradé passé tel quel est lu comme une couleur unie
         return
     p.save()
     p.setRenderHint(QPainter.Antialiasing)

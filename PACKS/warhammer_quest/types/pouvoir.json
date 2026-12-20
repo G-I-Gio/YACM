@@ -1,22 +1,54 @@
 {
   "id": "pouvoir",
   "nom": "Pouvoir",
-  "description": "Carte de pouvoir : type (soins, attaque, défense, spécial), niveau (1 à 99, avec ou sans « + »).",
+  "description": "Carte de pouvoir : type (soins, attaque, défense, spécial ou texte libre) sur un bandeau coloré, niveau (1 à 99, avec ou sans « + »), couleur de fond.",
   "ordre": 7,
   "champ_titre": "titre.texte",
   "herite": "standard",
   "pile": [
+    "fond_couleur",
     "fond",
     "objets_dessous",
     "type",
+    "type_couleur",
+    "type_ligne_haut",
+    "type_ligne_bas",
+    "type_bandeau",
+    "type_texte",
     "niveau",
     "titre",
     "flux",
     "objets_dessus"
   ],
   "graphe": {
+    "fond_couleur": {
+      "noeud": "degrade_rect",
+      "nom": "Couleur de fond",
+      "etat": "oui",
+      "ui": {
+        "section": "Fond",
+        "ordre": 2
+      },
+      "expose": {
+        "bordure": "",
+        "rayon": ""
+      },
+      "entrees": {
+        "rect": [
+          0,
+          0,
+          780,
+          1230
+        ],
+        "opacite": 1.0,
+        "peinture": {
+          "type": "couleur",
+          "couleur": "#000000"
+        }
+      }
+    },
     "type": {
-      "noeud": "image_choix",
+      "noeud": "texte_choix",
       "nom": "Type de pouvoir",
       "ui": {
         "section": "Pouvoir",
@@ -27,43 +59,196 @@
           {
             "valeur": "soins",
             "libelle": "Soins",
-            "image": "MEDAILLONS/pouvoir/type_soins.png",
-            "pos": [
-              0,
-              0
-            ]
+            "texte": "SOINS"
           },
           {
             "valeur": "attaque",
             "libelle": "Attaque",
-            "image": "MEDAILLONS/pouvoir/type_attaque.png",
-            "pos": [
-              0,
-              0
-            ]
+            "texte": "ATTAQUE"
           },
           {
             "valeur": "defense",
             "libelle": "Défense",
-            "image": "MEDAILLONS/pouvoir/type_defense.png",
-            "pos": [
-              0,
-              0
-            ]
+            "texte": "DÉFENSE"
           },
           {
             "valeur": "special",
             "libelle": "Spécial",
-            "image": "MEDAILLONS/pouvoir/type_special.png",
-            "pos": [
-              0,
-              0
-            ]
+            "texte": "SPÉCIAL"
+          },
+          {
+            "valeur": "libre",
+            "libelle": "Texte libre…",
+            "libre": true
           }
+        ]
+      }
+    },
+    "type_couleur": {
+      "noeud": "choisir",
+      "nom": "Couleur du type",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "type",
+            "valeur"
+          ]
+        },
+        "cas": {
+          "soins": {
+            "type": "couleur",
+            "couleur": "#9aba6a"
+          },
+          "attaque": {
+            "type": "couleur",
+            "couleur": "#e73925"
+          },
+          "defense": {
+            "type": "couleur",
+            "couleur": "#5bb3f9"
+          },
+          "special": {
+            "type": "couleur",
+            "couleur": "#ffffff"
+          }
+        },
+        "autre": {
+          "type": "couleur",
+          "couleur": "#d9d9d9"
+        }
+      }
+    },
+    "type_ligne_haut": {
+      "noeud": "degrade_rect",
+      "nom": "Ligne haute du type",
+      "etat": "option",
+      "ui": {
+        "section": "Pouvoir",
+        "ordre": 7
+      },
+      "expose": {
+        "rect": "calque",
+        "sens": "",
+        "bordure": ""
+      },
+      "entrees": {
+        "rect": [
+          208,
+          70,
+          481,
+          18
         ],
-        "defaut": "soins",
-        "choix": "soins",
-        "pleine_carte": true
+        "opacite": 1.0,
+        "rayon": 0,
+        "peinture": {
+          "lien": [
+            "type_couleur",
+            "valeur"
+          ]
+        }
+      }
+    },
+    "type_ligne_bas": {
+      "noeud": "degrade_rect",
+      "nom": "Ligne basse du type",
+      "etat": "option",
+      "ui": {
+        "section": "Pouvoir",
+        "ordre": 7
+      },
+      "expose": {
+        "rect": "calque",
+        "sens": "",
+        "bordure": ""
+      },
+      "entrees": {
+        "rect": [
+          208,
+          177,
+          481,
+          17
+        ],
+        "opacite": 1.0,
+        "rayon": 0,
+        "peinture": {
+          "lien": [
+            "type_couleur",
+            "valeur"
+          ]
+        }
+      }
+    },
+    "type_bandeau": {
+      "noeud": "degrade_rect",
+      "nom": "Bandeau du type",
+      "etat": "oui",
+      "liaison": "l1",
+      "ui": {
+        "section": "Pouvoir",
+        "ordre": 8
+      },
+      "expose": {
+        "rect": "calque",
+        "sens": "",
+        "bordure": ""
+      },
+      "entrees": {
+        "rect": [
+          124,
+          1135,
+          525,
+          74
+        ],
+        "opacite": 1.0,
+        "rayon": 27,
+        "peinture": {
+          "lien": [
+            "type_couleur",
+            "valeur"
+          ]
+        }
+      }
+    },
+    "type_texte": {
+      "noeud": "texte_ajuste",
+      "nom": "Texte du type",
+      "etat": "oui",
+      "liaison": "l1",
+      "ui": {
+        "section": "Pouvoir",
+        "ordre": 9
+      },
+      "expose": {
+        "alignement": "style",
+        "alignement_v": "style",
+        "taille_max": "style",
+        "taille_min": "style",
+        "gras": "contenu",
+        "italique": "contenu",
+        "souligne": "contenu",
+        "texte": ""
+      },
+      "entrees": {
+        "texte": {
+          "lien": [
+            "type",
+            "texte"
+          ]
+        },
+        "zone": [
+          124,
+          1135,
+          525,
+          74
+        ],
+        "taille_max": 70,
+        "taille_min": 20,
+        "interligne": 0.8,
+        "pad": [
+          20,
+          2
+        ],
+        "police": "CasablancaAntique"
       }
     },
     "niveau": {
@@ -219,5 +404,10 @@
     "bordures": null,
     "pastille": null,
     "restriction": null
+  },
+  "liaisons": {
+    "l1": {
+      "rotation": false
+    }
   }
 }

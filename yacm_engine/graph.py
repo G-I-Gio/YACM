@@ -12,7 +12,7 @@ import contextlib
 import traceback
 
 from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QImage, QPainter
+from PySide6.QtGui import QBrush, QColor, QImage, QLinearGradient, QPainter
 
 from .draw import Report, build_mask, seuils_mise_en_page
 from .i18n import tr
@@ -226,13 +226,12 @@ def marge_du_style(card: dict, pack, W: float, H: float):
     return ((W - W * k) / 2, (H - H * k) / 2, k, None if m["couleur"] == "auto" else m["couleur"], m["rayon"])
 
 
-def _couleur_tour(dessin: QImage, w: int, h: int) -> QColor:
-    """Couleur de la marge automatique : moyenne des couleurs médianes du bord haut et du bord bas du dessin (comme le fond perdu de l'export)."""
+def _couleurs_tour(dessin: QImage, w: int, h: int) -> tuple[QColor, QColor]:
+    """Couleurs de la marge automatique : médianes des bords haut et bas du dessin (la marge est un dégradé vertical de l'une à l'autre : elle prolonge un fond en dégradé, et reste unie si les deux se ressemblent)."""
     def mediane(y):
         pts = [c for c in (dessin.pixel(x, y) for x in range(0, w, 2)) if (c >> 24) > 200] or [0xff000000]
-        return tuple(sorted((c >> sh) & 255 for c in pts)[len(pts) // 2] for sh in (16, 8, 0))
-    ht, bs = mediane(1), mediane(h - 2)
-    return QColor(*((ht[i] + bs[i]) // 2 for i in range(3)))
+        return QColor(*(sorted((c >> sh) & 255 for c in pts)[len(pts) // 2] for sh in (16, 8, 0)))
+    return mediane(1), mediane(h - 2)
 
 
 def _rendu_avec_marge(card: dict, pack, scale: float, taille: tuple, marge: tuple, with_report: bool):
@@ -242,8 +241,14 @@ def _rendu_avec_marge(card: dict, pack, scale: float, taille: tuple, marge: tupl
     wi, hi = max(1, round(W * k * scale)), max(1, round(H * k * scale))
     dessin, rep = render_card(card, pack, scale * k, True, _sans_marge=True, _taille=(wi, hi))
     img = QImage(int(W * scale), int(H * scale), QImage.Format_ARGB32_Premultiplied)
-    img.fill(QColor(marge[3]) if marge[3] else (_couleur_tour(dessin, wi, hi) if wi > 8 and hi > 8 else QColor("#000000")))
+    img.fill(QColor(marge[3]) if marge[3] else QColor("#000000"))
     q = QPainter(img)
+    if not marge[3] and wi > 8 and hi > 8:
+        haut, bas = _couleurs_tour(dessin, wi, hi)
+        degrade = QLinearGradient(0, 0, 0, img.height())
+        degrade.setColorAt(0.0, haut)
+        degrade.setColorAt(1.0, bas)
+        q.fillRect(QRectF(0, 0, img.width(), img.height()), QBrush(degrade))
     x, y, r = round(marge[0] * scale), round(marge[1] * scale), min(marge[4] * scale, wi / 2, hi / 2)
     if r >= 0.5:                                                        # coins arrondis : le dessin est la brosse d'un rectangle arrondi (seuls les quarts de cercle sont lissés)
         q.setRenderHint(QPainter.Antialiasing)
