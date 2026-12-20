@@ -1407,3 +1407,14 @@ Nouveau nœud natif `texte_courbe` : un texte riche posé sur un arc de cercle (
 - Double barre G / I dans l'onglet Contenu : la recette n'expose plus gras / italique (l'éditeur riche a déjà G / I / S).
 - L'arc se déplace à la souris (calque : le centre du cercle suit) et une poignée ronde permet de déplacer le **point de rotation** en gardant en place le milieu du texte (`yacm_app/fenetre/arc.py`, `yacm_app/apercu_pivot.py`, `texte_courbe.recentrer`).
 - Correctif : l'ajout de la recette échouait avec un calque d'arc (la zone était lue comme une liste).
+
+## Cartes de pouvoir : fond et type modifiables (20/12)
+- Nouveau parchemin `FONDS/parchemin_pouvoir.png` (transparent autour des bords déchirés). L'ancien (noir opaque dans les coins) reste dans `tests/images_768/` pour la comparaison avec la V3.6.
+- Nouvel élément **Couleur de fond** (`fond_couleur`, rectangle pleine carte placé sous le parchemin, noir par défaut) : visible dans le Style, il colore les bords transparents.
+- Le **type de pouvoir** n'est plus une image pleine carte : liste de choix (Soins, Attaque, Défense, Spécial, **Texte libre…**) qui pilote un texte (nom du type) et une couleur ; les deux traits autour du titre et le bandeau du bas sont de vrais rectangles (calques déplaçables, redimensionnables, arrondi du bandeau réglable), le texte du bandeau suit le bandeau (liaison `l1`). Les cartes enregistrées gardent leur type (`type.choix` inchangé).
+- Les images `MEDAILLONS/pouvoir/type_*.png` ne sont plus utilisées par le pack (conservées).
+- Textes EN / ES ajoutés ; test `tests/test_pouvoir_type.py`.
+
+### Pouvoirs : retours du premier essai (20/12)
+- Les traits, le bandeau et le texte du type sont déplaçables : leurs positions de départ sont dans le style (sans valeur enregistrée, le calque n'avait pas de géométrie). Bandeau et texte du type à y = 1135.
+- « Couleur de fond » : le sens du dégradé est réglable, et la marge automatique de la carte est un dégradé vertical (bord haut → bord bas) au lieu d'une couleur unie moyenne, pour prolonger un fond en dégradé (`graph._couleurs_tour`).

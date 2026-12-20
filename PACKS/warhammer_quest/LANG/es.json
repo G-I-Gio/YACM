@@ -277,7 +277,18 @@
     "Mon trésor": "Mi tesoro",
     "Pack Warhammer Quest": "Pack Warhammer Quest",
     "English": "English",
-    "Español": "Español"
+    "Español": "Español",
+    "SOINS": "CURACIÓN",
+    "ATTAQUE": "ATAQUE",
+    "DÉFENSE": "DEFENSA",
+    "SPÉCIAL": "ESPECIAL",
+    "Couleur de fond": "Color de fondo",
+    "Ligne haute du type": "Línea superior del tipo",
+    "Ligne basse du type": "Línea inferior del tipo",
+    "Bandeau du type": "Banda del tipo",
+    "Texte du type": "Texto del tipo",
+    "Couleur du type": "Color del tipo",
+    "Carte de pouvoir : type (soins, attaque, défense, spécial ou texte libre) sur un bandeau coloré, niveau (1 à 99, avec ou sans « + »), couleur de fond.": "Carta de hechizo: tipo (curación, ataque, defensa, especial o texto libre) en una banda de color, nivel (1 a 99, con o sin «+»), color de fondo."
   },
   "cartes": {
     " Uniquement": " Sólo",

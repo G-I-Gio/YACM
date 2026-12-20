@@ -277,7 +277,18 @@
     "Mon trésor": "My treasure",
     "Pack Warhammer Quest": "Warhammer Quest pack",
     "English": "English",
-    "Español": "Español"
+    "Español": "Español",
+    "SOINS": "HEALING",
+    "ATTAQUE": "ATTACK",
+    "DÉFENSE": "DEFENSE",
+    "SPÉCIAL": "SPECIAL",
+    "Couleur de fond": "Background colour",
+    "Ligne haute du type": "Spell type top line",
+    "Ligne basse du type": "Spell type bottom line",
+    "Bandeau du type": "Spell type banner",
+    "Texte du type": "Spell type text",
+    "Couleur du type": "Spell type colour",
+    "Carte de pouvoir : type (soins, attaque, défense, spécial ou texte libre) sur un bandeau coloré, niveau (1 à 99, avec ou sans « + »), couleur de fond.": "Spell card: type (healing, attack, defence, special or free text) on a coloured banner, level (1 to 99, with or without “+”), background colour."
   },
   "cartes": {
     " Uniquement": " Only",
