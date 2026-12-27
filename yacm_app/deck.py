@@ -109,6 +109,20 @@ def cell_size(groups: dict[tuple, list], mode: str) -> tuple[int, int]:
     return reference_format(groups)
 
 
+def _poser_carte(p, data, f, i: int, grille: tuple, mode: str, echelle: float) -> None:
+    """Dessine la carte `f` dans la cellule `i` de la planche (`grille` = colonnes, largeur et hauteur de cellule)."""
+    cols, cw, ch = grille
+    card = data.load_card(f)
+    w, h = data.pack.format_of(card.get("type"))
+    sc = echelle if mode == "tel_quel" else (max(cw / w, ch / h) if mode == "rogne" else min(cw / w, ch / h))
+    img = render_card(card, data.pack, scale=sc)
+    x0, y0 = (i % cols) * cw, (i // cols) * ch
+    p.save()
+    p.setClipRect(QRectF(x0, y0, cw, ch))
+    p.drawImage(QRectF(x0 + (cw - img.width()) / 2, y0 + (ch - img.height()) / 2, img.width(), img.height()), img)
+    p.restore()
+
+
 def export_sheet(data, files: list[Path], rows: int, cols: int, bg: str, profil, out: str | Path,
                  progress=None, mode: str = "marges") -> dict:
     """Dessine chaque carte directement à sa place (aucun rééchantillonnage de la planche).
@@ -129,25 +143,14 @@ def export_sheet(data, files: list[Path], rows: int, cols: int, bg: str, profil,
         raise ValueError(tr("Planche trop grande pour la mémoire disponible."))
     sheet.fill(QColor(bg))
     p = QPainter(sheet)
-    used = files[:plan["slots"]]
-    for i, f in enumerate(used):
-        if progress:
-            progress(i, len(used))
-        card = data.load_card(f)
-        w, h = data.pack.format_of(card.get("type"))
-        if mode == "tel_quel":
-            sc = plan["scale"]
-        elif mode == "rogne":
-            sc = max(cw / w, ch / h)
-        else:
-            sc = min(cw / w, ch / h)
-        img = render_card(card, data.pack, scale=sc)
-        x0, y0 = (i % cols) * cw, (i // cols) * ch
-        p.save()
-        p.setClipRect(QRectF(x0, y0, cw, ch))
-        p.drawImage(QRectF(x0 + (cw - img.width()) / 2, y0 + (ch - img.height()) / 2, img.width(), img.height()), img)
-        p.restore()
-    p.end()
+    try:                                                  # le peintre est terminé même si une carte échoue ou si l'export est annulé (sinon Qt plante)
+        used = files[:plan["slots"]]
+        for i, f in enumerate(used):
+            if progress:
+                progress(i, len(used))
+            _poser_carte(p, data, f, i, (cols, cw, ch), mode, plan["scale"])
+    finally:
+        p.end()
     out = Path(out)
     if out.suffix.lower() != ".png":
         out = out.with_suffix(".png")

@@ -18,7 +18,7 @@ for tid, t in pk.types.items():
     assert len(t["pile"]) == len(set(t["pile"])) and set(t["pile"]) == set(g), f"{tid} : la pile ne liste pas exactement les instances du type"
     assert pile_of(t) == t["pile"], tid
 # la pile se lit aussi sur les types abstraits (parents), qui la transmettent
-assert {"standard", "fiche"} <= pk.abstraits and len(pk.types) == 11, (pk.abstraits, len(pk.types))
+assert {"standard", "fiche"} <= pk.abstraits and len(pk.types) == 12, (pk.abstraits, len(pk.types))
 # ordre de référence : texte du dos après les objets « dessus » tant que le choix n'est pas tranché ; tout le reste : « dessus » en dernier
 for tid, t in pk.types.items():
     p = t["pile"]

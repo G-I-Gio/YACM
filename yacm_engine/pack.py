@@ -356,7 +356,7 @@ class Pack(LanguesPack, CollectionsMixin):
 
     # ------------------------------------------------------------------ fichiers
     def abspath(self, rel) -> Path | None:
-        if not rel:
+        if not rel or not isinstance(rel, str) or len(rel) > 400 or "\0" in rel:          # chemin vide, d'un autre type, absurdement long ou contenant NUL : pas d'image
             return None
         p = Path(rel)
         if p.is_absolute() or ".." in p.parts:          # une carte ne peut pas pointer hors des dossiers d'images

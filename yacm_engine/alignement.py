@@ -76,3 +76,8 @@ def aligner_bloc(fit, zone, pad, horizontal, vertical, descente):
             it[0].translate(0, dy)
             it[1] += dy
     return taille, items, cap, ok
+
+
+def ep_contour(contour) -> float:
+    """Épaisseur (px) du contour d'un texte, 0 sans contour : l'interligne automatique la compte pour que le contour d'une ligne ne recouvre pas la voisine."""
+    return float(contour.get("ep", 10) or 0) if contour else 0.0

@@ -1,0 +1,11 @@
+{
+  "noeud": "couleur",
+  "api": 1,
+  "nom": "Couleur",
+  "dessine": false,
+  "etat": {"defaut": "oui"},
+  "entrees": {
+    "peinture": {"type": "PEINTURE", "defaut": {"type": "couleur", "couleur": "#000000"}, "expose": "style", "widget": "peinture", "libelle": "{nom}"}
+  },
+  "sorties": {"couleur": "PEINTURE"}
+}

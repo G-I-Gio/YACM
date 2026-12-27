@@ -1423,3 +1423,18 @@ Nouveau nœud natif `texte_courbe` : un texte riche posé sur un arc de cercle (
 - Nouvelle icône (carte et crayon, palette du thème) : fenêtres de l'application et barre des tâches. Sources SVG dans `DATA/icone/` (`yacm.svg`, et `yacm_petit.svg` simplifiée pour 16 et 24 px) ; PNG 16 à 256 px et `yacm.ico` générés par `tools/generer_icone.py`.
 - Windows : identifiant d'application propre à YACM (`yacm_app/icone.py`), pour que la barre des tâches n'affiche plus l'icône de Python.
 - Test `tests/test_icone.py`.
+
+## Dos de sort unique (27/12)
+- Nouveau style « Dos de sort » (groupe Dos de carte) : un seul style avec le choix **Famille** : Attaque, Défense, Soins, Spécial (mêmes couleurs que le recto des pouvoirs) ou Personnalisé (une couleur pour les trois textes, ou une couleur par texte). Les quatre anciens styles `dos_sort_*` restent disponibles, sans migration automatique.
+- Couleur de fond au choix et **image de fond optionnelle** entre le fond et les textes : plein cadre par défaut, ou libre (déplaçable et redimensionnable).
+- Moteur : nouveau nœud `couleur` ; le nœud `choisir` accepte des liens dans ses cas ; `image_choix` ignore sa zone quand `pleine_carte` est vrai ; champs à `visible_si` (affichés selon la valeur d'un autre champ, `yacm_app/visibilite.py`).
+- Test `tests/test_dos_sort_unique.py`.
+- Correctifs : les champs grisés (liés) affichent la valeur réellement utilisée (couleur du texte selon la famille) ; l'image de fond en mode libre est déplaçable (sa zone est dans le style) ; le nœud `fond` accepte `couleur_seule` (le fond n'est qu'une couleur, l'image est un élément posé par-dessus : plus de doublon dans Style > Fond).
+- Texte sur deux lignes avec contour : l'interligne automatique tient compte de l'épaisseur du contour (le contour d'une ligne ne recouvre plus la ligne voisine).
+- Dos de sort : case « Même taille que l'autre texte » (cochée par défaut) : le texte du bas prend la taille réellement obtenue par le titre (nœud `texte_ajuste` : entrées `meme_taille` et `meme_taille_ref`).
+
+## Audit complet (27/12)
+- **Plantage corrigé** : une exception pendant un dessin Qt (valeur mal formée, export annulé…) laissait l'image « en cours de peinture » et Qt faisait planter l'application à sa destruction. Le peintre est maintenant toujours terminé : rendu de carte (`graph._peindre`), export PDF / aperçu de page (`mise_en_page`), planche (`deck`), vignette de couleur, silhouette (`peintre.py`).
+- **Valeurs mal typées** (JSON modifié à la main, import, ancienne version) : une valeur qui n'a pas le type de son entrée (nombre, texte, liste, couleur…) est écartée au chargement de la carte (`carte_saine.assainir`) et au rendu (`valeurs_typees.corrige` dans `Ctx.v`) : le défaut du nœud s'applique au lieu de faire échouer le nœud. Un `null` dans une carte équivaut à « valeur par défaut ». Structure de carte corrompue (`valeurs`, `objets`, `etats`… du mauvais type) : champs écartés.
+- Interface : compteurs entiers à valeur absurde (`SpinSur`), contour sans couleur, liste de monstres contenant autre chose que des monstres, nom d'image trop long ou contenant NUL, `flux_texte` avec liste d'éléments mal formée.
+- Test `tests/test_robustesse_valeurs.py`.

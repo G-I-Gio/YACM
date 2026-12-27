@@ -16,7 +16,7 @@ from yacm_engine import render_card  # noqa: E402
 
 ws = Workspace(user=tempfile.mkdtemp())
 p = ws.pack
-assert list(p.types) == ["tresor", "equipement", "evenement", "monstre", "bestiaire", "passage_niveau", "piece", "pouvoir", "dos_simple", "dos_valeur", "dos_tresor"] and p.abstraits == {"standard", "fiche"}
+assert list(p.types) == ["tresor", "equipement", "evenement", "monstre", "bestiaire", "passage_niveau", "piece", "pouvoir", "dos_simple", "dos_sort", "dos_valeur", "dos_tresor"] and p.abstraits == {"standard", "fiche"}
 assert p.types["tresor"]["graphe"].keys() == p.types["equipement"]["graphe"].keys()
 assert check_pack(p) == [], check_pack(p)
 assert ws.variants_of("tresor") == ["tresor_classique", "tresor_donjon", "tresor_objectif"]

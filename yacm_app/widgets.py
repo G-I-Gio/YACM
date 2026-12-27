@@ -7,10 +7,11 @@ import weakref
 
 from .diagnostic import perf
 from .touches_format import TouchesFormat
+from .spin_sur import SpinSur
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QTextOption, QWheelEvent, QColor, QCursor, QFont, QImage, QPainter, QPen,
                            QTextCharFormat, QTextCursor, QTextFormat)
-from PySide6.QtWidgets import (QAbstractScrollArea, QAbstractSlider, QAbstractSpinBox, QScrollBar, QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QSpinBox, QTextEdit, QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractScrollArea, QAbstractSlider, QAbstractSpinBox, QScrollBar, QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QTextEdit, QToolButton, QVBoxLayout, QWidget)
 
 from yacm_engine.i18n import tr
 from yacm_engine.draw import POLICE_REPLI, parse_markup
@@ -102,8 +103,7 @@ EDITOR_FONT = [POLICE_REPLI]          # police des zones de saisie de texte : ce
 
 
 def _spin(lo, hi, suffix="", w=84):
-    s = QSpinBox()
-    s.setRange(lo, hi)
+    s = SpinSur(lo, hi)
     if suffix:
         s.setSuffix(suffix)
     s.setMinimumWidth(w)

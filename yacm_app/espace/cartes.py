@@ -9,6 +9,7 @@ from pathlib import Path
 
 from yacm_engine import fichiers, migrations, styles as sty, uimodel
 from yacm_engine import nommage
+from yacm_engine.carte_saine import assainir
 from yacm_engine.i18n import tr
 
 
@@ -318,7 +319,7 @@ class CartesMixin:
 
     def _complete(self, card: dict) -> dict:
         """Complète une carte lue avec les valeurs par défaut de son style (champs ajoutés depuis par le pack)."""
-        card = self.pack.upgrade(card)
+        card = self.pack.upgrade(assainir(card, self.pack))
         if card.get("type") not in self.types:
             raise ValueError(tr("Type de carte inconnu dans ce pack : {t}", t=card.get("type")))
         base = self.new_card((card.get("style_origine") or {}).get("id"))

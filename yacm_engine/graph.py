@@ -18,6 +18,10 @@ from .draw import Report, build_mask, seuils_mise_en_page
 from .i18n import tr
 from .langues import traduire_valeur
 from .nodes import CodeNotAllowed
+from .valeurs_typees import corrige
+from .carte_saine import assainir
+
+NANQUE = object()                                    # « aucune valeur » (distinct de None, qui est une valeur)
 
 
 
@@ -36,9 +40,8 @@ class Root:
         self.card, self.pack, self.t, self.p, self.rep = card, pack, t, p, rep
         self.W, self.H, self.scale = W, H, scale
         self.sorties: dict[str, dict] = {}
-        self._mask = None
-        self._objs = None
-        self.ordre_actif = False
+        rep.sorties = self.sorties          # sorties de chaque instance (le rapport les garde pour l'interface : valeur d'un champ lié)
+        self._mask, self._objs, self.ordre_actif = None, None, False
 
     @property
     def traduction(self) -> dict[str, str]:
@@ -84,6 +87,16 @@ class Ctx:
 
     def v(self, name: str, defaut=None):
         """Valeur de l'entrée `name` : carte > graphe > défaut du nœud > `defaut`."""
+        spec = self.node.entrees.get(name)
+        val, ok = corrige(spec.get("type") if spec else None, self._brute(name))
+        if ok and val is not NANQUE and not (val is None and spec and spec.get("defaut") is not None):          # None : « pas de valeur » = le défaut du nœud
+            return val
+        if spec is not None and "defaut" in spec:                           # valeur d'un autre type que l'entrée : défaut du nœud
+            return self._resolve(traduire_valeur(spec["defaut"], self.root.traduction) if self.root.traduction else spec["defaut"])
+        return defaut
+
+    def _brute(self, name: str):
+        """Valeur de l'entrée avant contrôle de type : carte > graphe > défaut du nœud (`NANQUE` si aucun)."""
         addr = f"{self.id}.{name}"
         vals = self.card.get("valeurs") or {}
         ent = self.inst.get("entrees") or {}
@@ -96,7 +109,7 @@ class Ctx:
         spec = self.node.entrees.get(name)
         if spec is not None and "defaut" in spec:
             return self._resolve(traduire_valeur(spec["defaut"], self.root.traduction) if self.root.traduction else spec["defaut"])
-        return defaut
+        return NANQUE
 
     def v_de(self, inst_id: str, name: str, defaut=None):
         """Valeur de l'entrée `name` d'une AUTRE instance du graphe (même résolution que `v`), ou `defaut` si l'instance n'existe pas."""
@@ -270,9 +283,91 @@ def _en_langue(card: dict, t: dict, pack, rep) -> tuple[dict, dict]:
     return pack.pour_langue(card, t)
 
 
+def _peindre(card: dict, pack, t: dict, rep, img, scale: float) -> None:
+    """Dessine le graphe de la carte dans `img` ; le peintre est toujours terminé, même si une erreur interrompt le dessin (sinon Qt détruit l'image en cours de peinture et plante)."""
+    W, H = pack.format_of(t["id"])
+    p = QPainter(img)
+    try:
+        p.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing | QPainter.SmoothPixmapTransform)
+        p.scale(img.width() / W, img.height() / H)
+        root = Root(card, pack, t, p, rep, W, H, scale)
+        from . import ordre
+        seq, custom = ordre.sequence(pack, card, t)
+        root.ordre_actif = custom
+        feuilles = _executer_pile(root, t, img, custom)
+        root.p = p
+        if custom:
+            _composer(root, seq, feuilles)
+    finally:
+        if p.isActive():
+            p.end()
+
+
+def _executer_pile(root: Root, t: dict, img, custom: bool) -> dict:
+    """Exécute les nœuds de la pile ; avec un ordre de dessin personnalisé, chacun dessine sur sa propre feuille (renvoyées par instance)."""
+    graphe, feuilles = t.get("graphe", {}), {}
+    sx, sy = img.width() / root.W, img.height() / root.H
+    for iid in pile_of(t):
+        inst = graphe[iid]
+        node = root.pack.node_of(inst)
+        if node is None:
+            root.rep.warnings.append(tr("Nœud introuvable : {m}", m=inst["noeud"]))
+            continue
+        sp = None
+        if custom:
+            feuilles[iid] = QImage(img.size(), QImage.Format_ARGB32_Premultiplied)
+            feuilles[iid].fill(Qt.transparent)
+            sp = QPainter(feuilles[iid])
+            sp.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing | QPainter.SmoothPixmapTransform)
+            sp.scale(sx, sy)
+            root.p = sp
+        try:
+            _executer_noeud(root, iid, inst, node)
+        finally:
+            if sp is not None:
+                sp.end()
+    return feuilles
+
+
+def _executer_noeud(root: Root, iid: str, inst: dict, node) -> None:
+    try:
+        c = Ctx(root, iid, inst, node)
+        fn = node.rendu()
+        if fn:
+            out = fn(c)
+            root.sorties[iid] = out if isinstance(out, dict) else c.sorties
+    except CodeNotAllowed:
+        root.rep.warnings.append(tr("Nœud « {m} » : le code du pack n'est pas autorisé (non exécuté)", m=iid))
+    except Exception as exc:                      # un nœud défectueux ne doit pas bloquer toute la carte
+        traceback.print_exc()
+        root.rep.warnings.append(tr("Nœud « {m} » : erreur ({e})", m=iid, e=exc))
+
+
+def _composer(root: Root, seq: list, feuilles: dict) -> None:
+    """Ordre de dessin personnalisé : empile les feuilles des nœuds et les objets libres dans l'ordre choisi."""
+    from . import ordre
+    from .draw import draw_object
+    p, rep = root.p, root.rep
+    objets = {str(o["id"]): o for o in root.objs()}
+    for tok in seq:
+        if tok.startswith(ordre.OBJ):
+            o = objets.get(tok[len(ordre.OBJ):])
+            if o is not None:
+                draw_object(p, o, root.pack, rep, root.objs(), root.W)
+        elif tok in feuilles:
+            p.save()
+            p.resetTransform()
+            p.drawImage(0, 0, feuilles[tok])
+            p.restore()
+    pos = {tok: i for i, tok in enumerate(seq)}      # objet le plus haut en premier lors d'un clic : l'aperçu parcourt `items` à l'envers
+    objs_items = sorted((i for i in rep.items if i["key"].startswith(ordre.OBJ)), key=lambda i: pos.get(i["key"], 0))
+    it = iter(objs_items)
+    rep.items[:] = [next(it) if i["key"].startswith(ordre.OBJ) else i for i in rep.items]
+
+
 def render_card(card: dict, pack, scale: float = 1.0, with_report: bool = False, _sans_marge: bool = False, _taille=None):
     """Rend une carte avec le graphe de son type, du fond vers le dessus."""
-    card = pack.upgrade(card)
+    card = pack.upgrade(assainir(card, pack))
     t = pack.types.get(card.get("type"))
     rep = Report()
     if not t:
@@ -289,62 +384,5 @@ def render_card(card: dict, pack, scale: float = 1.0, with_report: bool = False,
     img = QImage(wpx, hpx, QImage.Format_ARGB32_Premultiplied)
     img.fill(Qt.transparent)
     rep.marge = None
-    p = QPainter(img)
-    p.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing | QPainter.SmoothPixmapTransform)
-    sx, sy = wpx / W, hpx / H
-    p.scale(sx, sy)
-    root = Root(card, pack, t, p, rep, W, H, scale)
-    from . import ordre
-    seq, custom = ordre.sequence(pack, card, t)
-    root.ordre_actif = custom
-    graphe = t.get("graphe", {})
-    sheets: dict[str, QImage] = {}
-    for iid in pile_of(t):
-        inst = graphe[iid]
-        node = pack.node_of(inst)
-        if node is None:
-            rep.warnings.append(tr("Nœud introuvable : {m}", m=inst["noeud"]))
-            continue
-        sp = None
-        if custom:                                    # ordre de dessin personnalisé : chaque nœud dessine sur sa propre feuille
-            sheet = QImage(img.size(), QImage.Format_ARGB32_Premultiplied)
-            sheet.fill(Qt.transparent)
-            sp = QPainter(sheet)
-            sp.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing | QPainter.SmoothPixmapTransform)
-            sp.scale(sx, sy)
-            root.p = sp
-            sheets[iid] = sheet
-        try:
-            c = Ctx(root, iid, inst, node)
-            fn = node.rendu()
-            if fn:
-                out = fn(c)
-                root.sorties[iid] = out if isinstance(out, dict) else c.sorties
-        except CodeNotAllowed:
-            rep.warnings.append(tr("Nœud « {m} » : le code du pack n'est pas autorisé (non exécuté)", m=iid))
-        except Exception as exc:                      # un nœud défectueux ne doit pas bloquer toute la carte
-            traceback.print_exc()
-            rep.warnings.append(tr("Nœud « {m} » : erreur ({e})", m=iid, e=exc))
-        finally:
-            if sp is not None:
-                sp.end()
-    root.p = p
-    if custom:
-        from .draw import draw_object
-        objets = {str(o["id"]): o for o in root.objs()}
-        for tok in seq:
-            if tok.startswith(ordre.OBJ):
-                o = objets.get(tok[len(ordre.OBJ):])
-                if o is not None:
-                    draw_object(p, o, pack, rep, root.objs(), root.W)
-            elif tok in sheets:
-                p.save()
-                p.resetTransform()
-                p.drawImage(0, 0, sheets[tok])
-                p.restore()
-        pos = {tok: i for i, tok in enumerate(seq)}      # objet le plus haut en premier lors d'un clic : l'aperçu parcourt `items` à l'envers
-        objs_items = sorted((i for i in rep.items if i["key"].startswith(ordre.OBJ)), key=lambda i: pos.get(i["key"], 0))
-        it = iter(objs_items)
-        rep.items[:] = [next(it) if i["key"].startswith(ordre.OBJ) else i for i in rep.items]
-    p.end()
+    _peindre(card, pack, t, rep, img, scale)
     return (img, rep) if with_report else img

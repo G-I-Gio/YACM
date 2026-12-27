@@ -15,13 +15,13 @@ from __future__ import annotations
 
 import copy, importlib
 
-from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QHBoxLayout, QToolButton, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QHBoxLayout, QToolButton, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QPixmap
 from yacm_engine.i18n import N_, tr
 from .titres_style import libelle_champ
 from . import champ_lie, widgets as _widgets
-from .widgets import FontCombo, RichEdit, Section, _row, _spin
+from .widgets import FontCombo, RichEdit, Section, SpinSur, _row, _spin
 from .widgets_peinture import PeintureButton
 from .marge_carte import MargeCarte
 from .ligne_element import ligne_element, texte_resume
@@ -175,8 +175,7 @@ class Riche(FW):
 class Nombre(FW):
     def __init__(self, ctx):
         super().__init__(ctx)
-        self.spin = QSpinBox()
-        self.spin.setRange(int(ctx.spec.get("min", 0)), int(ctx.spec.get("max", 100)))
+        self.spin = SpinSur(int(ctx.spec.get("min", 0)), int(ctx.spec.get("max", 100)))
         self.spin.setKeyboardTracking(False)
         self.spin.valueChanged.connect(lambda *_: ctx.edited(self, "nombre:" + ctx.id))
         self.widget = _row(QLabel(ctx.libelle()), None, self.spin)
@@ -316,8 +315,7 @@ class Pourcentage(FW):
 
     def __init__(self, ctx):
         super().__init__(ctx)
-        self.spin = QSpinBox()
-        self.spin.setRange(int(ctx.spec.get("min", 0)), int(ctx.spec.get("max", 100)))
+        self.spin = SpinSur(int(ctx.spec.get("min", 0)), int(ctx.spec.get("max", 100)))
         self.spin.setSuffix(" %")
         self.spin.setKeyboardTracking(False)
         self.spin.valueChanged.connect(lambda *_: ctx.edited(self, "pct:" + ctx.id))
@@ -535,7 +533,7 @@ class Contour(FW):
 
     def load(self, card):
         v = self.get(card)
-        self._v = copy.deepcopy(v) if v else None
+        self._v = {**self.DEFAUT, **copy.deepcopy(v)} if isinstance(v, dict) and v else None       # clés manquantes : celles par défaut
         self._show()
 
     def apply(self, card):

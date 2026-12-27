@@ -15,18 +15,25 @@ def swatch_pixmap(peinture: dict | None, w=44, h=22) -> QPixmap:
     pm = QPixmap(w, h)
     pm.fill(Qt.transparent)
     p = QPainter(pm)
-    p.setRenderHint(QPainter.Antialiasing)
-    p.setPen(QPen(QColor("#5a544c"), 1))
-    if peinture and peinture.get("type") == "degrade":
-        g = QLinearGradient(0, 0, 0, h)
-        for st in peinture.get("stops", []):
-            g.setColorAt(max(0.0, min(1.0, st["pos"])), QColor(st["couleur"]))
-        p.setBrush(g)
-    else:
-        p.setBrush(QColor((peinture or {}).get("couleur", "#000000")))
-    p.drawRoundedRect(QRectF(0.5, 0.5, w - 1, h - 1), 4, 4)
-    p.end()
+    try:
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(QPen(QColor("#5a544c"), 1))
+        p.setBrush(_pinceau_echantillon(peinture if isinstance(peinture, dict) else {}, h))
+        p.drawRoundedRect(QRectF(0.5, 0.5, w - 1, h - 1), 4, 4)
+    finally:
+        p.end()                                          # même si la valeur est mal formée : Qt plante si l'image est détruite pendant la peinture
     return pm
+
+
+def _pinceau_echantillon(peinture: dict, h: int):
+    """Couleur ou dégradé vertical de la vignette ; une valeur mal formée donne du noir (jamais d'exception)."""
+    if peinture.get("type") == "degrade" and isinstance(peinture.get("stops"), list):
+        g = QLinearGradient(0, 0, 0, h)
+        for st in peinture["stops"]:
+            if isinstance(st, dict) and isinstance(st.get("pos"), (int, float)) and not isinstance(st.get("pos"), bool):
+                g.setColorAt(max(0.0, min(1.0, st["pos"])), QColor(str(st.get("couleur", "#000000"))))
+        return g
+    return QColor(str(peinture.get("couleur", "#000000")))
 
 
 class PeintureButton(QPushButton):

@@ -5,7 +5,8 @@ import math
 import re
 from dataclasses import dataclass, field
 from .i18n import tr
-from .alignement import aligner_bloc
+from .alignement import aligner_bloc, ep_contour
+from .peintre import proteger
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QBrush, QColor, QFont, QFontDatabase, QFontMetricsF, QImage, QLinearGradient,
@@ -153,8 +154,7 @@ class ArtMask:
         img.fill(0)
         p = QPainter(img)
         p.setRenderHint(QPainter.SmoothPixmapTransform)
-        fn(p)
-        p.end()
+        proteger(p, fn, p)
         bpl = img.bytesPerLine()
         buf = bytes(img.constBits())
         for y in range(h):
@@ -528,7 +528,8 @@ def _build_block(lines, family, px, bold, italic, interligne):
         e = float(interligne[1])
         hauts = [-lp.boundingRect().top() for lp in chemins]               # encre au-dessus de la ligne de base
         bas = [lp.boundingRect().bottom() for lp in chemins]               # encre au-dessous
-        pas = max([bas[i] + hauts[i + 1] + e * cap for i in range(len(chemins) - 1)] + [0.0])      # le même pas partout : le plus exigeant des couples
+        ep = float(interligne[2]) if len(interligne) > 2 else 0.0      # contour : il ne doit pas recouvrir l'encre de la ligne voisine
+        pas = max([bas[i] + hauts[i + 1] + e * cap + ep for i in range(len(chemins) - 1)] + [0.0])      # le même pas partout : le plus exigeant des couples
     else:
         pas = px * interligne
     items, total = [], QPainterPath()
@@ -918,7 +919,7 @@ def _fit_text_dessin(p, rep, key, text, zone, cfg, family, manual, peinture, lab
     bold, italic = cfg.get("gras", False), cfg.get("italique", False)
     il = cfg.get("interligne", 0.8)
     if cfg.get("interligne_auto"):            # pas des lignes calculé sur l'encre (voir _build_block), avec l'espace voulu entre les lignes
-        il = ("auto", cfg.get("espace_lignes") or ESPACE_LIGNES_DEFAUT)
+        il = ("auto", cfg.get("espace_lignes") or ESPACE_LIGNES_DEFAUT, ep_contour(contour))
     mx = clamp_px(cfg.get("taille_max", 80), 80)
     manual = clamp_px(manual)
     if manual:

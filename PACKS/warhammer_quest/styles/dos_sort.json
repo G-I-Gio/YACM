@@ -1,0 +1,62 @@
+{
+  "id": "dos_sort",
+  "nom": "Dos de sort",
+  "groupe": "Dos de carte",
+  "ordre": 79,
+  "type": "dos_sort",
+  "variante": true,
+  "description": "Dos de sort : roue des vents de magie au centre, « SORT » en haut et retourné en bas ; la famille (attaque, défense, soins, spécial ou personnalisée) donne la couleur des textes.",
+  "valeurs": {
+    "fond.fond": {
+      "type": "couleur",
+      "couleur": "#000000"
+    },
+    "texte_haut.police": "Caslon Antique",
+    "titre.taille_min": 50,
+    "texte_haut.texte": "",
+    "sous_titre.police": "Caslon Antique",
+    "titre.police": "Caslon Antique",
+    "sous_titre.rotation": 180,
+    "titre.zone": [
+      85,
+      102,
+      609,
+      174
+    ],
+    "titre.taille_max": 260,
+    "sous_titre.taille_min": 50,
+    "sous_titre.taille_max": 260,
+    "titre.texte": "SORT",
+    "sous_titre.texte": "SORT",
+    "sous_titre.zone": [
+      85,
+      938,
+      609,
+      174
+    ],
+    "image_arriere.zone": [
+      0,
+      0,
+      780,
+      1230
+    ],
+    "sous_titre.meme_taille": true
+  },
+  "etats": {},
+  "objets": [
+    {
+      "kind": "image",
+      "nom": "Roue des vents de magie",
+      "fichier": "ILLUSTRATIONS/roue_sorts.png",
+      "x": 390.5,
+      "y": 616.1,
+      "echelle": 1.0156,
+      "rot": 0,
+      "contour": false,
+      "marge": 16,
+      "dessus": false,
+      "visible": true,
+      "verrou": true
+    }
+  ]
+}
