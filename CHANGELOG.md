@@ -1418,3 +1418,8 @@ Nouveau nœud natif `texte_courbe` : un texte riche posé sur un arc de cercle (
 ### Pouvoirs : retours du premier essai (20/12)
 - Les traits, le bandeau et le texte du type sont déplaçables : leurs positions de départ sont dans le style (sans valeur enregistrée, le calque n'avait pas de géométrie). Bandeau et texte du type à y = 1135.
 - « Couleur de fond » : le sens du dégradé est réglable, et la marge automatique de la carte est un dégradé vertical (bord haut → bord bas) au lieu d'une couleur unie moyenne, pour prolonger un fond en dégradé (`graph._couleurs_tour`).
+
+## Icône de YACM (27/12)
+- Nouvelle icône (carte et crayon, palette du thème) : fenêtres de l'application et barre des tâches. Sources SVG dans `DATA/icone/` (`yacm.svg`, et `yacm_petit.svg` simplifiée pour 16 et 24 px) ; PNG 16 à 256 px et `yacm.ico` générés par `tools/generer_icone.py`.
+- Windows : identifiant d'application propre à YACM (`yacm_app/icone.py`), pour que la barre des tâches n'affiche plus l'icône de Python.
+- Test `tests/test_icone.py`.
