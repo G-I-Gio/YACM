@@ -1,4 +1,4 @@
-"""Dos de sorts (pack Warhammer Quest) : quatre styles du type « dos simple », « SORT » en haut puis retourné en bas, roue au centre."""
+"""Dos de sorts (pack Warhammer Quest) : un style « Dos de sort » à cinq familles, « SORT » en haut puis retourné en bas, roue au centre."""
 import os, sys
 from pathlib import Path
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
@@ -12,11 +12,12 @@ from yacm_engine.graph import render_card
 
 pk = Pack(ROOT / "PACKS" / "warhammer_quest")
 assert not pk.errors, pk.errors
-COUL = {"attaque": (255, 0, 0), "defense": (0, 184, 255), "soins": (148, 189, 94), "special": (255, 255, 255)}
+COUL = {"attaque": (231, 57, 37), "defense": (91, 179, 249), "soins": (154, 186, 106), "special": (255, 255, 255)}
 for fam, (r, g, b) in COUL.items():
-    sid = f"dos_sort_{fam}"
-    assert pk.styles[sid]["type"] == "dos_simple" and pk.styles[sid]["groupe"] == "Dos de carte"
-    c = sty.new_card(pk, sid)
+    assert pk.styles["dos_sort"]["type"] == "dos_sort" and pk.styles["dos_sort"]["groupe"] == "Dos de carte"
+    assert not [i for i in pk.styles if i.startswith("dos_sort_")], "les anciens styles sont retirés"
+    c = sty.new_card(pk, "dos_sort")
+    c["valeurs"]["famille.choix"] = fam
     img = render_card(c, pk)
     assert (img.width(), img.height()) == (780, 1230)
 
@@ -33,9 +34,9 @@ for fam, (r, g, b) in COUL.items():
     assert centre.red() + centre.green() + centre.blue() > 150, "roue au centre"
     assert img.pixelColor(10, 10).red() < 10 and img.pixelColor(758, 1140).red() < 10, "fond noir"
 # la roue est un objet libre fourni par le style : verrouillé au départ, déplaçable une fois déverrouillé, image remplaçable
-c = sty.new_card(pk, "dos_sort_soins")
+c = sty.new_card(pk, "dos_sort")
 assert len(c["objets"]) == 1 and c["objets"][0]["verrou"] is True and c["objets"][0]["fichier"] == "ILLUSTRATIONS/roue_sorts.png" and c["objets"][0]["id"]
-assert sty.new_card(pk, "dos_sort_soins")["objets"] is not c["objets"], "chaque carte a sa copie"
+assert sty.new_card(pk, "dos_sort")["objets"] is not c["objets"], "chaque carte a sa copie"
 base = render_card(c, pk)
 def encre_roue(img): return sum(1 for y in range(330, 830, 10) for x in range(130, 640, 10) if img.pixelColor(x, y).red() + img.pixelColor(x, y).green() > 200)
 assert encre_roue(base) > 300
@@ -44,11 +45,11 @@ bouge = render_card(c, pk)
 assert bytes(bouge.constBits()) != bytes(base.constBits()) and encre_roue(bouge) < encre_roue(base) / 2, "roue déplacée, réduite et tournée"
 c["objets"][0].update({"fichier": "ILLUSTRATIONS/amulette_crane.png", "x": 384, "y": 576, "echelle": 1.0, "rot": 0})
 assert bytes(render_card(c, pk).constBits()) != bytes(base.constBits()), "image remplacée"
-# changer de famille garde l'illustration choisie
-c2 = sty.convert_card(pk, c, "dos_sort_attaque")
-assert c2["objets"] and c2["objets"][0]["fichier"] == "ILLUSTRATIONS/amulette_crane.png"
+# changer de famille ne touche pas à l'illustration choisie
+c["valeurs"]["famille.choix"] = "attaque"
+assert c["objets"][0]["fichier"] == "ILLUSTRATIONS/amulette_crane.png"
 # le texte du bas est retourné : même carte avec rotation 0 donne une image différente
-c = sty.new_card(pk, "dos_sort_attaque")
+c = sty.new_card(pk, "dos_sort")
 a = bytes(render_card(c, pk).constBits())
 c["valeurs"]["sous_titre.rotation"] = 0
 assert bytes(render_card(c, pk).constBits()) != a
@@ -57,7 +58,7 @@ import tempfile
 from yacm_app.workspace import Workspace
 from yacm_app import ui
 ws = Workspace(user=Path(tempfile.mkdtemp())); ws.create_project("p"); ws.open_project("p")
-w = ui.MainWindow(ws); w.show(); w.action_new("dos_sort_defense")
+w = ui.MainWindow(ws); w.show(); w.action_new("dos_sort")
 w.select("obj:o1"); assert w.is_locked("obj:o1") and not w.sp_x.isEnabled()
 w.chk_lock.setChecked(False); assert w.sp_x.isEnabled() and w.sp_rot.isEnabled() and not w.b_change_img.isHidden()
 x0 = w.card["objets"][0]["x"]; w.sp_x.setValue(round(x0) - 100); assert w.card["objets"][0]["x"] != x0
