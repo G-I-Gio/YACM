@@ -8,7 +8,7 @@ from yacm_engine.api import QRectF, clamp_px, dessiner_mots, item, layout_flow, 
 
 def rendu(c):
     zx, zy, zw, zh = c.v("zone")
-    if not any(c.visible(k) for k in c.v("etend_si_absents")):
+    if not any(c.visible(k) for k in c.v("etend_si_absents") if isinstance(k, str)):
         zh += c.v("extension_h")
     commune = QRectF(zx, zy, zw, zh)
     blocs = c.node.spec.get("blocs_resolus") or []

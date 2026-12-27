@@ -33,12 +33,12 @@ assert S["fils"]["etend"] == "base" and S["base"]["valeurs"] == {"a": 1, "b": 2,
 u = Path(tempfile.mkdtemp())
 pk = Pack(ROOT / "PACKS" / "warhammer_quest", user=u)
 assert not pk.errors, pk.errors
-assert len(pk.styles) == 28 and not [s for s in pk.styles if s.endswith("_commun")], len(pk.styles)
+assert len(pk.styles) == 29 and not [s for s in pk.styles if s.endswith("_commun")], len(pk.styles)
 assert pk.styles["dos_sort_attaque"]["_ancetres"] == ["dos_sort_commun", "dos_simple_commun"]
 assert len(pk.styles["tresor_classique"]["valeurs"]) == 31 and len(pk.styles["dos_valeur_donjon"]["valeurs"]) == 45       # les valeurs reprises sont bien là
 assert sty.resolve_style(pk, "tresor_donjon")["bas.police"] == pk.styles["tresor_donjon"]["valeurs"]["bas.police"]   # valeur venue du parent
 brut = [p for p in (ROOT / "PACKS/warhammer_quest/styles").glob("*.json")]
-assert len(brut) == 39 and sum(1 for p in brut if p.name.endswith("_commun.json")) == 11                                   # 28 styles + 11 parents
+assert len(brut) == 40 and sum(1 for p in brut if p.name.endswith("_commun.json")) == 11                                   # 28 styles + 11 parents
 
 # --- embarquement : un fichier qui utilise un style hérité emporte ses parents
 c = sty.new_card(pk, "dos_sort_attaque")

@@ -198,7 +198,7 @@ class Monstres(FW):
         v.addWidget(self.btn_del)
 
     def _mons(self, card) -> list:
-        return self.get(card) or [self._new()]
+        return [m for m in (self.get(card) or []) if isinstance(m, dict)] or [self._new()]      # une entrée qui n'est pas un monstre est ignorée
 
     def load(self, card):
         mons = self._mons(card)

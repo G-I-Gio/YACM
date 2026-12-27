@@ -61,9 +61,18 @@
       "section": "Alignement du texte",
       "libelle": "{nom}",
       "options": [
-        {"valeur": "left", "libelle": "À gauche"},
-        {"valeur": "center", "libelle": "Centré"},
-        {"valeur": "right", "libelle": "À droite"}
+        {
+          "valeur": "left",
+          "libelle": "À gauche"
+        },
+        {
+          "valeur": "center",
+          "libelle": "Centré"
+        },
+        {
+          "valeur": "right",
+          "libelle": "À droite"
+        }
       ]
     },
     "alignement_v": {
@@ -73,9 +82,18 @@
       "section": "Position verticale du texte",
       "libelle": "{nom}",
       "options": [
-        {"valeur": "top", "libelle": "En haut"},
-        {"valeur": "middle", "libelle": "Au milieu"},
-        {"valeur": "bottom", "libelle": "En bas"}
+        {
+          "valeur": "top",
+          "libelle": "En haut"
+        },
+        {
+          "valeur": "middle",
+          "libelle": "Au milieu"
+        },
+        {
+          "valeur": "bottom",
+          "libelle": "En bas"
+        }
       ]
     },
     "taille_max": {
@@ -170,6 +188,18 @@
     "suit_rapport": {
       "type": "NOMBRE",
       "defaut": 100
+    },
+    "meme_taille": {
+      "type": "BOOL",
+      "defaut": false,
+      "widget": "case",
+      "section": "Tailles du texte",
+      "libelle": "Même taille que l'autre texte – {nom}",
+      "herite": true
+    },
+    "meme_taille_ref": {
+      "type": "TEXTE",
+      "defaut": null
     }
   },
   "sorties": {

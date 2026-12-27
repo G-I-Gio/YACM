@@ -13,6 +13,10 @@
       "libelle": "Fond",
       "expose": "style",
       "perso": "fond"
+    },
+    "couleur_seule": {
+      "type": "BOOL",
+      "defaut": false
     }
   },
   "sorties": {

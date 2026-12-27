@@ -21,12 +21,15 @@ class Fond(FW):
         b1 = QPushButton(tr("Choisir dans la bibliothèque…"))
         b1.clicked.connect(self._library)
         b1.setEnabled(bool(ctx.data.pack.bibliotheque("fonds")))           # le dossier de fonds est déclaré par le pack
+        b1.setVisible(not ctx.params.get("couleur_seule"))                 # type où l'image est un élément à part : ici, la couleur seule
         b2 = QPushButton(tr("Couleur unie…"))
         b2.clicked.connect(self._color)
         v.addWidget(_row(b1, b2))
 
     def load(self, card):
         fond = self.get(card, {}) or {}
+        if self.ctx.params.get("couleur_seule"):
+            fond = {} if fond.get("type") == "image" else fond
         self.lbl.setText(tr("Image : {f}", f=fond.get("fichier", "—")) if fond.get("type") == "image"
                          else tr("Couleur unie : {c}", c=fond.get("couleur", "")))
 

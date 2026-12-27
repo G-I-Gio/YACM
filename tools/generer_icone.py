@@ -47,7 +47,7 @@ def _ico(images: dict[int, bytes]) -> bytes:
 
 def main() -> int:
     from PySide6.QtGui import QGuiApplication
-    app = QGuiApplication([])                                                  # noqa: F841 (QImage / QPainter l'exigent)
+    globals()["_app"] = QGuiApplication([])                                    # QImage / QPainter l'exigent (référence gardée)
     (DOSSIER / "png").mkdir(parents=True, exist_ok=True)
     images = {}
     for t in TAILLES:

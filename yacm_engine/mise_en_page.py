@@ -18,6 +18,7 @@ from PySide6.QtCore import QMarginsF, QRectF, QSizeF
 from PySide6.QtGui import QColor, QImage, QPageLayout, QPageSize, QPainter, QPdfWriter
 
 from .traits_page import prolonger_traits
+from .peintre import fermer, proteger
 
 POUCE_MM = 25.4
 FORMATS_PAGE = {"A3": (297, 420), "A4": (210, 297), "A5": (148, 210), "Lettre": (215.9, 279.4), "Légal": (215.9, 355.6)}
@@ -273,6 +274,18 @@ def _dessiner_plie(p: QPainter, pg: dict, g: dict, plan_carte: dict, rendu, repe
                     p.fillRect(round(x * px), round(ya * px), max(1, round(ep * px)), round(longueur * px), noir)
 
 
+def _ecrivain_pdf(chemin, dpi, g: dict) -> QPdfWriter:
+    """Le PDF : résolution, version, titre et page (taille de `g['page_mm']`, portrait ou paysage, sans marge)."""
+    w = QPdfWriter(str(chemin))
+    w.setResolution(int(dpi))
+    w.setPdfVersion(QPdfWriter.PdfVersion_1_6)
+    w.setTitle("YACM — impression")
+    pw, ph = g["page_mm"]
+    w.setPageLayout(QPageLayout(QPageSize(QSizeF(min(pw, ph), max(pw, ph)), QPageSize.Millimeter), QPageLayout.Portrait if ph >= pw else QPageLayout.Landscape,
+                                QMarginsF(0, 0, 0, 0)))
+    return w
+
+
 def ecrire_pdf(chemin, items: list[tuple], image, plan_carte: dict, format: str = "feuille", page_mm=(210, 297), marge_mm: float = 5,
                orientation: str = "auto", axe: str = "vertical", calage_mm=(0.0, 0.0), reperes: bool | None = None, progres=None,
                mode_reperes: str = "tirets", faces_reperes: str = "recto", pli: str = "horizontal", ecart_pli_mm: float = 0.0) -> dict:
@@ -283,21 +296,17 @@ def ecrire_pdf(chemin, items: list[tuple], image, plan_carte: dict, format: str 
     reperes = (format in ("feuille", "plie")) if reperes is None else reperes
     g, plan_pages = mise_en_forme(items, plan_carte, format, page_mm, marge_mm, orientation, axe, pli, ecart_pli_mm)
     rendu = Cache(image, taille_cache(plan_carte))
-    w = QPdfWriter(str(chemin))
-    w.setResolution(int(dpi))
-    w.setPdfVersion(QPdfWriter.PdfVersion_1_6)
-    w.setTitle("YACM — impression")
-    pw, ph = g["page_mm"]
-    w.setPageLayout(QPageLayout(QPageSize(QSizeF(min(pw, ph), max(pw, ph)), QPageSize.Millimeter), QPageLayout.Portrait if ph >= pw else QPageLayout.Landscape,
-                                QMarginsF(0, 0, 0, 0)))
+    w = _ecrivain_pdf(chemin, dpi, g)
     p = QPainter(w)
-    for n, pg in enumerate(plan_pages):
-        if n:
-            w.newPage()
-        dessiner_page(p, pg, g, plan_carte, rendu, reperes, calage_mm, mode_reperes, faces_effectives(faces_reperes, plan_pages))
-        if progres:
-            progres(n + 1, len(plan_pages))
-    p.end()
+    try:                                                  # peintre toujours terminé (carte illisible, export annulé : sinon Qt plante)
+        for n, pg in enumerate(plan_pages):
+            if n:
+                w.newPage()
+            dessiner_page(p, pg, g, plan_carte, rendu, reperes, calage_mm, mode_reperes, faces_effectives(faces_reperes, plan_pages))
+            if progres:
+                progres(n + 1, len(plan_pages))
+    finally:
+        fermer(p)
     return {"pages": len(plan_pages), "par_feuille": g["nombre"], "orientation": g["orientation"], "page_mm": g["page_mm"]}
 
 
@@ -313,6 +322,5 @@ def apercu_page(pg: dict, g: dict, plan_carte: dict, image, reperes: bool, calag
     out = QImage(max(1, round(g["page_mm"][0] * px)), max(1, round(g["page_mm"][1] * px)), QImage.Format_RGB32)
     p = QPainter(out)
     p.setRenderHint(QPainter.SmoothPixmapTransform, True)
-    dessiner_page(p, pg, g, plan_carte, image, reperes, calage_mm, mode_reperes, faces_reperes)
-    p.end()
+    proteger(p, dessiner_page, p, pg, g, plan_carte, image, reperes, calage_mm, mode_reperes, faces_reperes)
     return out

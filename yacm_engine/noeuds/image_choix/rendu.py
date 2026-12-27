@@ -1,6 +1,6 @@
 """Dessine l'image de l'option choisie ; sortie `valeur` : la valeur de l'option retenue.  options = [{valeur, libelle, image, pos: [x, y]}] (la première si le choix est inconnu) ; une option `libre: true` est l'« image personnalisée » : c'est l'entrée `perso` (chemin d'une image de la bibliothèque) qui sert.
 Avec une `zone` [x, y, l, h] (exposée en calque par l'élément), l'image choisie est ajustée dans cette zone (proportions gardées, centrée) : l'élément est alors
-déplaçable, redimensionnable et tournant ; sans zone, chaque option est dessinée à sa taille d'origine à sa position `pos`, ou étirée sur toute la carte avec `pleine_carte`."""
+déplaçable, redimensionnable et tournant ; sans zone, chaque option est dessinée à sa taille d'origine à sa position `pos`, ou étirée sur toute la carte avec `pleine_carte` (qui l'emporte sur la zone : un élément à zone peut ainsi basculer entre « pleine carte » et « libre »)."""
 from yacm_engine.api import QRectF, dessiner_image, item, tr
 
 
@@ -18,7 +18,7 @@ def rendu(c):
     if not c.visible():
         return sortie
     img = c.image((c.v("perso") or None) if opt.get("libre") else opt.get("image"))     # choix « image personnalisée » : l'image est celle que l'utilisateur a choisie sur la carte
-    zone = c.v("zone")
+    zone = None if c.v("pleine_carte") else c.v("zone")            # pleine carte : la zone (si l'élément en a une) est ignorée, l'image est étirée
     if zone is not None:
         _dans_zone(c, img, zone)
         return sortie

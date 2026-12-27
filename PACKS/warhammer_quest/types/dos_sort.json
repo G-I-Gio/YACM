@@ -1,0 +1,561 @@
+{
+  "id": "dos_sort",
+  "nom": "Dos de sort",
+  "description": "Dos de carte de sort : famille (attaque, défense, soins, spécial ou personnalisée), couleur des textes, couleur ou image de fond.",
+  "herite": "dos_simple",
+  "ordre": 9,
+  "champ_titre": "titre.texte",
+  "pile": [
+    "fond",
+    "image_fond",
+    "image_placement",
+    "image_pleine",
+    "image_arriere",
+    "objets_dessous",
+    "famille",
+    "mode_couleur",
+    "c_commune",
+    "c_haut",
+    "c_titre",
+    "c_bas",
+    "eff_haut",
+    "eff_titre",
+    "eff_bas",
+    "fin_haut",
+    "fin_titre",
+    "fin_bas",
+    "texte_haut",
+    "titre",
+    "sous_titre",
+    "objets_dessus"
+  ],
+  "graphe": {
+    "famille": {
+      "noeud": "texte_choix",
+      "nom": "Famille du sort",
+      "ui": {
+        "section": "Dos de sort",
+        "ordre": 1
+      },
+      "entrees": {
+        "choix": "soins",
+        "options": [
+          {
+            "valeur": "attaque",
+            "libelle": "Attaque"
+          },
+          {
+            "valeur": "defense",
+            "libelle": "Défense"
+          },
+          {
+            "valeur": "soins",
+            "libelle": "Soins"
+          },
+          {
+            "valeur": "special",
+            "libelle": "Spécial"
+          },
+          {
+            "valeur": "perso",
+            "libelle": "Personnalisé"
+          }
+        ]
+      }
+    },
+    "mode_couleur": {
+      "noeud": "texte_choix",
+      "nom": "Couleurs du texte",
+      "ui": {
+        "section": "Dos de sort",
+        "ordre": 2,
+        "champs": {
+          "choix": {
+            "visible_si": {
+              "famille.choix": [
+                "perso"
+              ]
+            }
+          }
+        }
+      },
+      "entrees": {
+        "choix": "commune",
+        "options": [
+          {
+            "valeur": "commune",
+            "libelle": "Une seule couleur"
+          },
+          {
+            "valeur": "separees",
+            "libelle": "Une couleur par texte"
+          }
+        ]
+      }
+    },
+    "c_commune": {
+      "noeud": "couleur",
+      "nom": "Couleur des textes",
+      "ui": {
+        "section": "Dos de sort",
+        "ordre": 3,
+        "champs": {
+          "peinture": {
+            "visible_si": {
+              "famille.choix": [
+                "perso"
+              ],
+              "mode_couleur.choix": [
+                "commune"
+              ]
+            }
+          }
+        }
+      },
+      "entrees": {
+        "peinture": {
+          "type": "couleur",
+          "couleur": "#ffffff"
+        }
+      }
+    },
+    "c_haut": {
+      "noeud": "couleur",
+      "nom": "Couleur du texte du haut",
+      "ui": {
+        "section": "Dos de sort",
+        "ordre": 4,
+        "champs": {
+          "peinture": {
+            "visible_si": {
+              "famille.choix": [
+                "perso"
+              ],
+              "mode_couleur.choix": [
+                "separees"
+              ]
+            }
+          }
+        }
+      },
+      "entrees": {
+        "peinture": {
+          "type": "couleur",
+          "couleur": "#ffffff"
+        }
+      }
+    },
+    "c_titre": {
+      "noeud": "couleur",
+      "nom": "Couleur du titre",
+      "ui": {
+        "section": "Dos de sort",
+        "ordre": 5,
+        "champs": {
+          "peinture": {
+            "visible_si": {
+              "famille.choix": [
+                "perso"
+              ],
+              "mode_couleur.choix": [
+                "separees"
+              ]
+            }
+          }
+        }
+      },
+      "entrees": {
+        "peinture": {
+          "type": "couleur",
+          "couleur": "#ffffff"
+        }
+      }
+    },
+    "c_bas": {
+      "noeud": "couleur",
+      "nom": "Couleur du texte du bas",
+      "ui": {
+        "section": "Dos de sort",
+        "ordre": 6,
+        "champs": {
+          "peinture": {
+            "visible_si": {
+              "famille.choix": [
+                "perso"
+              ],
+              "mode_couleur.choix": [
+                "separees"
+              ]
+            }
+          }
+        }
+      },
+      "entrees": {
+        "peinture": {
+          "type": "couleur",
+          "couleur": "#ffffff"
+        }
+      }
+    },
+    "eff_haut": {
+      "noeud": "choisir",
+      "nom": "Couleur effective (haut)",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "mode_couleur",
+            "valeur"
+          ]
+        },
+        "cas": {
+          "separees": {
+            "lien": [
+              "c_haut",
+              "couleur"
+            ]
+          }
+        },
+        "autre": {
+          "lien": [
+            "c_commune",
+            "couleur"
+          ]
+        }
+      }
+    },
+    "fin_haut": {
+      "noeud": "choisir",
+      "nom": "Couleur du texte (haut)",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "famille",
+            "valeur"
+          ]
+        },
+        "cas": {
+          "soins": {
+            "type": "couleur",
+            "couleur": "#9aba6a"
+          },
+          "attaque": {
+            "type": "couleur",
+            "couleur": "#e73925"
+          },
+          "defense": {
+            "type": "couleur",
+            "couleur": "#5bb3f9"
+          },
+          "special": {
+            "type": "couleur",
+            "couleur": "#ffffff"
+          },
+          "perso": {
+            "lien": [
+              "eff_haut",
+              "valeur"
+            ]
+          }
+        },
+        "autre": {
+          "lien": [
+            "eff_haut",
+            "valeur"
+          ]
+        }
+      }
+    },
+    "eff_titre": {
+      "noeud": "choisir",
+      "nom": "Couleur effective (titre)",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "mode_couleur",
+            "valeur"
+          ]
+        },
+        "cas": {
+          "separees": {
+            "lien": [
+              "c_titre",
+              "couleur"
+            ]
+          }
+        },
+        "autre": {
+          "lien": [
+            "c_commune",
+            "couleur"
+          ]
+        }
+      }
+    },
+    "fin_titre": {
+      "noeud": "choisir",
+      "nom": "Couleur du texte (titre)",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "famille",
+            "valeur"
+          ]
+        },
+        "cas": {
+          "soins": {
+            "type": "couleur",
+            "couleur": "#9aba6a"
+          },
+          "attaque": {
+            "type": "couleur",
+            "couleur": "#e73925"
+          },
+          "defense": {
+            "type": "couleur",
+            "couleur": "#5bb3f9"
+          },
+          "special": {
+            "type": "couleur",
+            "couleur": "#ffffff"
+          },
+          "perso": {
+            "lien": [
+              "eff_titre",
+              "valeur"
+            ]
+          }
+        },
+        "autre": {
+          "lien": [
+            "eff_titre",
+            "valeur"
+          ]
+        }
+      }
+    },
+    "eff_bas": {
+      "noeud": "choisir",
+      "nom": "Couleur effective (bas)",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "mode_couleur",
+            "valeur"
+          ]
+        },
+        "cas": {
+          "separees": {
+            "lien": [
+              "c_bas",
+              "couleur"
+            ]
+          }
+        },
+        "autre": {
+          "lien": [
+            "c_commune",
+            "couleur"
+          ]
+        }
+      }
+    },
+    "fin_bas": {
+      "noeud": "choisir",
+      "nom": "Couleur du texte (bas)",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "famille",
+            "valeur"
+          ]
+        },
+        "cas": {
+          "soins": {
+            "type": "couleur",
+            "couleur": "#9aba6a"
+          },
+          "attaque": {
+            "type": "couleur",
+            "couleur": "#e73925"
+          },
+          "defense": {
+            "type": "couleur",
+            "couleur": "#5bb3f9"
+          },
+          "special": {
+            "type": "couleur",
+            "couleur": "#ffffff"
+          },
+          "perso": {
+            "lien": [
+              "eff_bas",
+              "valeur"
+            ]
+          }
+        },
+        "autre": {
+          "lien": [
+            "eff_bas",
+            "valeur"
+          ]
+        }
+      }
+    },
+    "image_placement": {
+      "noeud": "texte_choix",
+      "nom": "Placement de l'image",
+      "ui": {
+        "section": "Fond",
+        "ordre": 4,
+        "champs": {
+          "choix": {
+            "visible_si": {
+              "image_arriere.choix": [
+                "perso"
+              ]
+            }
+          }
+        }
+      },
+      "entrees": {
+        "choix": "plein",
+        "options": [
+          {
+            "valeur": "plein",
+            "libelle": "Plein cadre"
+          },
+          {
+            "valeur": "libre",
+            "libelle": "Libre (déplaçable et redimensionnable)"
+          }
+        ]
+      }
+    },
+    "image_pleine": {
+      "noeud": "choisir",
+      "nom": "Image pleine carte",
+      "entrees": {
+        "cle": {
+          "lien": [
+            "image_placement",
+            "valeur"
+          ]
+        },
+        "cas": {
+          "libre": false
+        },
+        "autre": true
+      }
+    },
+    "image_arriere": {
+      "noeud": "image_choix",
+      "nom": "Image de fond",
+      "etat": "oui",
+      "ui": {
+        "section": "Fond",
+        "ordre": 3,
+        "champs": {
+          "opacite": {
+            "visible_si": {
+              "image_arriere.choix": [
+                "perso"
+              ]
+            }
+          },
+          "miroir": {
+            "visible_si": {
+              "image_arriere.choix": [
+                "perso"
+              ]
+            }
+          },
+          "teinte": {
+            "visible_si": {
+              "image_arriere.choix": [
+                "perso"
+              ]
+            }
+          }
+        }
+      },
+      "expose": {
+        "zone": "calque"
+      },
+      "entrees": {
+        "choix": "aucune",
+        "pleine_carte": {
+          "lien": [
+            "image_pleine",
+            "valeur"
+          ]
+        },
+        "zone": [
+          0,
+          0,
+          780,
+          1230
+        ],
+        "options": [
+          {
+            "valeur": "aucune",
+            "libelle": "Aucune"
+          },
+          {
+            "valeur": "perso",
+            "libelle": "Image personnalisée…",
+            "libre": true
+          }
+        ]
+      }
+    },
+    "texte_haut": {
+      "entrees": {
+        "peinture": {
+          "lien": [
+            "fin_haut",
+            "valeur"
+          ]
+        }
+      }
+    },
+    "titre": {
+      "entrees": {
+        "peinture": {
+          "lien": [
+            "fin_titre",
+            "valeur"
+          ]
+        }
+      }
+    },
+    "sous_titre": {
+      "entrees": {
+        "peinture": {
+          "lien": [
+            "fin_bas",
+            "valeur"
+          ]
+        },
+        "meme_taille_ref": "titre"
+      },
+      "expose": {
+        "meme_taille": "contenu"
+      },
+      "valeurs_style": [
+        "texte",
+        "zone",
+        "taille_max",
+        "taille_min",
+        "meme_taille"
+      ]
+    },
+    "image_fond": {
+      "etat": "non"
+    },
+    "fond": {
+      "entrees": {
+        "couleur_seule": true
+      }
+    }
+  }
+}

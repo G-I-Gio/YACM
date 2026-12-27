@@ -7,5 +7,5 @@ def nouveau_monstre(stats) -> dict:
 
 def rendu(c):
     stats = c.v("stats")
-    liste = list(c.v("monstres") or [])[:int(c.v("max"))] or [nouveau_monstre(stats)]
+    liste = [m for m in list(c.v("monstres") or []) if isinstance(m, dict)][:int(c.v("max"))] or [nouveau_monstre(stats)]       # une entrée qui n'est pas un monstre est ignorée
     return {"liste": liste, "n": len(liste), "stats": stats}
