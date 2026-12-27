@@ -49,8 +49,11 @@ def main():
     from yacm_engine import i18n
     from yacm_app import diagnostic
 
+    from yacm_app import icone
+    icone.declarer_application_windows()                  # avant la première fenêtre : barre des tâches Windows
     app = QApplication(sys.argv)
     app.setApplicationName("YACM")
+    app.setWindowIcon(icone.icone_application())
     ws = Workspace()
     code = _langue_choisie(ws, args)
     i18n.setup(ws.lang_dirs(), code)
