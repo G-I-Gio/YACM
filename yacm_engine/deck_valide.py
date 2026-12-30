@@ -80,3 +80,23 @@ def normaliser(deck: dict, defaut: dict) -> dict:
     if "impression" in deck:
         out["impression"] = _impression(deck)
     return out
+
+
+def purger_cartes(deck: dict, noms) -> dict:
+    """`deck` sans aucune référence à une carte qui n'existe plus : l'ordre et les quantités d'impression ne gardent que les fichiers de `noms`.
+    Les autres clés sont conservées telles quelles. Un deck déjà propre est renvoyé égal (même contenu)."""
+    noms = set(noms)
+    out = dict(deck)
+    ordre = deck.get("ordre")
+    if isinstance(ordre, list):
+        out["ordre"] = [n for n in dict.fromkeys(ordre) if n in noms]
+    imp = deck.get("impression")
+    if isinstance(imp, dict) and isinstance(imp.get("quantites"), dict):
+        quant = {n: q for n, q in imp["quantites"].items() if n in noms}
+        imp = {k: v for k, v in imp.items() if k != "quantites"}
+        if quant:
+            imp["quantites"] = quant
+        out["impression"] = imp
+        if not imp:
+            del out["impression"]
+    return out
