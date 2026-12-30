@@ -31,6 +31,7 @@ from .espace.annotations_degrades import AnnotationsDegradesMixin
 from .espace.palettes import PalettesMixin
 from .espace.profils import ProfilsMixin
 from .espace.projets import ProjetsMixin
+from .espace.import_cartes import ImportCartesMixin
 from .espace.references import ReferencesMixin
 from .espace.ressources import RessourcesMixin
 from .espace.series import SeriesMixin
@@ -42,7 +43,7 @@ __all__ = ["CARD_EXT", "CARD_EXTS", "CATEGORIES", "DECK_EXT", "DECK_EXTS", "DEC_
            "deep_merge", "read_json", "slugify", "write_json"]
 
 
-class Workspace(PacksMixin, RessourcesMixin, ReferencesMixin, PalettesMixin, AnnotationsDegradesMixin, ProfilsMixin, TypesMixin, CartesMixin, SessionsMixin, ProjetsMixin, SeriesMixin, HistoriqueMixin):
+class Workspace(PacksMixin, RessourcesMixin, ReferencesMixin, PalettesMixin, AnnotationsDegradesMixin, ProfilsMixin, TypesMixin, CartesMixin, SessionsMixin, ProjetsMixin, ImportCartesMixin, SeriesMixin, HistoriqueMixin):
     """Accès centralisé : pack actif + dossier de l'utilisateur."""
 
     SCHEMA_CONFIG = 1                                  # version de config.json (absente = 1) ; ETAPES_CONFIG : {n: fonction n -> n+1}

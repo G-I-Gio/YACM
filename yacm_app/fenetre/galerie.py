@@ -175,7 +175,11 @@ class GalerieMixin:
 
     def _gallery_menu(self, pos):
         it = self.gallery.itemAt(pos)
-        if not it:
+        if not it:                                                        # clic dans le vide : seulement l'import
+            m = QMenu(self)
+            a_imp = m.addAction(tr("Importer une carte / un deck…"))
+            if m.exec(self.gallery.mapToGlobal(pos)) == a_imp:
+                self.action_importer_cartes()
             return
         p = Path(it.data(Qt.UserRole))
         m = QMenu(self)
@@ -183,6 +187,7 @@ class GalerieMixin:
         a_dup = m.addAction(tr("Dupliquer"))
         a_ren = m.addAction(tr("Renommer…"))
         a_png = m.addAction(tr("Exporter…"))
+        a_imp = m.addAction(tr("Importer une carte / un deck…"))
         m.addSeparator()
         row = self.gallery.row(it)
         a_up = m.addAction(tr("Déplacer vers le début  (−1)"))
@@ -198,17 +203,14 @@ class GalerieMixin:
         if r == a_dn:
             self.gallery.move_row(row, row + 1)
             return
-        if r == a_open:
+        if r == a_imp:
+            self.action_importer_cartes()
+        elif r == a_open:
             self._gallery_open(it)
         elif r == a_ren:
             self._renommer_carte(p, it.data(Qt.UserRole + 1))
         elif r == a_dup:
-            card = self.data.copie_de(self.data.load_card(p))
-            self.data.set_card_title(card, self.data.card_title(card) + " (copie)")
-            if self.data.card_nom(card):
-                card["nom"] = self.data.card_nom(card) + " (copie)"
-            self.data.save_card(card, self._unique_path(slugify(self.data.card_title(card))))
-            self.refresh_gallery()
+            self._dupliquer_carte(p)
         elif r == a_png:
             self.action_export(self.data.load_card(p), p.stem)
         elif r == a_del:
@@ -219,6 +221,14 @@ class GalerieMixin:
                     self.dirty = True
                     self._update_title()
                 self.refresh_gallery()
+
+    def _dupliquer_carte(self, p: Path) -> None:
+        card = self.data.copie_de(self.data.load_card(p))
+        self.data.set_card_title(card, self.data.card_title(card) + " (copie)")
+        if self.data.card_nom(card):
+            card["nom"] = self.data.card_nom(card) + " (copie)"
+        self.data.save_card(card, self._unique_path(slugify(self.data.card_title(card))))
+        self.refresh_gallery()
 
     def _renommer_carte(self, p: Path, actuel: str):
         """Renomme une carte du deck : seul son nom visible change (galerie, nom d'export) ; sa place et son fichier restent."""

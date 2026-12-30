@@ -304,7 +304,19 @@
     "Plein cadre": "Full frame",
     "Une couleur par texte": "One colour per text",
     "Une seule couleur": "A single colour",
-    "Même taille que l'autre texte – {nom}": "Same size as the other text – {nom}"
+    "Même taille que l'autre texte – {nom}": "Same size as the other text – {nom}",
+    "Importer une carte / un deck dans ce deck…": "Import a card / a deck into this deck…",
+    "Ajoute à la suite du deck ouvert les cartes d'un ou plusieurs fichiers .yacmcard, ou d'un .yacmdeck, sans les ouvrir ni rien remplacer": "Appends to the open deck the cards of one or more .yacmcard files, or of a .yacmdeck, without opening them or replacing anything",
+    "Importer une carte / un deck…": "Import a card / a deck…",
+    "Terminez d'abord la modification du type de carte.": "First finish editing the card type.",
+    "Importer": "Import",
+    "Importer une carte / un deck dans ce deck": "Import a card / a deck into this deck",
+    "Import impossible": "Import failed",
+    "{n} carte(s) importée(s) à la suite du deck": "{n} card(s) imported at the end of the deck",
+    "{n} carte(s) importée(s). Non importé :": "{n} card(s) imported. Not imported:",
+    "Import de cartes": "Card import",
+    "fait avec le pack « {p} » (pack actif : « {a} »)": "made with pack “{p}” (active pack: “{a}”)",
+    "type de carte inconnu dans ce pack : {t}": "unknown card type in this pack: {t}"
   },
   "cartes": {
     " Uniquement": " Only",

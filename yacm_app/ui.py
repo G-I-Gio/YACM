@@ -15,7 +15,7 @@ from .widgets import GardeMolette, RichEdit
 from .diagnostic import perf
 from .fenetre import (HistoriqueMixin, ConstructionMixin, PanneauxMixin, LiaisonsMixin, ArcMixin, EtatMixin, AlignementMixin, AideEditionMixin, CalquesMixin, ObjetsMixin, RenduMixin,
                       GalerieMixin, SessionsUiMixin, ProjetsUiMixin, FichiersUiMixin, DiagnosticMixin, PacksUiMixin, EditeurTypeMixin,
-                      SeriesUiMixin, ExtensionsMenuMixin)
+                      SeriesUiMixin, ImportUiMixin, ExtensionsMenuMixin)
 
 QSS = """
 * { font-family: 'Segoe UI', 'Noto Sans', 'DejaVu Sans', sans-serif; font-size: 13px; }
@@ -185,7 +185,7 @@ def _safe_qss(css: str) -> str:
     return "\n".join(good)
 
 
-class MainWindow(HistoriqueMixin, ConstructionMixin, PanneauxMixin, LiaisonsMixin, ArcMixin, EtatMixin, AlignementMixin, AideEditionMixin, CalquesMixin, ObjetsMixin, RenduMixin, GalerieMixin, SessionsUiMixin, ProjetsUiMixin, FichiersUiMixin, DiagnosticMixin, PacksUiMixin, EditeurTypeMixin, SeriesUiMixin, ExtensionsMenuMixin, QMainWindow):
+class MainWindow(HistoriqueMixin, ConstructionMixin, PanneauxMixin, LiaisonsMixin, ArcMixin, EtatMixin, AlignementMixin, AideEditionMixin, CalquesMixin, ObjetsMixin, RenduMixin, GalerieMixin, SessionsUiMixin, ProjetsUiMixin, FichiersUiMixin, DiagnosticMixin, PacksUiMixin, EditeurTypeMixin, SeriesUiMixin, ImportUiMixin, ExtensionsMenuMixin, QMainWindow):
     """Fenêtre principale : assemble les mixins de `yacm_app/fenetre/` ; ne garde que la construction et les constantes."""
     _lowres = False          # vrai pendant un glissement à la souris : aperçu rendu à demi-résolution
     _hist_stale = False

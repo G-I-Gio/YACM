@@ -15,7 +15,7 @@ textes = [a.text() for a in tb.actions() if a.text()]
 assert textes.count("Enregistrer le projet") == 1 and not any("deck" in t.lower() for t in textes if "Enregistrer" in t), textes
 fmenu = next(b for b in tb.findChildren(QToolButton) if b.text() == "Fichier").menu()
 top = [a.text() for a in fmenu.actions() if not a.isSeparator()]
-assert len(top) <= 8 and any(t.startswith('Enregistrer sous') for t in top), top
+assert len(top) <= 9 and any(t.startswith('Enregistrer sous') for t in top) and any(t.startswith('Importer une carte') for t in top), top      # 9 : « Importer une carte / un deck » s'est ajouté (demande de l'utilisateur)
 avance = next(a for a in fmenu.actions() if a.text() == "Avancé").menu()
 av = [a.text() for a in avance.actions() if not a.isSeparator()]
 assert len(av) == 9 and any("Profils d'impression" in t for t in av) and any("Dégradés et couleurs" in t for t in av) and any("Collections" in t for t in av) and any("propos" in t for t in av) and any("Types personnels" in t for t in av) and not any("V3" in t or "extensions" in t for t in av) and any("pack" in t.lower() for t in av), av

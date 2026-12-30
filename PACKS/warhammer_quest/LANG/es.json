@@ -304,7 +304,19 @@
     "Plein cadre": "A toda la carta",
     "Une couleur par texte": "Un color por texto",
     "Une seule couleur": "Un solo color",
-    "Même taille que l'autre texte – {nom}": "Mismo tamaño que el otro texto – {nom}"
+    "Même taille que l'autre texte – {nom}": "Mismo tamaño que el otro texto – {nom}",
+    "Importer une carte / un deck dans ce deck…": "Importar una carta / un mazo en este mazo…",
+    "Ajoute à la suite du deck ouvert les cartes d'un ou plusieurs fichiers .yacmcard, ou d'un .yacmdeck, sans les ouvrir ni rien remplacer": "Añade al final del mazo abierto las cartas de uno o varios archivos .yacmcard, o de un .yacmdeck, sin abrirlos ni reemplazar nada",
+    "Importer une carte / un deck…": "Importar una carta / un mazo…",
+    "Terminez d'abord la modification du type de carte.": "Termine primero la edición del tipo de carta.",
+    "Importer": "Importar",
+    "Importer une carte / un deck dans ce deck": "Importar una carta / un mazo en este mazo",
+    "Import impossible": "Importación imposible",
+    "{n} carte(s) importée(s) à la suite du deck": "{n} carta(s) importada(s) al final del mazo",
+    "{n} carte(s) importée(s). Non importé :": "{n} carta(s) importada(s). No importado:",
+    "Import de cartes": "Importación de cartas",
+    "fait avec le pack « {p} » (pack actif : « {a} »)": "hecho con el pack «{p}» (pack activo: «{a}»)",
+    "type de carte inconnu dans ce pack : {t}": "tipo de carta desconocido en este pack: {t}"
   },
   "cartes": {
     " Uniquement": " Sólo",
