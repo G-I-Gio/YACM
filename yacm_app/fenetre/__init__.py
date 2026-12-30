@@ -20,6 +20,7 @@ from .diagnostic_ui import DiagnosticMixin
 from .packs_ui import PacksUiMixin
 from .editeur_type import EditeurTypeMixin
 from .series_ui import SeriesUiMixin
+from .import_ui import ImportUiMixin
 from .extensions_menu import ExtensionsMenuMixin
 
 __all__ = [
@@ -42,5 +43,6 @@ __all__ = [
     "PacksUiMixin",
     "EditeurTypeMixin",
     "SeriesUiMixin",
+    "ImportUiMixin",
     "ExtensionsMenuMixin",
 ]

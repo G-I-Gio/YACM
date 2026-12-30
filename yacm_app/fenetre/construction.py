@@ -82,6 +82,8 @@ class ConstructionMixin:
                tr("Tous vos projets : ouvrir, renommer, dupliquer, exporter, supprimer"))
         entree(fmenu, tr("Ouvrir une carte ou un deck depuis un fichier…"), self.action_open_file, "Ctrl+O",
                tr("Charge un fichier .yacmcard ou .yacmdeck en session temporaire : rien n'est importé tant que vous n'enregistrez pas"))
+        entree(fmenu, tr("Importer une carte / un deck dans ce deck…"), self.action_importer_cartes, None,
+               tr("Ajoute à la suite du deck ouvert les cartes d'un ou plusieurs fichiers .yacmcard, ou d'un .yacmdeck, sans les ouvrir ni rien remplacer"))
         entree(fmenu, tr("Fermer le projet / fichier en cours"), self.action_close, "Ctrl+W",
                tr("Revient à l'accueil. Un projet ou fichier temporaire modifié demande s'il faut l'importer ou l'abandonner"))
         fmenu.addSeparator()
