@@ -15,7 +15,7 @@ Les fichiers `.yacmcard` (une carte) et `.yacmdeck` (un deck) sont des archives.
 - *Fichier › Enregistrer sous…* (Ctrl+Maj+S) : la carte seule ou tout le projet.
 - *Fichier › Bibliothèque de projets…* puis **Exporter .yacmdeck…** sur le deck choisi.
 
-À l'écriture, vous choisissez si le **pack** voyage avec le fichier (aucun, complet ou minimal). Celui qui reçoit le fichier l'ouvre avec *Fichier › Ouvrir une carte ou un deck depuis un fichier…* : il reste en session temporaire tant qu'il ne l'importe pas. Un pack externe qui contient du code Python demande une autorisation avant de s'exécuter.
+À l'écriture, vous choisissez si le **pack** voyage avec le fichier (aucun, complet ou minimal). Celui qui reçoit le fichier l'ouvre avec *Fichier › Ouvrir une carte ou un deck depuis un fichier…* : il reste en session temporaire tant qu'il ne l'importe pas. Pour **ajouter** ces cartes à un deck déjà ouvert, sans ouvrir le fichier, il utilise *Fichier › Importer une carte / un deck dans ce deck…*. Un pack externe qui contient du code Python demande une autorisation avant de s'exécuter.
 
 Quand le fichier contient une autre version du pack que celle installée, le choix de la fenêtre « Pack inclus dans le fichier » décide aussi des images : **Utiliser la version installée** affiche les images du pack installé (une image corrigée dans une mise à jour du pack profite donc aux anciens fichiers) ; **Utiliser le pack du fichier** affiche celles du fichier. Dans les deux cas, les images que le pack installé n'a pas (images personnalisées ajoutées au fichier) restent celles du fichier.
 

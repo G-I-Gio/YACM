@@ -62,7 +62,7 @@ assert len(autres) == 1 and autres[0]["stops"] == S_FICHIER and autres[0]["nom"]
 # 7. boîte de dialogue
 c = {"id": did, "mien": ws.degrades[did], "fichier": autres[0]}
 dlg = dialogs.ConflitDegradeDialog(c, 2)
-assert not dlg.chk_tous.isHidden() or True and dlg.choix is None
+assert not dlg.chk_tous.isHidden() and dlg.choix is None
 dlg._choisir("deux"); assert dlg.choix == "deux" and not dlg.pour_tous()
 sans_case = dialogs.ConflitDegradeDialog(c, 0)
 assert sans_case.chk_tous.isHidden()

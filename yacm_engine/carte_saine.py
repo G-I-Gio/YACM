@@ -34,11 +34,20 @@ def _valeurs_saines(valeurs: dict, t: dict, pack) -> dict | None:
     return None if len(sortie) == len(valeurs) and all(sortie[k] is valeurs[k] for k in sortie) else sortie
 
 
+def _ecarts(card: dict) -> set:
+    """Champs de premier niveau d'un type inattendu (`style_origine` aussi quand son `id` n'est pas un texte : il sert de clé de recherche des styles)."""
+    ecart = {k for k in _DICTS if k in card and not isinstance(card[k], dict)}
+    ecart |= {k for k in _TEXTES if card.get(k) is not None and not isinstance(card[k], str)}
+    origine = card.get("style_origine")
+    if isinstance(origine, dict) and not isinstance(origine.get("id", ""), str):
+        ecart.add("style_origine")
+    return ecart
+
+
 def assainir(card, pack=None) -> dict:
     if not isinstance(card, dict):
         return {}
-    ecart = {k for k in _DICTS if k in card and not isinstance(card[k], dict)}
-    ecart |= {k for k in _TEXTES if card.get(k) is not None and not isinstance(card[k], str)}
+    ecart = _ecarts(card)
     objets = _objets_sains(card.get("objets")) if "objets" in card else None
     valeurs = _valeurs_dans_type(card, ecart, pack)
     if not ecart and objets is None and valeurs is None:

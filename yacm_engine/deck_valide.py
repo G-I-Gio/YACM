@@ -89,7 +89,7 @@ def purger_cartes(deck: dict, noms) -> dict:
     out = dict(deck)
     ordre = deck.get("ordre")
     if isinstance(ordre, list):
-        out["ordre"] = [n for n in dict.fromkeys(ordre) if n in noms]
+        out["ordre"] = [n for n in dict.fromkeys(n for n in ordre if isinstance(n, str)) if n in noms]       # une entrée qui n'est pas un nom (deck.json abîmé) disparaît
     imp = deck.get("impression")
     if isinstance(imp, dict) and isinstance(imp.get("quantites"), dict):
         quant = {n: q for n, q in imp["quantites"].items() if n in noms}

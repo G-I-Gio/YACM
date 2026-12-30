@@ -22,6 +22,10 @@ assert p["ordre"] == ["a", "c"] and p["impression"] == {"quantites": {"a": 2}, "
 p = deck_valide.purger_cartes({"ordre": ["b"], "impression": {"quantites": {"b": 2}}}, [])
 assert p == {"ordre": [], }, p
 
+# entrées qui ne sont pas des noms (deck.json abîmé) : ignorées sans erreur
+assert deck_valide.purger_cartes({"ordre": [1, ["x"], {"a": 1}, None, "a"]}, ["a"])["ordre"] == ["a"]
+assert deck_valide.purger_cartes({"ordre": "abc", "impression": {"quantites": [1]}}, ["a"])["ordre"] == "abc"
+
 tmp = Path(tempfile.mkdtemp())
 ws = Workspace(user=tmp / "u")
 slug = ws.create_project("D").name
@@ -92,4 +96,38 @@ ws.delete_card(ws.project / "c.yacmcard")
 op = ws.journal.history_ops()[0]
 ws.undo_op(op["id"])
 assert (ws.project / "c.yacmcard").exists() and "c.yacmcard" in ws.deck()["ordre"], ws.deck()["ordre"]
+
+# annulation : la carte retrouve son RANG et sa QUANTITÉ, les autres cartes ne bougent pas
+ws.open_project(ws.create_project("Rang").name)
+for t in ("a", "b", "c", "d"):
+    c = ws.new_card("tresor_classique")
+    ws.set_card_title(c, t)
+    ws.save_card(c, ws.project / f"{t}.yacmcard")
+deck = ws.deck()
+deck["ordre"] = ["c.yacmcard", "b.yacmcard", "a.yacmcard", "d.yacmcard"]          # ordre personnalisé
+di.fixer_quantite(deck, "b.yacmcard", 4)
+di.fixer_quantite(deck, "d.yacmcard", 2)
+ws.save_deck(deck)
+ws.delete_card(ws.project / "b.yacmcard")
+assert ws.deck()["ordre"] == ["c.yacmcard", "a.yacmcard", "d.yacmcard"] and di.quantite(ws.deck(), "b.yacmcard") == 1
+ws.undo_op(ws.journal.history_ops()[0]["id"])
+assert ws.deck()["ordre"] == ["c.yacmcard", "b.yacmcard", "a.yacmcard", "d.yacmcard"], ws.deck()["ordre"]
+assert di.quantite(ws.deck(), "b.yacmcard") == 4 and di.quantite(ws.deck(), "d.yacmcard") == 2 and di.quantite(ws.deck(), "a.yacmcard") == 1
+
+# ... même si le deck a bougé entre-temps (une autre carte déplacée, une quantité changée) : seuls rang et quantité de la carte revenue sont remis
+ws.delete_card(ws.project / "b.yacmcard")
+deck = ws.deck()
+deck["ordre"] = ["d.yacmcard", "c.yacmcard", "a.yacmcard"]
+di.fixer_quantite(deck, "a.yacmcard", 3)
+ws.save_deck(deck)
+ws.undo_op(next(o for o in ws.journal.history_ops() if o["label"] == "Suppression d'une carte")["id"])
+assert ws.deck()["ordre"] == ["d.yacmcard", "c.yacmcard", "b.yacmcard", "a.yacmcard"], ws.deck()["ordre"]        # juste après la carte qui la précédait (c)
+assert di.quantite(ws.deck(), "b.yacmcard") == 4 and di.quantite(ws.deck(), "a.yacmcard") == 3
+# supprimer plusieurs cartes d'un coup puis annuler : chacune reprend sa place
+ws.delete_card(ws.project / "c.yacmcard")
+ws.delete_card(ws.project / "b.yacmcard")
+assert ws.deck()["ordre"] == ["d.yacmcard", "a.yacmcard"]
+for op in [o for o in ws.journal.history_ops() if o["label"] == "Suppression d'une carte"][:2]:       # les deux suppressions qu'on vient de faire
+    ws.undo_op(op["id"])
+assert sorted(ws.deck()["ordre"]) == ["a.yacmcard", "b.yacmcard", "c.yacmcard", "d.yacmcard"] and di.quantite(ws.deck(), "b.yacmcard") == 4, ws.deck()["ordre"]
 print("OK test_deck_purge")

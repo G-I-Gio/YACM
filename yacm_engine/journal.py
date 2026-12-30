@@ -80,12 +80,12 @@ class Journal:
         return list(reversed(self.versions.get(key, [])))
 
     # ------------------------------------------------------------------ opérations
-    def add_op(self, label: str, changes: dict[str, tuple], series: dict | None = None, kind: str = "") -> dict | None:
+    def add_op(self, label: str, changes: dict[str, tuple], series: dict | None = None, kind: str = "", deck: dict | None = None) -> dict | None:
         """Enregistre une opération. `changes` = {clé: (état avant, état après)} ; seuls les états différents comptent."""
         real = {k: ab for k, ab in changes.items() if sig(ab[0]) != sig(ab[1])}
         if not real and not series:
             return None
-        op = {"id": self._new_id(), "t": time.time(), "label": label, "kind": kind, "cartes": {}, "series": series or {}}
+        op = {"id": self._new_id(), "t": time.time(), "label": label, "kind": kind, "cartes": {}, "series": series or {}, "deck": deck or {}}
         for k, (avant, apres) in real.items():
             va = self.record(k, avant, label + " — état avant")
             vb = self.record(k, apres, label, op=op["id"])

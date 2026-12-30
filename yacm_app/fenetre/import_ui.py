@@ -35,5 +35,18 @@ class ImportUiMixin:
         self.refresh_history()
         self._update_count()
         self._flash(tr("{n} carte(s) importée(s) à la suite du deck", n=bilan["cartes"]))
+        notes = self._notes_import(bilan)
+        if notes:
+            QMessageBox.warning(self, tr("Import de cartes"), "\n\n".join(notes))
+
+    @staticmethod
+    def _notes_import(bilan: dict) -> list[str]:
+        """Ce qu'il faut dire après un import : fichiers refusés, images copiées sous un autre nom, ressources locales conservées."""
+        notes = []
         if bilan["erreurs"]:
-            QMessageBox.warning(self, tr("Import de cartes"), tr("{n} carte(s) importée(s). Non importé :", n=bilan["cartes"]) + "\n\n" + "\n".join(bilan["erreurs"][:15]))
+            notes.append(tr("{n} carte(s) importée(s). Non importé :", n=bilan["cartes"]) + "\n" + "\n".join(bilan["erreurs"][:15]))
+        if bilan["renommees"]:
+            notes.append(tr("{n} image(s) du fichier portaient le nom d'une de vos images avec un autre contenu : elles sont copiées sous un autre nom (vos images n'ont pas changé).", n=len(bilan["renommees"])))
+        if bilan["conservees"]:
+            notes.append(tr("{n} ressource(s) (police, dégradé…) existaient déjà avec un autre contenu : vos versions sont conservées.", n=len(bilan["conservees"])))
+        return notes

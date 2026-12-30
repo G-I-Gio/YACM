@@ -287,7 +287,7 @@ class CartesMixin:
         p = Path(path)
         with self.journaled(tr("Suppression d'une carte"), [p], kind="suppression", min_cards=1):
             p.unlink(missing_ok=True)
-        self.purger_deck()
+            self.purger_deck()                                  # dans l'opération : l'annulation retrouve ainsi le rang et la quantité
 
 
     def purger_deck(self) -> bool:

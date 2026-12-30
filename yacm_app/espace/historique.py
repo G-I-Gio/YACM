@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 from yacm_engine.journal import Journal, sig as _sig
+from . import deck_annulation
 from yacm_engine.i18n import tr
 
 
@@ -60,7 +61,9 @@ class HistoriqueMixin:
         files = lambda: {f.name: f for f in (paths if paths is not None else self.card_files())}
         before_files = files()
         before = {k: self._state_of(f) for k, f in before_files.items()}
-        series_before = copy.deepcopy(self.deck().get("series") or {})
+        deck_avant = self.deck()
+        series_before = copy.deepcopy(deck_avant.get("series") or {})
+        meta_avant = deck_annulation.instantane(deck_avant)
         try:
             yield
         finally:
@@ -71,7 +74,7 @@ class HistoriqueMixin:
             sd = {sid: {"avant": series_before.get(sid), "apres": copy.deepcopy(series_after.get(sid))}
                   for sid in {*series_before, *series_after} if series_before.get(sid) != series_after.get(sid)}
             if len(changes) >= min_cards or (sd and changes):
-                self.journal.add_op(label, changes, sd, kind)
+                self.journal.add_op(label, changes, sd, kind, deck_annulation.difference(meta_avant, deck_annulation.instantane(self.deck())))
             else:
                 for k, (a, b) in changes.items():
                     self.journal.record(k, a, label + " — état avant")
@@ -84,30 +87,21 @@ class HistoriqueMixin:
         return self.journal.plan_undo(op, cur, force) if op else {"restaurer": {}, "conserver": {}, "deja": []}
 
 
-    def undo_op(self, op_id: int, force: bool = False) -> dict:
-        """Annule une opération du deck : restaure les cartes restées dans l'état laissé par l'opération (toutes avec `force`).
-        Les cartes modifiées depuis sont conservées. L'annulation est elle-même une opération (rien n'est perdu)."""
-        op = self.journal.op(op_id)
-        if op is None or self.project is None:
-            raise ValueError(tr("Opération introuvable."))
-        plan = self.undo_preview(op_id, force)
-        before = {k: self._state_of(self.project / k) for k in plan["restaurer"]}
-        for k, etat in plan["restaurer"].items():
-            f = self.project / k
-            if etat is None:
-                if f.exists() and self._state_of(f) is None:        # carte illisible : jamais supprimée sans trace, on la met de côté
-                    try:
-                        f.replace(f.with_name(f.name + ".corrompu"))
-                        self.avertissements.append(tr("La carte {n} était illisible : elle a été mise de côté (.corrompu).", n=k))
-                    except OSError:
-                        pass
-                else:
-                    f.unlink(missing_ok=True)
-                deck = self.deck()
-                deck["ordre"] = [n for n in deck["ordre"] if n != k]
-                self.save_deck(deck)
-            else:
-                self.save_card(copy.deepcopy(etat), f)
+    def _retirer_fichier_carte(self, k: str) -> None:
+        """Retire du projet le fichier d'une carte que l'annulation fait disparaître (celle d'une création)."""
+        f = self.project / k
+        if f.exists() and self._state_of(f) is None:                # carte illisible : jamais supprimée sans trace, on la met de côté
+            try:
+                f.replace(f.with_name(f.name + ".corrompu"))
+                self.avertissements.append(tr("La carte {n} était illisible : elle a été mise de côté (.corrompu).", n=k))
+            except OSError:
+                pass
+        else:
+            f.unlink(missing_ok=True)
+
+
+    def _annuler_series(self, op: dict, force: bool) -> dict:
+        """Remet les séries du deck comme avant l'opération (celles qui n'ont pas changé depuis, ou toutes avec `force`) ; renvoie ce qui a changé."""
         sd = {}
         deck = self.deck()
         series = dict(deck.get("series") or {})
@@ -121,6 +115,27 @@ class HistoriqueMixin:
         if sd:
             deck["series"] = series
             self.save_deck(deck)
+        return sd
+
+
+    def undo_op(self, op_id: int, force: bool = False) -> dict:
+        """Annule une opération du deck : restaure les cartes restées dans l'état laissé par l'opération (toutes avec `force`).
+        Les cartes modifiées depuis sont conservées. L'annulation est elle-même une opération (rien n'est perdu)."""
+        op = self.journal.op(op_id)
+        if op is None or self.project is None:
+            raise ValueError(tr("Opération introuvable."))
+        plan = self.undo_preview(op_id, force)
+        before = {k: self._state_of(self.project / k) for k in plan["restaurer"]}
+        for k, etat in plan["restaurer"].items():
+            if etat is None:
+                self._retirer_fichier_carte(k)
+            else:
+                self.save_card(copy.deepcopy(etat), self.project / k)
+        recrees = [k for k, etat in plan["restaurer"].items() if etat is not None and before[k] is None]           # cartes qui reviennent : rang et quantité d'avant
+        if recrees and op.get("deck"):
+            self.save_deck(deck_annulation.remettre(self.deck(), op["deck"], recrees))
+        sd = self._annuler_series(op, force)
+        self.purger_deck()                                       # une carte retirée par l'annulation ne laisse ni rang ni quantité
         after = {k: self._state_of(self.project / k) for k in plan["restaurer"]}
         self.journal.add_op(tr("Annulation : {l}", l=op["label"]), {k: (before[k], after[k]) for k in plan["restaurer"]}, sd, "annulation")
         return plan

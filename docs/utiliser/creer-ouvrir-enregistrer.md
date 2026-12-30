@@ -20,6 +20,7 @@ Un fichier que vous ouvrez vit dans une **session temporaire** (dossier `USERDAT
 - *Fichier › Bibliothèque de projets…* (Ctrl+Maj+O) : vos projets.
 - *Fichier › Ouvrir une carte ou un deck depuis un fichier…* (Ctrl+O) : un fichier `.yacmcard` ou `.yacmdeck`, en session temporaire.
 - *Fichier › Récents* : les derniers ouverts.
+- *Fichier › Importer une carte / un deck dans ce deck…* (ou clic droit dans la galerie) : ajoute à la suite du deck ouvert les cartes d'un ou plusieurs fichiers `.yacmcard`, ou celles d'un `.yacmdeck`, sans les ouvrir ni rien remplacer (voir [Gérer un deck](gerer-un-deck.md)).
 
 ## Enregistrer
 - *Fichier › Enregistrer la carte* (Ctrl+S) range la carte en cours dans le deck. Une carte neuve y entre même sans modification. Dans un deck temporaire, la question « importer ou rester temporaire » n'est posée qu'une fois.

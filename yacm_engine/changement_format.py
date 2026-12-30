@@ -91,15 +91,16 @@ def etirer_carte(carte: dict, sx: float, sy: float, textes=frozenset()) -> dict:
 
 def adapter(data: dict, pack) -> dict:
     """Étire les cartes d'un fichier lu (`fichiers.read`) si elles ont été faites pour un ancien format du pack actif. Renvoie `data` (modifié en place)."""
-    info = data.get("pack") or {}
-    if not pack or info.get("id") != pack.id:
+    info = data.get("pack")
+    if not pack or not isinstance(info, dict) or info.get("id") != pack.id:
         return data                                        # cartes d'un autre pack : rien à étirer (un pack embarqué ne déclare pas d'historique)
     ancien = ancien_format(pack.manifest, info.get("version"))
     if ancien is None:
         return data
     W, H = pack.format
     sx, sy = W / ancien[0], H / ancien[1]
-    cartes = [data["carte"]] if isinstance(data.get("carte"), dict) else [c for c in (data.get("cartes") or {}).values() if isinstance(c, dict)]
+    brutes = data.get("cartes")
+    cartes = [data["carte"]] if isinstance(data.get("carte"), dict) else [c for c in (brutes.values() if isinstance(brutes, dict) else ()) if isinstance(c, dict)]
     for c in cartes:
         etirer_carte(c, sx, sy, instances_texte(pack, c.get("type")))
     return data
