@@ -316,7 +316,12 @@
     "{n} carte(s) importée(s). Non importé :": "{n} card(s) imported. Not imported:",
     "Import de cartes": "Card import",
     "fait avec le pack « {p} » (pack actif : « {a} »)": "made with pack “{p}” (active pack: “{a}”)",
-    "type de carte inconnu dans ce pack : {t}": "unknown card type in this pack: {t}"
+    "type de carte inconnu dans ce pack : {t}": "unknown card type in this pack: {t}",
+    "carte illisible": "unreadable card",
+    "deck sans cartes lisibles": "deck without readable cards",
+    "Ce fichier n'indique pas le pack qui l'a fait.": "This file does not say which pack made it.",
+    "{n} image(s) du fichier portaient le nom d'une de vos images avec un autre contenu : elles sont copiées sous un autre nom (vos images n'ont pas changé).": "{n} image(s) in the file had the name of one of your images with different content: they are copied under another name (your images are unchanged).",
+    "{n} ressource(s) (police, dégradé…) existaient déjà avec un autre contenu : vos versions sont conservées.": "{n} resource(s) (font, gradient…) already existed with different content: your versions are kept."
   },
   "cartes": {
     " Uniquement": " Only",

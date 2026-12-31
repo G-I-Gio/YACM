@@ -316,7 +316,12 @@
     "{n} carte(s) importée(s). Non importé :": "{n} carta(s) importada(s). No importado:",
     "Import de cartes": "Importación de cartas",
     "fait avec le pack « {p} » (pack actif : « {a} »)": "hecho con el pack «{p}» (pack activo: «{a}»)",
-    "type de carte inconnu dans ce pack : {t}": "tipo de carta desconocido en este pack: {t}"
+    "type de carte inconnu dans ce pack : {t}": "tipo de carta desconocido en este pack: {t}",
+    "carte illisible": "carta ilegible",
+    "deck sans cartes lisibles": "mazo sin cartas legibles",
+    "Ce fichier n'indique pas le pack qui l'a fait.": "Este archivo no indica qué pack lo creó.",
+    "{n} image(s) du fichier portaient le nom d'une de vos images avec un autre contenu : elles sont copiées sous un autre nom (vos images n'ont pas changé).": "{n} imagen(es) del archivo tenían el nombre de una de sus imágenes con otro contenido: se copian con otro nombre (sus imágenes no han cambiado).",
+    "{n} ressource(s) (police, dégradé…) existaient déjà avec un autre contenu : vos versions sont conservées.": "{n} recurso(s) (fuente, degradado…) ya existían con otro contenido: se conservan sus versiones."
   },
   "cartes": {
     " Uniquement": " Sólo",

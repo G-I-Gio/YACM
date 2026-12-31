@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 
-from yacm_engine import fichiers, migrations, styles as sty, uimodel
+from yacm_engine import deck_valide, fichiers, migrations, styles as sty, uimodel
 from yacm_engine import nommage
 from yacm_engine.carte_saine import assainir
 from yacm_engine.i18n import tr
@@ -287,6 +287,21 @@ class CartesMixin:
         p = Path(path)
         with self.journaled(tr("Suppression d'une carte"), [p], kind="suppression", min_cards=1):
             p.unlink(missing_ok=True)
+            self.purger_deck()                                  # dans l'opération : l'annulation retrouve ainsi le rang et la quantité
+
+
+    def purger_deck(self) -> bool:
+        """Retire du deck ouvert (deck.json) toute référence à une carte dont le fichier n'existe plus : ordre, quantités d'impression.
+        Sans cela, une carte supprimée restait écrite dans « ordre » (donc dans un .yacmdeck exporté) et une carte neuve de même nom en reprenait la place et la quantité.
+        Renvoie True si le deck a changé."""
+        if self.project is None:
+            return False
+        deck = self.deck()
+        propre = deck_valide.purger_cartes(deck, (f.name for f in fichiers.cartes_dans(self.project)))
+        if propre == deck:
+            return False
+        self.save_deck(propre)
+        return True
 
 
     def card_history(self, path) -> list[dict]:

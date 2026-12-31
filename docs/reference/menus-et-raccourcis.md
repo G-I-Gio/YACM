@@ -17,6 +17,7 @@ version_logiciel: 20261128-2018
 | Récents | |
 | Bibliothèque de projets… | Ctrl+Maj+O |
 | Ouvrir une carte ou un deck depuis un fichier… | Ctrl+O |
+| Importer une carte / un deck dans ce deck… | |
 | Fermer le projet / fichier en cours | Ctrl+W |
 | Enregistrer la carte | Ctrl+S |
 | Enregistrer le projet | |

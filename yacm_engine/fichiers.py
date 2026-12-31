@@ -18,8 +18,8 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from . import changement_format, collections_fichiers, json_sur, migrations
-from .noms_portables import NOMS_RESERVES, chemin_admis
+from . import changement_format, collections_fichiers, json_sur, migrations, ressources_fichier
+from .noms_portables import NOMS_RESERVES, fichier_sous
 
 SAFE_ID = re.compile(r"[A-Za-z0-9_\-]{1,64}")
 SAFE_VERSION = re.compile(r"[A-Za-z0-9_.+\-]{0,32}")
@@ -180,12 +180,9 @@ def pack_files(pack, embarque: str, cards: list[dict]) -> dict[str, Path]:
         if len(rel) > 200 or "\n" in rel or "\0" in rel:      # un texte long n'est pas un chemin d'image (et dépasserait la limite des noms de fichier)
             continue
         for base, _user in bases:
-            f = base / "images" / rel
-            try:
-                if "." in Path(rel).name and f.is_file():
-                    add(f, base)
-            except (OSError, ValueError):
-                continue
+            f = fichier_sous(base, "images", rel) if "." in Path(rel).name else None      # jamais de chemin absolu, de « .. » ni de lien qui sort du dossier images
+            if f is not None:
+                add(f, base)
     # dégradés de l'utilisateur ou du fichier d'origine utilisés par les cartes (les cartes portent leurs repères ; la bibliothèque voyage avec elles)
     utilises = {_cle_degrade(d) for c in cards for d in _walk_dicts(c) if d.get("type") == "degrade" and isinstance(d.get("stops"), list)}
     utilises.discard(None)
@@ -337,31 +334,8 @@ def extract_assets(path, dest, pack) -> list[str]:
     """Ressources du pack embarqué que le pack actif n'a pas (images, polices, dégradés, instantanés de collections), ou qu'il a avec un autre contenu (polices, dégradés seulement) :
     copiées dans `dest` (couche du fichier, prioritaire). Une image que le pack actif possède déjà n'est jamais copiée, même si son contenu diffère :
     « utiliser la version installée » montre les images installées, « utiliser le pack du fichier » (pack actif = pack embarqué) les images du fichier.
-    Renvoie les chemins relatifs copiés."""
-    dest = Path(dest)
-    added: list[str] = []
-    if not est_conteneur(path):
-        return added
-    bases = [b for b in (pack.dir, pack.user) if b is not None]
-    with zipfile.ZipFile(path) as zf:
-        check_zip_limits(zf)                                   # archive démesurée refusée avant de rien décompresser
-        for info in zf.infolist():
-            if info.is_dir() or not info.filename.startswith("pack/"):
-                continue
-            rel = info.filename[len("pack/"):]
-            parts = rel.split("/")
-            if not chemin_admis(parts, ("images", "polices", "degrades", collections_fichiers.DOSSIER_FICHIER)):
-                continue
-            data = zf.read(info)
-            if any((b / rel).is_file() and (parts[0] == "images" or (b / rel).read_bytes() == data) for b in bases):
-                continue                                   # déjà là (images : quel que soit le contenu ; le reste : s'il est identique)
-            target = (dest / rel).resolve()
-            if dest.resolve() not in target.parents:
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
-            added.append(rel)
-    return added
+    Un fichier déjà présent dans `dest` n'est jamais remplacé (voir `ressources_fichier.extraire`, qui donne aussi les renommages). Renvoie les chemins relatifs écrits."""
+    return ressources_fichier.extraire(path, dest, pack)["ajoutes"]
 
 
 def embedded_has_code(path) -> bool:

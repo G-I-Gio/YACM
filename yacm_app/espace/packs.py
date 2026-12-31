@@ -271,9 +271,11 @@ class PacksMixin:
         « embarque » (non installé, pack embarqué) · « version_seule » (autre version installée, rien d'embarqué) ·
         « absent » (rien d'installé ni d'embarqué)."""
         data = fichiers.read(path)
-        want = dict(data.get("pack") or {})
+        want = dict(data["pack"]) if isinstance(data.get("pack"), dict) else {}
         pid, ver = want.get("id"), want.get("version", "")
-        if pid is not None and not fichiers.safe_id(pid):
+        if pid is None:
+            raise ValueError(tr("Ce fichier n'indique pas le pack qui l'a fait."))
+        if not fichiers.safe_id(pid):
             raise ValueError(tr("Identifiant de pack invalide dans ce fichier : {i}", i=str(pid)[:40]))
         if not fichiers.safe_version(ver or ""):
             raise ValueError(tr("Version de pack invalide dans ce fichier : {v}", v=str(ver)[:40]))

@@ -69,6 +69,7 @@ class SessionsMixin:
         self._write_deck_folder(folder, data)
         fichiers.extract_assets(path, folder / "ressources", self.pack)
         self.project = folder
+        self.purger_deck()                                  # un fichier fait par une ancienne version peut citer des cartes qu'il ne contient plus
         self.session = {"kind": "deck", "dir": folder, "source": Path(path), "fp": self._fingerprint(folder), "asked": False}
         _log.info("session deck ouverte : %s -> %s", path, folder)
         self.apply_layers()

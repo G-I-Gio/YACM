@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from yacm_engine import liaisons as L
 
 ap = {"a": "l1", "b": "l1", "c": "l2"}
-assert L.membres(ap, "a") == ["a", "b"] and L.membres(ap, "c") == ["c"] or True
+assert L.membres(ap, "a") == ["a", "b"] and L.membres(ap, "c") == ["c"]
 assert L.membres({"a": "l1", "b": "l1"}, "b") == ["a", "b"] and L.membres({"a": "l1"}, "x") == ["x"]
 assert L.liens_orphelins(ap) == {"l2"} and L.liens_orphelins({}) == set()
 assert L.nouvel_id([]) == "l1" and L.nouvel_id(["l1", "l2"]) == "l3" and L.nouvel_id(["l2"]) == "l1"

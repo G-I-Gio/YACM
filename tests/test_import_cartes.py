@@ -80,6 +80,55 @@ b = ws.importer_cartes([autre])
 assert b["cartes"] == 0 and len(b["erreurs"]) == 1 and "autre_pack" in b["erreurs"][0], b
 assert len(ws.card_files()) == avant
 
+# 4 bis. fichiers abîmés ou faits à la main : refusés proprement, jamais d'exception
+def contenu_de(chemin, modif):
+    nouveau = tmp / chemin
+    with zipfile.ZipFile(src) as zi, zipfile.ZipFile(nouveau, "w") as zo:
+        for it in zi.infolist():
+            raw = zi.read(it)
+            if it.filename == fichiers.CONTENU:
+                raw = json.dumps(modif(json.loads(raw.decode("utf-8")))).encode("utf-8")
+            zo.writestr(it, raw)
+    return nouveau
+
+
+def carte_a(d):
+    return next(iter(d["cartes"].values()))
+
+
+cas = {
+    "cartes_liste.yacmdeck": lambda d: {**d, "cartes": [1, 2]},
+    "cartes_nombre.yacmdeck": lambda d: {**d, "cartes": 3.5},
+    "carte_liste.yacmdeck": lambda d: {**d, "cartes": {"x.yacmcard": []}},
+    "carte_texte.yacmdeck": lambda d: {**d, "cartes": {"x.yacmcard": "du texte", "y.yacmcard": carte_a(d)}},
+    "type_dict.yacmdeck": lambda d: {**d, "cartes": {"x.yacmcard": {**carte_a(d), "type": {"a": 1}}}},
+    "style_dict.yacmdeck": lambda d: {**d, "cartes": {"x.yacmcard": {**carte_a(d), "style_origine": {"id": {"z": 1}}}}},
+    "valeurs_entier.yacmdeck": lambda d: {**d, "cartes": {"x.yacmcard": {**carte_a(d), "valeurs": 5}}},
+    "pack_texte.yacmdeck": lambda d: {**d, "pack": "x"},
+    "ordre_mixte.yacmdeck": lambda d: {**d, "deck": {**d["deck"], "ordre": [1, ["a"], {"b": 1}, None]}},
+}
+for nom, modif in cas.items():
+    f = contenu_de(nom, modif)
+    b = ws.importer_cartes([f])                                           # ne lève rien
+    for c in b["chemins"]:
+        ws.load_card(c)                                                   # ce qui est entré se relit
+for nom in ("pack_texte.yacmdeck", "pack_liste.yacmdeck", "pack_vide.yacmdeck"):          # l'ouverture normale refuse aussi proprement
+    f = contenu_de(nom, lambda d, nom=nom: {**d, "pack": {"pack_texte.yacmdeck": "x", "pack_liste.yacmdeck": [1], "pack_vide.yacmdeck": {}}[nom]})
+    try:
+        ws.check_file(f)
+        raise AssertionError("aurait dû refuser " + nom)
+    except ValueError:
+        pass
+n_ok = len(ws.card_files())
+# octets abîmés dans les données compressées
+raw = bytearray(src.read_bytes())
+for i in range(60, len(raw) - 200, 37):
+    raw[i] ^= 0xFF
+abime = tmp / "abime.yacmdeck"
+abime.write_bytes(bytes(raw))
+b = ws.importer_cartes([abime, src])
+assert b["erreurs"] and b["cartes"] >= 3, b                              # l'archive abîmée est refusée, le bon fichier passe
+
 # 5. sans deck ouvert : refus net
 ws.close_project()
 try:

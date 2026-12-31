@@ -30,7 +30,7 @@ ws.open_pack("cartes_classiques")
 ui.apply_theme(app, tmp / "cache")
 w = ui.MainWindow(ws); w.show()
 ws.create_project("Test"); ws.open_project("test")
-w.action_new(next(sid for sid, st in ws.styles.items() if st.get("type") == "carte_jeu" or True))
+w.action_new("tresor_classique")
 app.processEvents()
 assert w.card.get("type") == "carte_jeu", w.card.get("type")
 pk = ws.pack

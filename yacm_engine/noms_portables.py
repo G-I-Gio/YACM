@@ -16,3 +16,18 @@ def nom_portable(nom: str) -> bool:
 def chemin_admis(parts: list[str], dossiers) -> bool:
     """Un chemin (découpé) d'une archive reçue qu'on veut bien copier : dans un des `dossiers` autorisés, sans « .. », chaque nom portable partout."""
     return parts[0] in dossiers and ".." not in parts and all(nom_portable(x) for x in parts)
+
+
+def fichier_sous(base, sous: str, rel: str):
+    """Le fichier `base/sous/rel` quand `rel` désigne bien un fichier DANS `base/sous` (jamais un chemin absolu, jamais « .. », liens symboliques compris : le chemin réel doit
+    rester sous le dossier), sinon None. Une valeur de carte quelconque (texte saisi, valeur d'un style) n'a ainsi aucun moyen de faire embarquer un fichier extérieur."""
+    from pathlib import Path, PurePosixPath, PureWindowsPath
+    try:
+        if not rel or PureWindowsPath(rel).is_absolute() or PurePosixPath(rel).is_absolute() or PureWindowsPath(rel).drive or ".." in rel.replace("\\", "/").split("/"):
+            return None
+        racine = (Path(base) / sous).resolve()
+        f = Path(base) / sous / rel
+        reel = f.resolve()
+        return f if reel.is_file() and racine in reel.parents else None
+    except (OSError, ValueError):
+        return None

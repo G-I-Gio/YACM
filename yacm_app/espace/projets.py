@@ -227,6 +227,7 @@ class ProjetsMixin:
             self.end_session(keep_project=True)
         self.project = target
         self.apply_layers()
+        self.purger_deck()                                  # références à des cartes supprimées, laissées par une ancienne version
         _log.info("projet ouvert : %s", target)
         self.notifier_ouverture()
         try:
@@ -325,7 +326,7 @@ class ProjetsMixin:
         cartes = {}
         for f in files:
             cartes[f.name] = fichiers.read(f, self.pack)["carte"]
-        deck = self.deck_pour_partage(deck)                    # sans calage, avec les profils d'impression d'origine
+        deck = deck_valide.purger_cartes(self.deck_pour_partage(deck), cartes)      # sans calage, avec les profils d'impression d'origine ; ni ordre ni quantité d'une carte absente
         deck["pack"] = self.pack.id
         if slug is not None:                                   # les ressources du projet exporté, pas celles du deck ouvert
             res = self.user / "PROJETS" / slug / "ressources"

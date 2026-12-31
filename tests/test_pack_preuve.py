@@ -38,7 +38,7 @@ from yacm_app.ui import MainWindow, apply_theme
 apply_theme(app, tmp / "cache")
 w = MainWindow(ws); w.show(); app.processEvents()
 w._do_render(); app.processEvents()
-assert "carte" not in w.windowTitle().lower() or True
+assert w.windowTitle().strip(), "la fenêtre a un titre après un rendu"
 
 # planche : 750×1050, grille 4×13 → limite TTS en pixels
 pl = sheet_plan(52, 4, 13, True, (750, 1050))

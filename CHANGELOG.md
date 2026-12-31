@@ -1441,3 +1441,26 @@ Nouveau nœud natif `texte_courbe` : un texte riche posé sur un arc de cercle (
 - **Anciens dos de sort retirés** : les styles « Sort — Soins / Attaque / Défense / Spécial » et leur parent commun disparaissent au profit du seul style « Dos de sort » (famille au choix). Les cartes déjà créées avec un ancien style restent lisibles et gardent leur aspect (elles conservent leurs valeurs) ; pour les refaire, créer une carte « Dos de sort ».
 
 - **Importer des cartes dans le deck** : « Fichier → Importer une carte / un deck dans ce deck… » et clic droit dans la galerie. Un ou plusieurs `.yacmcard`, ou toutes les cartes d'un `.yacmdeck`, sont ajoutés à la suite du deck ouvert (rien n'est ouvert ni remplacé, noms de fichier et identifiants renouvelés, images et polices du fichier conservées). Un fichier d'un autre pack ou illisible est refusé sans bloquer les autres. Annulable en une fois.
+- **Carte supprimée = plus aucune trace** : supprimer une carte la retirait du dossier mais pas du `deck.json` (« ordre », quantités d'impression), donc elle restait citée dans le `contenu.json` d'un `.yacmdeck` exporté, et une carte neuve de même nom reprenait sa place et sa quantité. La suppression nettoie maintenant le deck, l'export ne cite que les cartes qu'il contient, et un deck déjà pollué est nettoyé à l'ouverture (projet ou fichier `.yacmdeck`).
+
+### Audit complet (30/12)
+
+- Fuzz de l'import et de l'ouverture de fichiers (≈1 400 fichiers `.yacmcard` / `.yacmdeck` aux champs abîmés, octets corrompus) : 0 échec après correction de cinq défauts.
+- **Import de cartes** : une archive abîmée (flux compressé tronqué, CRC), un deck dont `cartes` n'est pas un dictionnaire, une carte qui n'en est pas une, un `type` ou un `style_origine.id` mal typé sont refusés (ou assainis) au lieu de lever une erreur ; le reste de l'import continue.
+- **Ouverture d'un fichier** : `pack` mal typé ou sans identifiant dans le fichier → refus clair (au lieu d'une erreur interne) ; `changement_format.adapter` ne plante plus sur un `pack` ou des `cartes` mal typés ; `carte_saine` écarte un `style_origine` dont l'identifiant n'est pas un texte (la carte se rechargeait en échec).
+- **Purge du deck** : une entrée de `ordre` qui n'est pas un nom (deck.json abîmé) est ignorée.
+- Documentation : l'import de cartes est décrit dans « Gérer un deck », « Créer, ouvrir, enregistrer », « Partager » et « Menus et raccourcis » ; la suppression d'une carte et son effet sur l'export y sont précisés.
+- Tests : `tests/test_import_cartes.py` (cas abîmés, ouverture refusée proprement), `tests/test_deck_purge.py` (entrées non textuelles).
+
+## Rapport d'audit indépendant (31/12)
+
+Un audit indépendant de la version 20261230-2315 a relevé huit points ; chacun a été vérifié contre le code avant correction.
+- **Export « minimal » : plus aucun fichier hors du dossier images du pack.** Toute valeur de carte, de type ou de style était prise pour un chemin d'image : `../../fichier`, un chemin absolu ou un lien symbolique pouvaient faire embarquer un fichier extérieur dans l'archive. Le chemin réel doit maintenant rester sous `images/` (`noms_portables.fichier_sous`).
+- **Import de cartes : une ressource du projet n'est jamais remplacée.** Une police ou un dégradé homonyme mais différent laisse le vôtre ; une image homonyme mais différente est copiée sous `nom_importe_<empreinte>.ext` et les cartes importées la suivent ; réimporter le même fichier réutilise la même copie ; un échec d'écriture retire ce qui vient d'être écrit. Un message résume ce qui a été renommé ou conservé (`yacm_engine/ressources_fichier.py`, `extract_assets` n'écrase plus rien non plus).
+- **Annuler une suppression de carte** la remet à son rang et avec sa quantité d'impression (l'opération du journal garde désormais l'ordre et les quantités d'avant ; les autres changements du deck faits depuis sont conservés).
+- Déjà corrigés par l'audit du 30/12 et confirmés : carte mal typée dans un `.yacmdeck` importé (refusée, l'import continue), `purger_cartes` avec un ordre malformé.
+- **Pack Warhammer Quest 0.3.42** : le rendu des cartes a changé depuis la 0.3.41 (pouvoir, dos de sort, fonds), ce que la règle de `docs/contribuer/publier-une-version.md` demande de signaler. Un fichier fait avec la 0.3.41 et sans pack embarqué demande donc une confirmation à l'ouverture, comme à chaque changement de version du pack.
+- **Tests** : cinq assertions qui ne pouvaient jamais échouer (`or True`) sont remplacées par de vraies vérifications (`test_liaisons`, `test_pack_preuve`, `ui_collections`, `ui_collections_gestion`, `ui_conflits_palettes`).
+- **Texte courbé** : mesuré, rien à optimiser (50 à 1 000 caractères : 9 à 216 ms ; au-delà de la limite du moteur le texte est écarté en 1 à 3 ms ; rayons de 5 à 50 000, taille 1 à 2 000, ouverture 1° à 360° : 3 à 216 ms).
+- `BILAN_ETAT.md` mis à jour.
+- Tests : `tests/test_ressources_sures.py` (export minimal, import sans écrasement), `tests/test_deck_purge.py` (rang et quantité après annulation).
